@@ -8,6 +8,7 @@ import json
 import logging
 import signal
 from collections.abc import Coroutine
+from pathlib import Path
 from typing import Any, cast
 
 import pytest
@@ -86,6 +87,69 @@ def test_api_settings_load_complete_oidc_boundary() -> None:
     assert settings.oidc.client_secret == "s" * 32
     assert settings.oidc.login_ttl_seconds == 120
     assert settings.oidc.session_ttl_seconds == 3600
+
+
+def test_process_settings_load_database_and_oidc_secrets_from_files(tmp_path: Path) -> None:
+    database = tmp_path / "database-url"
+    client_secret = tmp_path / "oidc-client-secret"
+    database.write_text(DATABASE_URL + "\n", encoding="utf-8")
+    client_secret.write_text("s" * 32 + "\n", encoding="utf-8")
+
+    settings = config.ApiSettings.load(
+        {
+            "AGENTOPS_DATABASE_URL_FILE": str(database),
+            "AGENTOPS_OIDC_ISSUER": "https://identity.example.test/realm",
+            "AGENTOPS_OIDC_AUDIENCE": "agentops",
+            "AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT": "https://identity.example.test/authorize",
+            "AGENTOPS_OIDC_TOKEN_ENDPOINT": "https://identity.example.test/token",
+            "AGENTOPS_OIDC_JWKS_URL": "https://identity.example.test/jwks",
+            "AGENTOPS_OIDC_CLIENT_ID": "agentops",
+            "AGENTOPS_OIDC_CLIENT_SECRET_FILE": str(client_secret),
+            "AGENTOPS_OIDC_REDIRECT_URI": "https://console.example.test/auth/callback",
+        }
+    )
+
+    assert settings.database_url == DATABASE_URL
+    assert settings.oidc is not None
+    assert settings.oidc.client_secret == "s" * 32
+
+
+@pytest.mark.parametrize(
+    ("name", "payload", "message"),
+    [
+        ("missing", None, "cannot be read"),
+        ("empty", b"", "1 to 4096 bytes"),
+        ("oversized", b"x" * 4097, "1 to 4096 bytes"),
+        ("invalid-utf8", b"\xff", "UTF-8 text"),
+        ("blank", b" \n", "must not be empty"),
+    ],
+)
+def test_database_secret_file_failures_are_content_free(
+    tmp_path: Path, name: str, payload: bytes | None, message: str
+) -> None:
+    path = tmp_path / name
+    if payload is not None:
+        path.write_bytes(payload)
+
+    with pytest.raises(config.ConfigurationError, match=message) as captured:
+        config.ApiSettings.load({"AGENTOPS_DATABASE_URL_FILE": str(path)})
+
+    assert DATABASE_URL not in str(captured.value)
+
+
+def test_secret_file_settings_reject_relative_paths_and_direct_conflicts(tmp_path: Path) -> None:
+    database = tmp_path / "database-url"
+    database.write_text(DATABASE_URL, encoding="utf-8")
+
+    with pytest.raises(config.ConfigurationError, match="mutually exclusive"):
+        config.ApiSettings.load(
+            {
+                "AGENTOPS_DATABASE_URL": DATABASE_URL,
+                "AGENTOPS_DATABASE_URL_FILE": str(database),
+            }
+        )
+    with pytest.raises(config.ConfigurationError, match="absolute path"):
+        config.ApiSettings.load({"AGENTOPS_DATABASE_URL_FILE": "relative/database-url"})
 
 
 def test_worker_settings_load_typed_values() -> None:

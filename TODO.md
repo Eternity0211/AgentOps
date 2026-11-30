@@ -51,6 +51,16 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
   - Separate entry points, health/readiness, migrations, bounded shutdown, exact networks and
     secrets, non-root/read-only runtime, durable worker leasing, and no production auth bypass.
   - Verify clean build/start, migration, login, API query, worker job, restart/resume, and shutdown.
+  - [x] P14C1: add deployment-safe file-backed API/worker secrets with fail-closed configuration.
+    - Accept either a direct test/development setting or one absolute read-only secret file, never
+      both. Bound files to 4,096 UTF-8 bytes and keep all diagnostics content-free.
+    - Verify direct compatibility, database/OIDC file success, conflict, relative path, missing,
+      empty, oversized, invalid UTF-8, and blank-value refusal with Ruff, strict mypy, and focused
+      100% coverage before committing and pushing.
+    - Delivered mutually exclusive `AGENTOPS_DATABASE_URL[_FILE]` and
+      `AGENTOPS_OIDC_CLIENT_SECRET[_FILE]` resolution. Forty focused process-composition tests pass;
+      the apps coverage report has no missing line or branch in `apps/config.py`, and Ruff plus
+      strict mypy pass for the changed Python scope.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

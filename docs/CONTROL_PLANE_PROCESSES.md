@@ -5,13 +5,22 @@ The Phase 2 control plane has two explicit installed entry points:
 - `agentops-api` owns FastAPI/HTTP composition and exposes `/healthz`;
 - `agentops-worker` owns the asynchronous polling lifecycle and exposes no HTTP application.
 
-Both require `AGENTOPS_DATABASE_URL` using the `postgresql+asyncpg` driver. The API additionally
-accepts bounded `AGENTOPS_API_HOST` and `AGENTOPS_API_PORT` settings. The worker requires a stable
-opaque `AGENTOPS_WORKER_ID`, poll interval, concurrency limit, and shutdown grace period through
+Both require a database URL using the `postgresql+asyncpg` driver. Development and isolated tests
+may set `AGENTOPS_DATABASE_URL` directly; a deployment may instead set
+`AGENTOPS_DATABASE_URL_FILE` to an absolute read-only secret path. Supplying both fails closed.
+Secret files are limited to 4,096 UTF-8 bytes, and diagnostics never include their content. The API
+additionally accepts bounded `AGENTOPS_API_HOST` and `AGENTOPS_API_PORT` settings. The worker
+requires a stable opaque `AGENTOPS_WORKER_ID`, poll interval, concurrency limit, and shutdown grace
+period through
 `AGENTOPS_WORKER_POLL_SECONDS`, `AGENTOPS_WORKER_CONCURRENCY`, and
 `AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS`. Missing, malformed, or out-of-range values fail before
 either process begins serving. Error messages name the setting but never echo its value, so a
 credential-bearing database URL is not disclosed.
+
+OIDC client authentication follows the same boundary: `AGENTOPS_OIDC_CLIENT_SECRET` remains
+available for isolated tests, while deployments use `AGENTOPS_OIDC_CLIENT_SECRET_FILE`. The two
+forms are mutually exclusive. A public PKCE client may omit both when its provider permits that
+mode; no default or example client secret is embedded in the image or repository.
 
 The worker also owns the only recovery-write composition boundary. The capability remains off
 unless `AGENTOPS_RECOVERY_MUTATION_ENABLED=true` is supplied exactly; malformed boolean values

@@ -39,10 +39,15 @@ requests additionally require CSRF protection. Logout destroys the local session
 provider supports it, initiates provider logout.
 
 Required production configuration will include the exact HTTPS issuer, client ID/audience, client
-secret or private-key client authentication where applicable, redirect URI, allowed signing
+secret where applicable, redirect URI, allowed signing
 algorithms, session-encryption keys, and database URL. Values are deployment secrets; examples and
 tests use non-secret placeholders. JWKS retrieval must be bounded by timeout, response size, cache
 TTL, and known-host TLS validation. A refresh failure never falls back to unverified claims.
+
+The process configuration accepts an absolute `AGENTOPS_DATABASE_URL_FILE` and, for confidential
+OIDC clients, `AGENTOPS_OIDC_CLIENT_SECRET_FILE`. Each is a bounded UTF-8 secret mount and is
+mutually exclusive with its direct environment form. This keeps deployed values out of rendered
+Compose configuration while preserving direct settings for isolated tests.
 
 See [ADR 0011](ADR/0011-production-identity-and-web-deployment.md) for the decision and
 [AUTHORIZATION.md](AUTHORIZATION.md) for the permission model. The implemented endpoint, cookie,

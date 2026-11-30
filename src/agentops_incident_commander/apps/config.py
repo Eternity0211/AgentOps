@@ -4,11 +4,15 @@ from __future__ import annotations
 
 from collections.abc import Mapping
 from dataclasses import dataclass
+from pathlib import Path
 from urllib.parse import urlsplit
 
 
 class ConfigurationError(ValueError):
     """A process cannot start from incomplete or unsafe configuration."""
+
+
+MAX_SECRET_FILE_BYTES = 4_096
 
 
 def _required(environment: Mapping[str, str], name: str) -> str:
@@ -18,8 +22,45 @@ def _required(environment: Mapping[str, str], name: str) -> str:
     return value
 
 
+def _file_value(environment: Mapping[str, str], name: str) -> str | None:
+    path_name = f"{name}_FILE"
+    direct = environment.get(name)
+    configured_path = environment.get(path_name)
+    if (
+        direct is not None
+        and direct.strip()
+        and configured_path is not None
+        and configured_path.strip()
+    ):
+        raise ConfigurationError(f"{name} and {path_name} are mutually exclusive")
+    if configured_path is None or not configured_path.strip():
+        return direct.strip() if direct is not None and direct.strip() else None
+    path_text = configured_path.strip()
+    path = Path(path_text)
+    if not path.is_absolute():
+        raise ConfigurationError(f"{path_name} must be an absolute path")
+    try:
+        payload = path.read_bytes()
+    except OSError as exc:
+        raise ConfigurationError(f"{path_name} cannot be read") from exc
+    if not payload or len(payload) > MAX_SECRET_FILE_BYTES:
+        raise ConfigurationError(f"{path_name} must contain 1 to 4096 bytes")
+    try:
+        value = payload.decode("utf-8").strip()
+    except UnicodeDecodeError as exc:
+        raise ConfigurationError(f"{path_name} must contain UTF-8 text") from exc
+    if not value:
+        raise ConfigurationError(f"{path_name} must not be empty")
+    return value
+
+
 def _database_url(environment: Mapping[str, str]) -> str:
-    value = _required(environment, "AGENTOPS_DATABASE_URL")
+    value = _file_value(environment, "AGENTOPS_DATABASE_URL")
+    if value is None:
+        raise ConfigurationError(
+            "required setting AGENTOPS_DATABASE_URL is missing; "
+            "AGENTOPS_DATABASE_URL_FILE may supply it"
+        )
     if not value.startswith("postgresql+asyncpg://"):
         raise ConfigurationError("AGENTOPS_DATABASE_URL must use postgresql+asyncpg")
     return value
@@ -108,13 +149,11 @@ class OidcApiSettings:
         )
         if not any(environment.get(name, "").strip() for name in names):
             return None
-        secret = environment.get("AGENTOPS_OIDC_CLIENT_SECRET")
-        if secret is not None:
-            secret = secret.strip()
-            if not 16 <= len(secret) <= 4096:
-                raise ConfigurationError(
-                    "AGENTOPS_OIDC_CLIENT_SECRET must be between 16 and 4096 characters"
-                )
+        secret = _file_value(environment, "AGENTOPS_OIDC_CLIENT_SECRET")
+        if secret is not None and not 16 <= len(secret) <= 4096:
+            raise ConfigurationError(
+                "AGENTOPS_OIDC_CLIENT_SECRET must be between 16 and 4096 characters"
+            )
         return cls(
             issuer=_https_url(environment, "AGENTOPS_OIDC_ISSUER"),
             audience=_required(environment, "AGENTOPS_OIDC_AUDIENCE"),

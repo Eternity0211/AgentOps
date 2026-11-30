@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { type ReactNode, useEffect, useState } from "react";
 
 import { isActivePath, navigationFor } from "@/lib/navigation";
+import { logoutBrowserSession } from "@/lib/browser-auth";
 import {
   loadSession,
   SessionLoadError,
@@ -39,10 +40,16 @@ export function AuthenticatedShell({
   children,
 }: Readonly<{ children: ReactNode }>) {
   const pathname = usePathname();
+  const router = useRouter();
+  const publicRoute = pathname === "/sign-in";
   const [attempt, setAttempt] = useState(0);
   const [state, setState] = useState<ShellState>({ status: "loading" });
+  const [logoutState, setLogoutState] = useState<"idle" | "pending" | "error">(
+    "idle",
+  );
 
   useEffect(() => {
+    if (publicRoute) return;
     const controller = new AbortController();
     setState({ status: "loading" });
     void loadSession(controller.signal).then(
@@ -54,7 +61,11 @@ export function AuthenticatedShell({
       },
     );
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, publicRoute]);
+
+  if (publicRoute) {
+    return children;
+  }
 
   if (state.status === "loading") {
     return (
@@ -75,6 +86,11 @@ export function AuthenticatedShell({
         <p>{detail}</p>
         {state.error.requestId ? (
           <p>Request ID: {state.error.requestId}</p>
+        ) : null}
+        {state.error.kind === "unauthenticated" ? (
+          <Link className="primary-action" href="/sign-in">
+            Sign in with your identity provider
+          </Link>
         ) : null}
         <button type="button" onClick={() => setAttempt((value) => value + 1)}>
           Retry access check
@@ -97,8 +113,26 @@ export function AuthenticatedShell({
           <span>{state.principal.actorId}</span>
           <span>{state.principal.tenantId}</span>
           <span>{state.principal.roles.join(" · ")}</span>
+          <button
+            disabled={logoutState === "pending"}
+            type="button"
+            onClick={() => {
+              setLogoutState("pending");
+              void logoutBrowserSession().then(
+                () => router.replace("/sign-in"),
+                () => setLogoutState("error"),
+              );
+            }}
+          >
+            {logoutState === "pending" ? "Signing out…" : "Sign out"}
+          </button>
         </div>
       </header>
+      {logoutState === "error" ? (
+        <p className="session-error" role="alert">
+          Sign out failed. No other control-plane action was attempted.
+        </p>
+      ) : null}
       <nav aria-label="Primary" className="primary-nav">
         {items.map((item) => (
           <Link

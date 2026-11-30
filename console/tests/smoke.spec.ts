@@ -28,6 +28,70 @@ async function mockViewerSession(page: Page) {
   );
 }
 
+async function mockCsrfCookie(page: Page) {
+  await page.addInitScript((token) => {
+    Object.defineProperty(Document.prototype, "cookie", {
+      configurable: true,
+      get: () => `__Host-agentops_csrf=${token}`,
+      set: () => undefined,
+    });
+  }, "x".repeat(32));
+}
+
+test("offers an accessible OIDC sign-in form without loading a session", async ({
+  page,
+}) => {
+  let sessionRequests = 0;
+  await page.route("**/api/v1/session", (route) => {
+    sessionRequests += 1;
+    return route.abort();
+  });
+  await page.goto("/sign-in");
+  await expect(
+    page.getByRole("heading", { name: "Sign in to AgentOps" }),
+  ).toBeVisible();
+  await expect(page.getByLabel("Tenant ID")).toHaveAttribute("required", "");
+  await expect(
+    page.getByRole("button", { name: "Continue with identity provider" }),
+  ).toBeVisible();
+  expect(sessionRequests).toBe(0);
+  await expectAccessible(page);
+});
+
+test("routes an expired browser session to sign-in", async ({ page }) => {
+  await page.route("**/api/v1/session", (route) =>
+    route.fulfill({
+      status: 401,
+      contentType: "application/problem+json",
+      body: "{}",
+    }),
+  );
+  await page.goto("/");
+  const link = page.getByRole("link", {
+    name: "Sign in with your identity provider",
+  });
+  await expect(link).toBeVisible();
+  await link.click();
+  await expect(page).toHaveURL(/\/sign-in$/);
+  await expectAccessible(page);
+});
+
+test("loads its session through the real Next.js to FastAPI same-origin proxy", async ({
+  page,
+}) => {
+  const responses: number[] = [];
+  page.on("response", (response) => {
+    if (new URL(response.url()).pathname === "/api/v1/session") {
+      responses.push(response.status());
+    }
+  });
+  await page.goto("/");
+  await expect(page.getByText("viewer-integration")).toBeVisible();
+  await expect(page.getByText("tenant-integration")).toBeVisible();
+  expect(responses).toContain(200);
+  await expectAccessible(page);
+});
+
 test("renders a readable console foundation without horizontal overflow", async ({
   page,
 }, testInfo) => {
@@ -654,6 +718,7 @@ test("shows incident lifecycle details and cursor-paged workflow history", async
 });
 
 test("reviews and decides an immutable Approval", async ({ page }) => {
+  await mockCsrfCookie(page);
   await page.route("**/api/v1/session", (route) =>
     route.fulfill({
       contentType: "application/json",

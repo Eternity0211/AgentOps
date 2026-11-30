@@ -3,7 +3,19 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { AuthenticatedShell } from "./authenticated-shell";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/incidents/active" }));
+const mocks = vi.hoisted(() => ({
+  pathname: "/incidents/active",
+  logout: vi.fn(),
+  replace: vi.fn(),
+}));
+
+vi.mock("next/navigation", () => ({
+  usePathname: () => mocks.pathname,
+  useRouter: () => ({ replace: mocks.replace }),
+}));
+vi.mock("@/lib/browser-auth", () => ({
+  logoutBrowserSession: mocks.logout,
+}));
 
 const principal = {
   actor_id: "approver-1",
@@ -19,7 +31,12 @@ function response(body: unknown, status = 200, requestId?: string) {
   });
 }
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  mocks.pathname = "/incidents/active";
+  mocks.logout.mockReset();
+  mocks.replace.mockReset();
+});
 
 describe("AuthenticatedShell", () => {
   it("loads identity, exposes accessible navigation, and marks the active route", async () => {
@@ -83,5 +100,43 @@ describe("AuthenticatedShell", () => {
     const view = render(<AuthenticatedShell>hidden</AuthenticatedShell>);
     view.unmount();
     await waitFor(() => expect(fetcher).toHaveBeenCalledOnce());
+  });
+
+  it("renders the sign-in route without making a session request", () => {
+    mocks.pathname = "/sign-in";
+    const fetcher = vi.fn();
+    vi.stubGlobal("fetch", fetcher);
+    render(<AuthenticatedShell>Public sign-in form</AuthenticatedShell>);
+    expect(screen.getByText("Public sign-in form")).toBeVisible();
+    expect(fetcher).not.toHaveBeenCalled();
+  });
+
+  it("links an anonymous session to the visible sign-in page", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response({}, 401)));
+    render(<AuthenticatedShell>hidden</AuthenticatedShell>);
+    expect(
+      await screen.findByRole("link", {
+        name: "Sign in with your identity provider",
+      }),
+    ).toHaveAttribute("href", "/sign-in");
+  });
+
+  it("signs out through the protected server endpoint", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(principal)));
+    mocks.logout.mockResolvedValue(undefined);
+    render(<AuthenticatedShell>Authorized</AuthenticatedShell>);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    await waitFor(() => expect(mocks.logout).toHaveBeenCalledOnce());
+    expect(mocks.replace).toHaveBeenCalledWith("/sign-in");
+  });
+
+  it("reports logout failure without dispatching another action", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(response(principal)));
+    mocks.logout.mockRejectedValue(new Error("unavailable"));
+    render(<AuthenticatedShell>Authorized</AuthenticatedShell>);
+    fireEvent.click(await screen.findByRole("button", { name: "Sign out" }));
+    expect(await screen.findByRole("alert")).toHaveTextContent(
+      "No other control-plane action",
+    );
   });
 });

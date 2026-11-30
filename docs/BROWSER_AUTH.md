@@ -25,6 +25,8 @@ active membership, so a browser cannot retain removed authority until cookie exp
 transactions and browser sessions have independently bounded TTLs. Provider redirects are never
 followed by server-side HTTP clients; JWKS and token responses have time and byte limits.
 
-The Next.js same-origin routes and visible sign-in/logout experience are tracked separately as
-P14B2. Until that integration is present, these FastAPI routes can be exercised directly through a
-deployment reverse proxy but the administration console still presents its generic access check.
+Next.js proxies `/auth/*` and `/api/v1/*` to a validated server-only internal API origin. The public
+`/sign-in` form starts this flow, anonymous console states link there, authenticated navigation
+offers CSRF-protected logout, and Approval mutations attach the CSRF cookie through the required
+header. Browser acceptance reaches a real FastAPI `/api/v1/session` through the Next.js proxy in
+both desktop and mobile Chromium rather than relying only on mocked network responses.

@@ -30,7 +30,7 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
     and branch coverage. The broad Windows unit run passed 3,176 tests and exposed 12 pre-existing
     path/newline/frozen-hash assumptions plus the expected unit-only persistence coverage gap;
     frozen evaluation artifacts were not rewritten to conceal those unrelated failures.
-- [ ] P14B: implement OIDC Authorization Code with PKCE and same-origin console/API integration.
+- [x] P14B: implement OIDC Authorization Code with PKCE and same-origin console/API integration.
   - Secure HttpOnly/SameSite session, callback/state/nonce/PKCE validation, CSRF protection,
     server-derived Tenant selection/session projection, logout, and no browser token storage.
   - Cover login success/refusal/expiry/logout, unauthorized and cross-Tenant routing, CSRF denial,
@@ -41,7 +41,12 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       and endpoint documentation. The 145-test focused unit matrix passes with 100% statement and
       branch coverage across the five new/changed auth runtime modules; four PostgreSQL migration,
       membership, one-time consumption, and revocation tests pass.
-  - [ ] P14B2: Next.js sign-in/tenant UI, same-origin forwarding, logout, and browser verification.
+  - [x] P14B2: Next.js sign-in/tenant UI, same-origin forwarding, logout, and browser verification.
+    - Delivered the public accessible sign-in route, server-only internal API origin validation,
+      same-origin `/auth` and `/api/v1` proxying, anonymous routing, CSRF Approval submission, and
+      logout. All 333 console unit tests pass with 100% statement/branch/function/line coverage;
+      strict lint/types and the Next.js 16.4.6 production build pass. Fourteen desktop/mobile
+      Chromium flows include WCAG scans and a real Next.js-to-FastAPI session request.
 - [ ] P14C: compose production API, worker, console, PostgreSQL, and observability services.
   - Separate entry points, health/readiness, migrations, bounded shutdown, exact networks and
     secrets, non-root/read-only runtime, durable worker leasing, and no production auth bypass.

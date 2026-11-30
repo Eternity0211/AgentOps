@@ -1,4 +1,5 @@
 import { consoleConfig } from "./config";
+import { csrfHeaders } from "./browser-auth";
 
 export const approvalStatuses = [
   "PENDING",
@@ -409,6 +410,7 @@ export async function decideApproval(
         Accept: "application/json",
         "Content-Type": "application/json",
         "Idempotency-Key": crypto.randomUUID(),
+        ...csrfHeaders(),
       },
       body: JSON.stringify({
         expected_version: expectedVersion,

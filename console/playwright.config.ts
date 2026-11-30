@@ -20,10 +20,22 @@ export default defineConfig({
       use: { ...devices["Pixel 7"] },
     },
   ],
-  webServer: {
-    command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
-    url: "http://127.0.0.1:3100",
-    reuseExistingServer: false,
-    timeout: 120_000,
-  },
+  webServer: [
+    {
+      command: "..\\.venv\\Scripts\\python.exe tests/acceptance_api.py",
+      url: "http://127.0.0.1:18000/healthz",
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+    {
+      command: "npm run dev -- --hostname 127.0.0.1 --port 3100",
+      env: {
+        ...process.env,
+        AGENTOPS_INTERNAL_API_URL: "http://127.0.0.1:18000",
+      },
+      url: "http://127.0.0.1:3100",
+      reuseExistingServer: false,
+      timeout: 120_000,
+    },
+  ],
 });

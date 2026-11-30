@@ -25,6 +25,13 @@ npm run test:browser
 clean absolute path or an HTTP(S) URL without credentials, query text, or fragments. The console
 must never use this setting to infer authorization.
 
+`AGENTOPS_INTERNAL_API_URL` is server-only and defaults to `http://127.0.0.1:8000`. It must be a
+clean HTTP(S) origin without credentials, path, query, or fragment. Next.js proxies `/api/v1/*` and
+`/auth/*` to that origin, so browsers use one origin and never receive an internal service address.
+`/sign-in` is the only public console page. Its form submits the bounded Tenant ID to
+`/auth/login`; FastAPI owns the complete OIDC redirect and callback. An expired session links to
+that page, while authenticated navigation shows a CSRF-protected sign-out control.
+
 The shell requests `GET /session` below that base with same-origin credentials. It validates the
 bounded Principal response before rendering business content and derives navigation only from the
 permissions returned by the server. Hidden navigation is not authorization; backend routes remain
@@ -92,14 +99,16 @@ separation-of-duties feedback. `/approvals/{approval_id}` strictly validates the
 and Policy projection, renders every Policy reason and verification/failure condition, and shows a
 server-generated diff when a persisted material revision invalidates the original Approval.
 Approve/reject forms submit a bounded reason, expected Approval version, correlation/causation
-identities, and a fresh Idempotency Key. Buttons are absent for terminal, expired, invalidated, or
+identities, a fresh Idempotency Key, and the database-bound CSRF token. Buttons are absent for
+terminal, expired, invalidated, or
 separation-restricted records. The browser waits for the authoritative response and reloads the
 verified record; it never optimistically marks an Approval or invokes execution.
 
 ## Phase 10 quality boundary
 
 Component and parser tests keep every console source file at 100% statement, branch, function,
-and line coverage. Browser tests exercise the authenticated shell, filtered/paged Incident list,
+and line coverage. Browser tests exercise public sign-in, anonymous routing, a real Next.js to
+FastAPI same-origin session request, the authenticated shell, filtered/paged Incident list,
 the complete Incident detail projection, and immutable Approval decision flow on desktop and
 mobile Chromium. Stable states in each flow are scanned against WCAG 2.0/2.1 A and AA plus WCAG
 2.2 AA rules; the desktop shell also proves keyboard access to the skip link. The backend suite

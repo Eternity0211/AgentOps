@@ -190,6 +190,10 @@ describe("Approval API client", () => {
   });
 
   it("loads list/detail with filters and submits typed decisions", async () => {
+    Object.defineProperty(document, "cookie", {
+      configurable: true,
+      value: `__Host-agentops_csrf=${"x".repeat(32)}`,
+    });
     const fetchMock = vi
       .fn()
       .mockResolvedValueOnce(
@@ -218,7 +222,11 @@ describe("Approval API client", () => {
     );
     expect(fetchMock.mock.calls[1]![0]).toContain("approval%20%2F%201");
     expect(fetchMock.mock.calls[2]![1]).toEqual(
-      expect.objectContaining({ method: "POST", credentials: "include" }),
+      expect.objectContaining({
+        method: "POST",
+        credentials: "include",
+        headers: expect.objectContaining({ "X-CSRF-Token": "x".repeat(32) }),
+      }),
     );
   });
 

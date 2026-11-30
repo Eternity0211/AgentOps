@@ -1,0 +1,15 @@
+node_modules
+.next
+coverage
+playwright-report
+test-results
+.npm-cache
+.mypy_cache
+*.tsbuildinfo
+.env
+.env.*
+Dockerfile
+README.md
+tests
+**/*.test.ts
+**/*.test.tsx

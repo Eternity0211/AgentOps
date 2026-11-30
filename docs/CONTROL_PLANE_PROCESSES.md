@@ -5,6 +5,16 @@ The Phase 2 control plane has two explicit installed entry points:
 - `agentops-api` owns FastAPI/HTTP composition and exposes `/healthz`;
 - `agentops-worker` owns the asynchronous polling lifecycle and exposes no HTTP application.
 
+The production application image is built from `Dockerfile.control-plane`. Both build stages pin
+the reviewed Python base by immutable digest. The builder installs the frozen production lock only;
+the runtime contains the resulting virtual environment, Alembic configuration and migrations, and
+the role-grant SQL, but not the repository test suite or development dependencies. It runs as
+numeric UID/GID `10001:10001` and defaults to `agentops-api`. The exact same immutable image is used
+for the worker by overriding the command with `agentops-worker`; API and worker remain separate
+processes and deployments. Runtime secrets must be mounted read-only and selected through the
+corresponding `_FILE` setting. The image supports a read-only root filesystem with a bounded
+temporary filesystem supplied by the deployment.
+
 Both require a database URL using the `postgresql+asyncpg` driver. Development and isolated tests
 may set `AGENTOPS_DATABASE_URL` directly; a deployment may instead set
 `AGENTOPS_DATABASE_URL_FILE` to an absolute read-only secret path. Supplying both fails closed.

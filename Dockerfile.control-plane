@@ -1,0 +1,40 @@
+FROM python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    UV_NO_CACHE=1 \
+    UV_PROJECT_ENVIRONMENT=/app/.venv
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock README.md ./
+COPY src ./src
+RUN pip install --no-cache-dir uv==0.13.4 \
+    && uv sync --frozen --no-dev --no-editable \
+    && /app/.venv/bin/python -c "import agentops_incident_commander"
+
+FROM python:3.12.14-slim@sha256:f77ac9e44ae96ef2c90b8053ea08c31f8be030f824196b0ae4db6d462c84e51f
+
+ENV PATH=/app/.venv/bin:$PATH \
+    PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+WORKDIR /app
+
+RUN apt-get update \
+    && apt-get install --yes --no-install-recommends \
+        openssl=3.5.7-1~deb13u3 \
+        libpcre2-8-0=10.46-1~deb13u3 \
+    && rm -rf /var/lib/apt/lists/* \
+    && groupadd --system --gid 10001 agentops \
+    && useradd --system --uid 10001 --gid agentops --home-dir /app agentops
+
+COPY --from=builder --chown=10001:10001 /app/.venv /app/.venv
+COPY --chown=10001:10001 alembic.ini ./
+COPY --chown=10001:10001 migrations ./migrations
+COPY --chown=10001:10001 config/postgres/control-plane-runtime-grants.sql ./config/postgres/
+
+USER 10001:10001
+EXPOSE 8000
+
+CMD ["agentops-api"]

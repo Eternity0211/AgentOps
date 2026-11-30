@@ -61,6 +61,22 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       `AGENTOPS_OIDC_CLIENT_SECRET[_FILE]` resolution. Forty focused process-composition tests pass;
       the apps coverage report has no missing line or branch in `apps/config.py`, and Ruff plus
       strict mypy pass for the changed Python scope.
+  - [x] P14C2: add pinned, non-root production images for API/Worker and the Next.js console.
+    - The shared Python image must contain both separate installed entry points and migration
+      assets without development dependencies. The console must use a standalone production build
+      with a server-only internal API origin and no browser-visible service address.
+    - Exclude source-control metadata, local environments, dependencies, test outputs, secrets, and
+      private-key formats from build contexts. Verify static image contracts, locked builds, image
+      users/entry points, and absence of embedded credentials before committing and pushing.
+    - Result: `Dockerfile.control-plane` produces one digest-pinned Python runtime for the separate
+      `agentops-api` and `agentops-worker` entry points with migrations and no development packages;
+      `console/Dockerfile` produces the digest-pinned standalone Next.js server. Both run non-root,
+      accept read-only-root execution, and use contexts that exclude VCS, local environments,
+      dependencies, test output, runtime data, dotenv files, secrets, and private-key formats.
+      Static image-contract and supply-chain suites pass; locked Docker builds and container probes
+      verify users, commands, installed entry points, migration assets, and absence of Pytest and
+      Playwright from their respective runtime images. No credential pattern is present in the
+      staged image or context definitions.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

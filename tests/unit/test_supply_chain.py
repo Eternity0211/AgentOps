@@ -61,7 +61,7 @@ def write_valid_repository(root: Path) -> None:
 
 
 def test_checked_in_repository_satisfies_supply_chain_contract() -> None:
-    assert supply_chain.repository_root().name == "AgentOps"
+    assert (supply_chain.repository_root() / "pyproject.toml").is_file()
     assert supply_chain.validate_repository(supply_chain.repository_root()) == ()
 
 
@@ -133,9 +133,42 @@ def test_dockerfile_validation_rejects_unpinned_base_and_named_user(tmp_path: Pa
     path.write_text("FROM python:latest\nFROM busybox:1\nUSER app:app\n", encoding="utf-8")
 
     assert supply_chain._validate_dockerfile(path) == [
-        "Dockerfile.bad must pin one tagged base image by sha256 digest",
-        "Dockerfile.bad must declare one non-root numeric UID:GID",
+        "Dockerfile.bad must pin every tagged base image by sha256 digest",
+        "Dockerfile.bad must declare one approved non-root user",
         "Dockerfile.bad must install reviewed fixed OS security packages",
+    ]
+
+
+def test_dockerfile_validation_rejects_malformed_stage_declaration(tmp_path: Path) -> None:
+    path = tmp_path / "Dockerfile.bad"
+    path.write_text(
+        f"FROM python:3.12-slim@{DIGEST} AS builder extra\n"
+        "USER 10001:10001\n"
+        "RUN openssl=reviewed libpcre2-8-0=reviewed\n",
+        encoding="utf-8",
+    )
+
+    assert supply_chain._validate_dockerfile(path) == [
+        "Dockerfile.bad must pin every tagged base image by sha256 digest"
+    ]
+
+
+def test_console_dockerfile_allows_only_the_pinned_official_node_user(tmp_path: Path) -> None:
+    console = tmp_path / "console"
+    console.mkdir()
+    path = console / "Dockerfile"
+    path.write_text(
+        f"FROM node:22.17.0-bookworm-slim@{DIGEST} AS builder\n"
+        f"FROM node:22.17.0-bookworm-slim@{DIGEST}\n"
+        "USER node:node\n",
+        encoding="utf-8",
+    )
+
+    assert supply_chain._validate_dockerfile(path) == []
+
+    path.write_text(f"FROM node:22.17.0-bookworm-slim@{DIGEST}\nUSER app:app\n", encoding="utf-8")
+    assert supply_chain._validate_dockerfile(path) == [
+        "Dockerfile must declare one approved non-root user"
     ]
 
 
@@ -289,4 +322,6 @@ def test_main_reports_success_violations_and_invalid_arguments(
 
     monkeypatch.setattr(supply_chain, "validate_repository", lambda root: ())
     assert supply_chain.main() == 0
-    assert "passed locks=2" in capsys.readouterr().out
+    output = capsys.readouterr().out
+    assert "passed locks=2" in output
+    assert "dockerfiles=4" in output

@@ -12,6 +12,7 @@ const nextConfig: NextConfig = {
   },
   poweredByHeader: false,
   reactStrictMode: true,
+  output: "standalone",
   async rewrites() {
     return [
       {

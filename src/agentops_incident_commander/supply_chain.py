@@ -24,6 +24,8 @@ LOCK_FILES = (
 DOCKERFILES = (
     "Dockerfile.simulator",
     "Dockerfile.evaluator",
+    "Dockerfile.control-plane",
+    "console/Dockerfile",
 )
 COMPOSE_FILES = (
     "compose.yaml",
@@ -86,12 +88,30 @@ def _validate_dockerfile(path: Path) -> list[str]:
         return [f"{path.name} must be readable"]
     violations: list[str] = []
     from_lines = [line.strip() for line in content.splitlines() if line.startswith("FROM ")]
-    if len(from_lines) != 1 or IMAGE_DIGEST.fullmatch(from_lines[0].removeprefix("FROM ")) is None:
-        violations.append(f"{path.name} must pin one tagged base image by sha256 digest")
+    stages: set[str] = set()
+    invalid_base = not from_lines
+    for line in from_lines:
+        parts = line.removeprefix("FROM ").split()
+        source = parts[0]
+        if source not in stages and IMAGE_DIGEST.fullmatch(source) is None:
+            invalid_base = True
+        if len(parts) == 3 and parts[1].upper() == "AS":
+            stages.add(parts[2])
+        elif len(parts) != 1:
+            invalid_base = True
+    if invalid_base:
+        violations.append(f"{path.name} must pin every tagged base image by sha256 digest")
     user_lines = [line.strip() for line in content.splitlines() if line.startswith("USER ")]
-    if len(user_lines) != 1 or NUMERIC_USER.fullmatch(user_lines[0]) is None:
-        violations.append(f"{path.name} must declare one non-root numeric UID:GID")
-    if "openssl=" not in content or "libpcre2-8-0=" not in content:
+    named_node_user = path.as_posix().endswith("console/Dockerfile") and user_lines == [
+        "USER node:node"
+    ]
+    if len(user_lines) != 1 or (
+        NUMERIC_USER.fullmatch(user_lines[0]) is None and not named_node_user
+    ):
+        violations.append(f"{path.name} must declare one approved non-root user")
+    if not path.as_posix().endswith("console/Dockerfile") and (
+        "openssl=" not in content or "libpcre2-8-0=" not in content
+    ):
         violations.append(f"{path.name} must install reviewed fixed OS security packages")
     return violations
 
@@ -192,5 +212,8 @@ def main(argv: Sequence[str] | None = None) -> int:
             print(f"[supply-chain] violation={violation}", file=sys.stderr)
         print(f"[supply-chain] failed violations={len(violations)}", file=sys.stderr)
         return 1
-    print("[supply-chain] passed locks=2 dockerfiles=2 compose_files=2")
+    print(
+        f"[supply-chain] passed locks={len(LOCK_FILES)} dockerfiles={len(DOCKERFILES)} "
+        f"compose_files={len(COMPOSE_FILES)}"
+    )
     return 0

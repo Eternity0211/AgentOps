@@ -21,6 +21,25 @@ npx playwright install chromium
 npm run test:browser
 ```
 
+## Production image
+
+`console/Dockerfile` creates the Next.js standalone server used by the production topology. Every
+stage pins the reviewed Node base by immutable digest; dependency installation uses the committed
+lock, and the final image copies only the standalone server and static assets. It runs as the
+official non-root `node` user and starts with `node server.js` on port 3000. Build it from this
+directory so the console-specific context exclusions apply:
+
+```text
+docker build --tag agentops-console:local .
+docker run --rm --read-only --tmpfs /tmp --tmpfs /app/.next/cache -p 3000:3000 agentops-console:local
+```
+
+`AGENTOPS_INTERNAL_API_URL` is a build-time server-only origin because Next.js materializes rewrites
+during its production build. Production deployment therefore builds this image for its internal API
+DNS name (the default is `http://api:8000`) and must rebuild when that origin changes. It is never a
+browser-visible setting or an authorization mechanism. No OIDC client secret belongs in the console
+image or build arguments.
+
 `NEXT_PUBLIC_AGENTOPS_API_BASE_URL` defaults to same-origin `/api/v1`. When supplied, it must be a
 clean absolute path or an HTTP(S) URL without credentials, query text, or fragments. The console
 must never use this setting to infer authorization.

@@ -158,6 +158,7 @@ def test_worker_settings_load_typed_values() -> None:
             "AGENTOPS_DATABASE_URL": DATABASE_URL,
             "AGENTOPS_WORKER_ID": "worker-1",
             "AGENTOPS_WORKER_POLL_SECONDS": "0.25",
+            "AGENTOPS_WORKER_LEASE_SECONDS": "45",
             "AGENTOPS_RECOVERY_MUTATION_ENABLED": "true",
             "AGENTOPS_RECOVERY_DISPATCH_TIMEOUT_SECONDS": "12.5",
         }
@@ -167,6 +168,7 @@ def test_worker_settings_load_typed_values() -> None:
     assert settings.poll_interval_seconds == 0.25
     assert settings.max_concurrency == 4
     assert settings.shutdown_grace_seconds == 30
+    assert settings.lease_seconds == 45
     assert settings.recovery_mutation_enabled is True
     assert settings.recovery_dispatch_timeout_seconds == 12.5
 
@@ -264,6 +266,15 @@ def test_worker_recovery_mutation_defaults_disabled() -> None:
                 "AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS": "0",
             },
             "between 0.1 and 300",
+        ),
+        (
+            config.WorkerSettings.load,
+            {
+                "AGENTOPS_DATABASE_URL": DATABASE_URL,
+                "AGENTOPS_WORKER_ID": "worker-1",
+                "AGENTOPS_WORKER_LEASE_SECONDS": "2",
+            },
+            "between 3 and 300",
         ),
         (
             config.WorkerSettings.load,
@@ -392,7 +403,6 @@ async def test_worker_polls_and_stops_without_http() -> None:
 @pytest.mark.anyio
 async def test_worker_default_poller_and_pre_stopped_service_exit() -> None:
     settings = config.WorkerSettings(DATABASE_URL, "worker-1", 0.05)
-    assert await worker._no_work_yet(1) == ()
     stop = asyncio.Event()
     stop.set()
     observer = ManagedObserver()

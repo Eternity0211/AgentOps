@@ -297,6 +297,15 @@ crashed owner, and permits only the new live owner to commit completion. The wor
 concurrency, cooperative shutdown, and persisted cancellation probes as documented in
 `CONTROL_PLANE_PROCESSES.md`.
 
+The production work source further constrains each claim to the immutable server-registered set of
+exact `(type, schema_version)` pairs. An empty registry performs no claim, and an unsupported queued
+schema remains untouched for a compatible deployment rather than being consumed by the wrong
+worker. Handler exceptions persist only the fixed `WORK_HANDLER_FAILED` code and a bounded retry;
+exception text, payload references, and provider data do not enter queue diagnostics. Incident
+cancellation checks require the caller to retain the live lease, so a stale or foreign worker
+cannot use the probe as authority. A failure to commit successful completion remains uncertain and
+leaves the lease untouched; it is never mislabeled as a handler exception or immediately released.
+
 The repository emits content-free observations after each successful flush for enqueue, claim,
 heartbeat, completion, retry, stale takeover, and exhausted stale routing. These signals report
 typed queue outcomes, never payload references or error text, and do not replace the caller-owned

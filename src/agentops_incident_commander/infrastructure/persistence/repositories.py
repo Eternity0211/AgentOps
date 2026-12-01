@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from math import isclose
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, delete, or_, select, text, update
+from sqlalchemy import CursorResult, and_, delete, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agentops_incident_commander.application import (
@@ -349,6 +349,7 @@ class JobRepository:
         now: datetime,
         lease_duration: timedelta,
         limit: int,
+        schemas: tuple[tuple[str, str], ...] | None = None,
     ) -> tuple[JobLease, ...]:
         started_ns = time.monotonic_ns()
         current = as_utc(now)
@@ -356,7 +357,30 @@ class JobRepository:
             raise InvalidDomainValueError("job lease duration must be positive")
         if not isinstance(limit, int) or isinstance(limit, bool) or not 1 <= limit <= 100:
             raise InvalidDomainValueError("job claim limit must be between 1 and 100")
+        if schemas is not None:
+            if not schemas:
+                return ()
+            if any(
+                not job_type.strip()
+                or not schema_version.strip()
+                or len(job_type) > 128
+                or len(schema_version) > 64
+                for job_type, schema_version in schemas
+            ):
+                raise InvalidDomainValueError("job claim schemas must be bounded non-empty pairs")
         await self._route_exhausted_stale_leases(current)
+        schema_filter = (
+            ()
+            if schemas is None
+            else (
+                or_(
+                    *(
+                        and_(JobRow.type == job_type, JobRow.schema_version == schema_version)
+                        for job_type, schema_version in schemas
+                    )
+                ),
+            )
+        )
         rows = (
             await self._session.scalars(
                 select(JobRow)
@@ -368,6 +392,7 @@ class JobRepository:
                         (JobRow.status == JobStatus.LEASED.value)
                         & (JobRow.lease_expires_at <= current),
                     ),
+                    *schema_filter,
                 )
                 .order_by(JobRow.priority.desc(), JobRow.sequence)
                 .limit(limit)
@@ -420,6 +445,28 @@ class JobRepository:
                 result_code="LEASE_ACQUIRED",
             )
         return tuple(leases)
+
+    async def cancellation_requested(
+        self,
+        job_id: JobId,
+        worker_id: OpaqueIdentifier,
+        *,
+        now: datetime,
+    ) -> bool:
+        """Check Incident cancellation only while this worker still owns an active lease."""
+        row = await self._owned_job(job_id, worker_id, as_utc(now))
+        incident = await self._session.scalar(
+            select(IncidentRow).where(
+                IncidentRow.id == row.incident_id,
+                IncidentRow.tenant_id == row.tenant_id,
+            )
+        )
+        if incident is None:
+            raise JobLeaseError("job Incident is unavailable")
+        return (
+            incident.state == IncidentState.CANCELLED.value
+            or incident.cancellation_requested_at is not None
+        )
 
     async def heartbeat(
         self,

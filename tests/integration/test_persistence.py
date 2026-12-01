@@ -2533,6 +2533,118 @@ async def test_job_claims_are_priority_ordered_and_concurrently_disjoint(
 
 
 @pytest.mark.anyio
+async def test_job_claim_exact_schema_allowlist_and_cancellation_probe(
+    engine: AsyncEngine,
+) -> None:
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    owner = OpaqueIdentifier("schema-worker")
+    workflow_job = job("schema-workflow")
+    postmortem_job = replace(
+        job("schema-postmortem"),
+        type="postmortem.generate",
+        schema_version="postmortem/v1",
+    )
+    async with sessions.begin() as session:
+        await add_job_incident(session)
+        repository = JobRepository(session)
+        await repository.enqueue(workflow_job)
+        await repository.enqueue(postmortem_job)
+
+    async with sessions.begin() as session:
+        repository = JobRepository(session)
+        leases = await repository.claim(
+            owner,
+            now=NOW,
+            lease_duration=timedelta(minutes=1),
+            limit=2,
+            schemas=(("workflow.investigate", "workflow/v1"),),
+        )
+        assert tuple(item.job.id for item in leases) == (workflow_job.id,)
+        assert not await repository.cancellation_requested(workflow_job.id, owner, now=NOW)
+
+    async with sessions.begin() as session:
+        incident_repository = IncidentRepository(session)
+        current = await incident_repository.get(IncidentId("incident-1"))
+        assert current is not None
+        await incident_repository.apply(
+            current.request_cancellation(expected_version=current.version, metadata=metadata())
+        )
+
+    async with sessions.begin() as session:
+        assert await JobRepository(session).cancellation_requested(
+            workflow_job.id,
+            owner,
+            now=NOW + timedelta(seconds=1),
+        )
+        postmortem = (
+            await JobRepository(session).claim(
+                OpaqueIdentifier("postmortem-worker"),
+                now=NOW + timedelta(seconds=1),
+                lease_duration=timedelta(minutes=1),
+                limit=2,
+                schemas=(("postmortem.generate", "postmortem/v1"),),
+            )
+        )
+        assert tuple(item.job.id for item in postmortem) == (postmortem_job.id,)
+
+
+@pytest.mark.anyio
+async def test_production_leased_source_completes_or_retries_with_stable_error(
+    engine: AsyncEngine,
+) -> None:
+    from agentops_incident_commander.application.job_worker import (
+        JobHandlerRegistry,
+        RegisteredJobHandler,
+    )
+    from agentops_incident_commander.infrastructure.leased_jobs import PostgresLeasedWorkSource
+
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    completed = job("runtime-complete")
+    failed = job("runtime-fail")
+    async with sessions.begin() as session:
+        await add_job_incident(session)
+        await JobRepository(session).enqueue(completed)
+        await JobRepository(session).enqueue(failed)
+
+    async def handle(lease: JobLease, probe: object, observer: object) -> None:
+        assert callable(probe)
+        assert observer is not None
+        if lease.job.id == failed.id:
+            raise RuntimeError("provider detail must not persist")
+
+    observer = RecordingControlPlaneObserver()
+    source = PostgresLeasedWorkSource(
+        sessions,
+        OpaqueIdentifier("runtime-worker"),
+        JobHandlerRegistry(
+            (RegisteredJobHandler("workflow.investigate", "workflow/v1", handle),)
+        ),
+        observer=observer,
+        lease_seconds=30,
+        clock=lambda: NOW,
+    )
+    items = await source(2)
+    assert len(items) == 2
+    await asyncio.gather(
+        *(item.execute(item.cancellation_requested, observer) for item in items)
+    )
+
+    async with sessions() as session:
+        rows = {
+            row.id: row
+            for row in (
+                await session.scalars(
+                    select(JobRow).where(JobRow.id.in_((completed.id.value, failed.id.value)))
+                )
+            ).all()
+        }
+    assert rows[completed.id.value].status == JobStatus.COMPLETED.value
+    assert rows[failed.id.value].status == JobStatus.PENDING.value
+    assert rows[failed.id.value].last_error == "WORK_HANDLER_FAILED"
+    assert rows[failed.id.value].available_at == NOW + timedelta(seconds=1)
+
+
+@pytest.mark.anyio
 async def test_job_heartbeat_completion_and_foreign_worker_refusal(engine: AsyncEngine) -> None:
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     item = job("job-complete")

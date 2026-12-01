@@ -77,6 +77,21 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       verify users, commands, installed entry points, migration assets, and absence of Pytest and
       Playwright from their respective runtime images. No credential pattern is present in the
       staged image or context definitions.
+  - [x] P14C3: replace the worker's placeholder poller with an allowlisted PostgreSQL lease source.
+    - Commit claims before dispatch; restrict SQL claims to exact server-registered Job type/schema
+      pairs; renew ownership; check persisted Incident cancellation; and complete or retry only
+      while the same worker owns a live lease. Process cancellation and lease loss must leave work
+      reclaimable, completion uncertainty must not be mislabeled or released, and handler failures
+      may persist only a fixed error code plus bounded retry time.
+    - Result: the default worker now composes `PostgresLeasedWorkSource`, a typed immutable handler
+      registry, 3–300 second lease configuration, one-third-interval heartbeat, exact-schema SQL
+      filtering, live-lease cancellation probes, stable `WORK_HANDLER_FAILED` retries, and safe
+      cancellation, lease-loss, and completion-uncertainty behavior. The production registry
+      intentionally remains empty until
+      P14C4 supplies a verified runtime workflow handler; unsupported jobs are not claimed and no
+      provider capability is implied by this transport batch. Ninety-three focused unit cases and two
+      real PostgreSQL cases pass; the two new runtime modules have 100% statement and branch
+      coverage.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

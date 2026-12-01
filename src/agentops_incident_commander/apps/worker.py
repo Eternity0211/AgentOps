@@ -7,12 +7,18 @@ import os
 import signal
 from collections.abc import Awaitable, Callable, Mapping, Sequence
 from dataclasses import dataclass
+from typing import Protocol
+
+from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 
 from agentops_incident_commander.application import (
     NOOP_CONTROL_PLANE_OBSERVER,
     ControlPlaneObserver,
 )
+from agentops_incident_commander.application.job_worker import JobHandlerRegistry
+from agentops_incident_commander.domain import OpaqueIdentifier
 from agentops_incident_commander.infrastructure import create_control_plane_observer
+from agentops_incident_commander.infrastructure.leased_jobs import PostgresLeasedWorkSource
 
 from .config import WorkerSettings
 from .observability import ProcessControlPlaneObserver, shutdown_process_observer
@@ -29,12 +35,14 @@ class WorkItem:
     execute: WorkHandler
 
 
-WorkSource = Callable[[int], Awaitable[Sequence[WorkItem]]]
+class WorkItemContract(Protocol):
+    """Structural work item accepted from deterministic queue adapters."""
+
+    cancellation_requested: CancellationProbe
+    execute: WorkHandler
 
 
-async def _no_work_yet(_: int) -> Sequence[WorkItem]:
-    """Explicit placeholder until the dedicated JobLease batch supplies a poller."""
-    return ()
+WorkSource = Callable[[int], Awaitable[Sequence[WorkItemContract]]]
 
 
 class WorkerService:
@@ -43,7 +51,7 @@ class WorkerService:
     def __init__(
         self,
         settings: WorkerSettings,
-        source: WorkSource = _no_work_yet,
+        source: WorkSource,
         observer: ControlPlaneObserver = NOOP_CONTROL_PLANE_OBSERVER,
     ) -> None:
         self._settings = settings
@@ -70,7 +78,7 @@ class WorkerService:
         await self._drain(active)
 
     @staticmethod
-    async def _execute(item: WorkItem, observer: ControlPlaneObserver) -> None:
+    async def _execute(item: WorkItemContract, observer: ControlPlaneObserver) -> None:
         if await item.cancellation_requested():
             return
         await item.execute(item.cancellation_requested, observer)
@@ -95,7 +103,7 @@ async def serve(
     settings: WorkerSettings,
     stop: asyncio.Event | None = None,
     *,
-    source: WorkSource = _no_work_yet,
+    source: WorkSource | None = None,
     control_plane_observer: ProcessControlPlaneObserver | None = None,
     telemetry_environment: Mapping[str, str] | None = None,
 ) -> None:
@@ -109,10 +117,24 @@ async def serve(
             environment=telemetry_environment,
         )
     )
+    engine = None
+    selected_source = source
+    if selected_source is None:
+        engine = create_async_engine(settings.database_url, pool_pre_ping=True)
+        sessions = async_sessionmaker(engine, expire_on_commit=False)
+        selected_source = PostgresLeasedWorkSource(
+            sessions,
+            OpaqueIdentifier(settings.worker_id),
+            JobHandlerRegistry(),
+            observer=observer,
+            lease_seconds=settings.lease_seconds,
+        )
     try:
-        await WorkerService(settings, source, observer).run(shutdown)
+        await WorkerService(settings, selected_source, observer).run(shutdown)
     finally:
         await shutdown_process_observer(observer, process_role="worker")
+        if engine is not None:
+            await engine.dispose()
 
 
 async def _run_process(settings: WorkerSettings) -> None:

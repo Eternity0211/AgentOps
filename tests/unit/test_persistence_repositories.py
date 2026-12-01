@@ -33,6 +33,7 @@ from agentops_incident_commander.domain import (
     IncidentSeverity,
     InvalidDomainValueError,
     JobId,
+    JobLeaseError,
     ModelCallId,
     OpaqueIdentifier,
     OptimisticVersionError,
@@ -377,6 +378,67 @@ async def test_job_claim_rejects_invalid_limit(limit: object) -> None:
             now=NOW,
             lease_duration=timedelta(seconds=1),
             limit=limit,  # type: ignore[arg-type]
+        )
+
+
+@pytest.mark.anyio
+async def test_job_claim_with_empty_schema_allowlist_is_a_noop() -> None:
+    session = AsyncMock()
+
+    assert (
+        await JobRepository(session).claim(
+            OpaqueIdentifier("worker-1"),
+            now=NOW,
+            lease_duration=timedelta(seconds=30),
+            limit=1,
+            schemas=(),
+        )
+        == ()
+    )
+    session.execute.assert_not_awaited()
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "schemas",
+    [
+        (("", "workflow/v1"),),
+        (("workflow.investigate", ""),),
+        (("x" * 129, "workflow/v1"),),
+        (("workflow.investigate", "x" * 65),),
+    ],
+)
+async def test_job_claim_rejects_unbounded_schema_allowlist(
+    schemas: tuple[tuple[str, str], ...],
+) -> None:
+    with pytest.raises(InvalidDomainValueError, match="bounded non-empty pairs"):
+        await JobRepository(AsyncMock()).claim(
+            OpaqueIdentifier("worker-1"),
+            now=NOW,
+            lease_duration=timedelta(seconds=30),
+            limit=1,
+            schemas=schemas,
+        )
+
+
+@pytest.mark.anyio
+async def test_job_cancellation_probe_rejects_missing_incident() -> None:
+    session = AsyncMock()
+    session.scalar.side_effect = [
+        JobRow(
+            id="job-1",
+            tenant_id="tenant-1",
+            incident_id="incident-1",
+            status="LEASED",
+            lease_owner="worker-1",
+            lease_expires_at=NOW + timedelta(minutes=1),
+        ),
+        None,
+    ]
+
+    with pytest.raises(JobLeaseError, match="Incident is unavailable"):
+        await JobRepository(session).cancellation_requested(
+            JobId("job-1"), OpaqueIdentifier("worker-1"), now=NOW
         )
 
 

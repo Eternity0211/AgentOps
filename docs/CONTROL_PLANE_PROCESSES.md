@@ -23,9 +23,10 @@ additionally accepts bounded `AGENTOPS_API_HOST` and `AGENTOPS_API_PORT` setting
 requires a stable opaque `AGENTOPS_WORKER_ID`, poll interval, concurrency limit, and shutdown grace
 period through
 `AGENTOPS_WORKER_POLL_SECONDS`, `AGENTOPS_WORKER_CONCURRENCY`, and
-`AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS`. Missing, malformed, or out-of-range values fail before
-either process begins serving. Error messages name the setting but never echo its value, so a
-credential-bearing database URL is not disclosed.
+`AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS`. `AGENTOPS_WORKER_LEASE_SECONDS` bounds PostgreSQL lease
+ownership to 3–300 seconds and drives heartbeat at one third of that duration. Missing, malformed,
+or out-of-range values fail before either process begins serving. Error messages name the setting
+but never echo its value, so a credential-bearing database URL is not disclosed.
 
 OIDC client authentication follows the same boundary: `AGENTOPS_OIDC_CLIENT_SECRET` remains
 available for isolated tests, while deployments use `AGENTOPS_OIDC_CLIENT_SECRET_FILE`. The two
@@ -42,10 +43,18 @@ rejects before preflight, snapshot creation, durable claim, or backend invocatio
 does not create an API write endpoint or make the model an execution authority.
 
 The API lifespan starts no background worker and has no worker route. The worker module imports no
-FastAPI or Uvicorn surface. Its default source intentionally yields no work until workflow handlers
-exist. The worker requests no more jobs than its available concurrency capacity and rejects a
-source that violates that limit. Every work item provides a persisted-cancellation probe: the
-runtime checks it before execution and passes it into the handler for safe-boundary checks.
+FastAPI or Uvicorn surface. Its default source is the PostgreSQL JobLease adapter. An immutable
+server-owned registry supplies exact `(job type, schema version)` handlers, and the SQL claim is
+restricted to that allowlist; a Job can never choose an import, command, endpoint, or handler.
+Claims commit before handler invocation. The adapter renews live leases, completes only after a
+successful handler, and persists only `WORK_HANDLER_FAILED` plus a bounded retry time after a
+handler exception. Cancellation or lease loss cancels local work without acknowledging or failing
+the lease, preserving stale-takeover authority. A completion-commit error is likewise uncertain and
+is never reclassified as a handler failure or immediately released for blind replay. Every work
+item provides a PostgreSQL-backed
+Incident-cancellation probe that also refuses a missing, foreign, or expired lease. The worker
+requests no more jobs than its available concurrency capacity and rejects a source that violates
+that limit.
 Each process owns one role-scoped control-plane observer. The API injects its instance into the
 Approval HTTP composition; the worker passes its instance to every work handler so graph, model,
 tool, gate, checkpoint, job, Approval, and recovery compositions share one exporter lifecycle.
@@ -53,9 +62,10 @@ The rollback runtime requires a verifier factory bound to that same observer and
 execution and failed-verification routing. Neither process installs global SDK providers.
 SIGINT/SIGTERM request cooperative shutdown; the worker stops claiming, waits through its bounded
 grace period, then cancels overdue local tasks without acknowledging their database lease.
-PostgreSQL stale-lease recovery can therefore safely reassign them. This does not claim that
-production workflow service adapters or a database-backed default `WorkSource` already exist. The
-Phase 6 Diagnosis runtime now provides the handler-side checkpoint-aware runner: a replacement
+PostgreSQL stale-lease recovery can therefore safely reassign them. The production registry remains
+empty until a separately verified runtime workflow handler is composed, so the adapter deliberately
+claims no unsupported jobs; this batch does not claim production provider invocation. The Phase 6
+Diagnosis runtime provides the handler-side checkpoint-aware runner: a replacement
 worker resumes an existing PostgreSQL thread rather than replacing its state, while exact operation
 identities let service adapters replay effects committed before a worker exit.
 

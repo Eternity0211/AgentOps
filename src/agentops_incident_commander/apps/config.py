@@ -200,6 +200,7 @@ class WorkerSettings:
     poll_interval_seconds: float
     max_concurrency: int = 4
     shutdown_grace_seconds: float = 30.0
+    lease_seconds: float = 30.0
     recovery_mutation_enabled: bool = False
     recovery_dispatch_timeout_seconds: float = 30.0
 
@@ -214,6 +215,9 @@ class WorkerSettings:
             max_concurrency=_integer(environment, "AGENTOPS_WORKER_CONCURRENCY", 4, maximum=64),
             shutdown_grace_seconds=_bounded_float(
                 environment, "AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS", 30, 0.1, 300
+            ),
+            lease_seconds=_bounded_float(
+                environment, "AGENTOPS_WORKER_LEASE_SECONDS", 30, 3, 300
             ),
             recovery_mutation_enabled=_boolean(
                 environment, "AGENTOPS_RECOVERY_MUTATION_ENABLED", False

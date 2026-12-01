@@ -2,7 +2,7 @@
 
 The control plane exposes versioned business contracts under `/api/v1`. The API process remains separate
 from workers and never performs investigation or recovery work inline. It accepts only typed
-lifecycle controls and persists their domain records, audit event, and idempotency result in one
+lifecycle controls and persists their domain records, audit events, and idempotency result in one
 PostgreSQL transaction.
 
 ## Authentication and authorization boundary
@@ -36,7 +36,7 @@ receive operator authority.
 | `GET /api/v1/approvals/{approval_id}` | Read a hash-verified immutable proposal and Policy review | `approval:decide` |
 | `POST /api/v1/approvals/{approval_id}/approve` | Record an idempotent optimistic human approval | `approval:decide` |
 | `POST /api/v1/approvals/{approval_id}/reject` | Record an idempotent optimistic human rejection | `approval:decide` |
-| `POST /api/v1/incidents/{incident_id}/controls/start-investigation` | Apply `TRIAGED -> INVESTIGATING` | `investigation:start` |
+| `POST /api/v1/incidents/{incident_id}/controls/start-investigation` | Apply `TRIAGED -> INVESTIGATING` and enqueue one durable investigation job | `investigation:start` |
 | `POST /api/v1/incidents/{incident_id}/controls/cancel` | Apply immediate or safe-boundary deferred cancellation | `investigation:cancel` |
 | `GET /api/v1/audit` | Read the tenant audit sequence | `audit:read` |
 
@@ -65,6 +65,15 @@ correlation, and causation metadata; kind-specific fields describe the prior/new
 state/disposition of a cancellation request. The console validates this discriminated response
 and replays `next_cursor` unchanged. It does not reconstruct missing events or infer current state
 from the timeline.
+
+`POST /api/v1/incidents/{incident_id}/controls/start-investigation` commits the optimistic
+lifecycle transition, one exact `workflow.investigate` / `workflow/v1` durable Job, the Job and
+Incident audit events, and the idempotency response in the same PostgreSQL transaction. Its
+response includes server-derived `job_id` and `workflow_run_id` values. Replaying the same
+tenant/actor/key/request returns those exact identifiers without creating another Job; changing
+the request under the same key is rejected. A failed transition or failed write rolls the whole
+transaction back. The API never executes the workflow inline, and the worker still claims only
+type/schema pairs registered by the server.
 
 `GET /api/v1/incidents/{incident_id}/investigation` first proves Incident ownership, then returns
 the most recently updated run or an explicit `run: null` when no Diagnosis projection exists. A run

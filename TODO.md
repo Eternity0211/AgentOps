@@ -92,6 +92,25 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       provider capability is implied by this transport batch. Ninety-three focused unit cases and two
       real PostgreSQL cases pass; the two new runtime modules have 100% statement and branch
       coverage.
+  - [x] P14C4a: atomically enqueue an investigation job from the authenticated lifecycle command.
+    - Acceptance: the start command must commit exactly one deterministic, tenant/Incident-bound
+      `workflow.investigate` / `workflow/v1` Job together with the Incident transition, Job and
+      Incident audit events, and stored idempotency response. Exact replay returns the same Job and
+      workflow-run IDs without duplication; command conflict, state/version conflict, or any write
+      failure leaves no Job. Cancellation never enqueues work.
+    - Test plan: cover the typed API response and queued row in unit tests, then prove one-row
+      replay, two ordered audit events, queue metadata, and conflict rollback against PostgreSQL;
+      run changed-scope Ruff, strict mypy, unit/integration tests, coverage, architecture, and
+      planning checks before checking this item.
+    - Result: the authenticated start command now derives stable tenant/actor/Incident/request-bound
+      Job and workflow-run IDs and commits the transition, exact allowlisted Job, two audit events,
+      and replayable response atomically. Exact replay creates no duplicate; cancellation creates no
+      Job; state/version conflicts and a forced PostgreSQL audit failure leave no transition, Job,
+      or idempotency record. Forty-nine focused API/contract unit tests and four real PostgreSQL
+      cases pass, all 85 changed API source lines are exercised, Ruff, strict mypy, architecture,
+      and planning validation pass. The unrelated full-unit attempt still exposes the pre-existing,
+      clean-HEAD run-002 evidence-strategy score/archive hash mismatch; this batch does not rewrite
+      published evaluation evidence to conceal it.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

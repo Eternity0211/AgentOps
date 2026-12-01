@@ -1739,6 +1739,8 @@ async def test_control_commands_are_atomic_audited_and_idempotent(engine: AsyncE
     assert replay.headers["Idempotency-Replayed"] == "true"
     assert first.json() == replay.json()
     assert first.json()["incident"]["state"] == IncidentState.INVESTIGATING.value
+    assert first.json()["job_id"].startswith("job-")
+    assert first.json()["workflow_run_id"].startswith("run-")
     assert conflict.status_code == 409
     assert conflict.json()["code"] == "IDEMPOTENCY_CONFLICT"
 
@@ -1746,13 +1748,92 @@ async def test_control_commands_are_atomic_audited_and_idempotent(engine: AsyncE
     async with sessions() as session:
         assert await session.scalar(select(func.count()).select_from(IdempotencyRecordRow)) == 1
         assert await session.scalar(select(func.count()).select_from(IncidentTransitionRow)) == 1
+        assert await session.scalar(select(func.count()).select_from(JobRow)) == 1
+        queued = await session.scalar(select(JobRow).where(JobRow.id == first.json()["job_id"]))
+        assert queued is not None
+        assert queued.workflow_run_id == first.json()["workflow_run_id"]
+        assert queued.tenant_id == operator.tenant_id.value
+        assert queued.incident_id == "incident-control"
+        assert queued.type == "workflow.investigate"
+        assert queued.schema_version == "workflow/v1"
+        assert queued.payload_ref == "incident-control"
+        assert queued.status == JobStatus.PENDING.value
+        assert queued.max_attempts == 3
+        assert queued.failure_route == JobFailureRoute.NEEDS_HUMAN.value
         assert (
             await session.scalar(
                 select(func.count())
                 .select_from(AuditEventRow)
                 .where(AuditEventRow.tenant_id == operator.tenant_id.value)
             )
-            == 1
+            == 2
+        )
+        audit_types = (
+            await session.scalars(
+                select(AuditEventRow.event_type)
+                .where(AuditEventRow.tenant_id == operator.tenant_id.value)
+                .order_by(AuditEventRow.sequence)
+            )
+        ).all()
+        assert audit_types == ["job.enqueued", "incident.investigation_started"]
+
+
+@pytest.mark.anyio
+async def test_start_control_rolls_back_transition_job_and_idempotency_on_audit_failure(
+    engine: AsyncEngine,
+) -> None:
+    await add_incident(engine, "incident-control-rollback")
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    async with sessions.begin() as session:
+        await AuditRepository(session).append(audit_event("api-audit-rollback-1"))
+
+    app = api_app(engine, principal(), audit_id="api-audit-rollback")
+    async with AsyncClient(
+        transport=ASGITransport(app=app, raise_app_exceptions=False), base_url="http://test"
+    ) as client:
+        failed = await client.post(
+            "/api/v1/incidents/incident-control-rollback/controls/start-investigation",
+            headers={"Idempotency-Key": "rollback-key"},
+            json={
+                "expected_version": 1,
+                "reason": "prove atomic rollback",
+                "correlation_id": "correlation-rollback",
+                "causation_id": "command-rollback",
+            },
+        )
+
+    assert failed.status_code == 500
+    assert failed.json()["code"] == "INTERNAL_ERROR"
+    async with sessions() as session:
+        incident = await session.scalar(
+            select(IncidentRow).where(IncidentRow.id == "incident-control-rollback")
+        )
+        assert incident is not None
+        assert incident.state == IncidentState.TRIAGED.value
+        assert incident.version == 1
+        assert (
+            await session.scalar(
+                select(func.count())
+                .select_from(JobRow)
+                .where(JobRow.incident_id == "incident-control-rollback")
+            )
+            == 0
+        )
+        assert (
+            await session.scalar(
+                select(func.count())
+                .select_from(IncidentTransitionRow)
+                .where(IncidentTransitionRow.incident_id == "incident-control-rollback")
+            )
+            == 0
+        )
+        assert (
+            await session.scalar(
+                select(func.count())
+                .select_from(IdempotencyRecordRow)
+                .where(IdempotencyRecordRow.idempotency_key == "rollback-key")
+            )
+            == 0
         )
 
 
@@ -1863,6 +1944,17 @@ async def test_control_conflicts_invalid_values_and_incomplete_replay_fail_close
     assert invalid_header.status_code == 422
     assert invalid_header.json()["code"] == "REQUEST_VALIDATION_FAILED"
 
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    async with sessions() as session:
+        assert (
+            await session.scalar(
+                select(func.count())
+                .select_from(JobRow)
+                .where(JobRow.incident_id.in_(("incident-detected", "incident-stale")))
+            )
+            == 0
+        )
+
     request_hash = hashlib.sha256(
         json.dumps(
             {
@@ -1874,7 +1966,6 @@ async def test_control_conflicts_invalid_values_and_incomplete_replay_fail_close
             separators=(",", ":"),
         ).encode()
     ).hexdigest()
-    sessions = async_sessionmaker(engine, expire_on_commit=False)
     async with sessions.begin() as session:
         session.add(
             IdempotencyRecordRow(
@@ -2576,14 +2667,12 @@ async def test_job_claim_exact_schema_allowlist_and_cancellation_probe(
             owner,
             now=NOW + timedelta(seconds=1),
         )
-        postmortem = (
-            await JobRepository(session).claim(
-                OpaqueIdentifier("postmortem-worker"),
-                now=NOW + timedelta(seconds=1),
-                lease_duration=timedelta(minutes=1),
-                limit=2,
-                schemas=(("postmortem.generate", "postmortem/v1"),),
-            )
+        postmortem = await JobRepository(session).claim(
+            OpaqueIdentifier("postmortem-worker"),
+            now=NOW + timedelta(seconds=1),
+            lease_duration=timedelta(minutes=1),
+            limit=2,
+            schemas=(("postmortem.generate", "postmortem/v1"),),
         )
         assert tuple(item.job.id for item in postmortem) == (postmortem_job.id,)
 
@@ -2616,18 +2705,14 @@ async def test_production_leased_source_completes_or_retries_with_stable_error(
     source = PostgresLeasedWorkSource(
         sessions,
         OpaqueIdentifier("runtime-worker"),
-        JobHandlerRegistry(
-            (RegisteredJobHandler("workflow.investigate", "workflow/v1", handle),)
-        ),
+        JobHandlerRegistry((RegisteredJobHandler("workflow.investigate", "workflow/v1", handle),)),
         observer=observer,
         lease_seconds=30,
         clock=lambda: NOW,
     )
     items = await source(2)
     assert len(items) == 2
-    await asyncio.gather(
-        *(item.execute(item.cancellation_requested, observer) for item in items)
-    )
+    await asyncio.gather(*(item.execute(item.cancellation_requested, observer) for item in items))
 
     async with sessions() as session:
         rows = {

@@ -1,5 +1,5 @@
 {
-  "sha256": "227be3f3460c2ab8263409aa5df35d34f086367eb2639b1d5f923f5d0ad739a1",
+  "sha256": "96c9891c038b0e39c94578dd2aab7318599aecdac70a759986f2405aaaab4a57",
   "paths": {
     "/api/v1/approvals": ["get"],
     "/api/v1/approvals/{approval_id}": ["get"],

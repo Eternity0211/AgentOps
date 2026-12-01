@@ -109,6 +109,7 @@ from agentops_incident_commander.infrastructure.persistence.models import (
     IncidentCancellationRequestRow,
     IncidentRow,
     IncidentTransitionRow,
+    JobRow,
 )
 from agentops_incident_commander.infrastructure.persistence.repositories import (
     ApprovalLifecycleRepository,
@@ -1882,7 +1883,7 @@ async def test_control_route_success_paths() -> None:
     start = endpoint(
         "/api/v1/incidents/{incident_id}/controls/start-investigation",
         "POST",
-        audit_ids=["audit-start"],
+        audit_ids=["audit-job-start", "audit-start"],
     )
     start_record = idempotency_record(request_hash="0" * 64)
     start_session = FakeSession(
@@ -1903,8 +1904,25 @@ async def test_control_route_success_paths() -> None:
         response=response,
     )
     assert result.incident.state == "INVESTIGATING"
+    assert result.job_id is not None and result.job_id.startswith("job-")
+    assert result.workflow_run_id is not None and result.workflow_run_id.startswith("run-")
     assert response.headers["Idempotency-Replayed"] == "false"
     assert start_record.response_body is not None
+    queued = next(item for item in start_session.added if isinstance(item, JobRow))
+    assert queued.id == result.job_id
+    assert queued.workflow_run_id == result.workflow_run_id
+    assert queued.tenant_id == "tenant-api"
+    assert queued.incident_id == "incident-a"
+    assert queued.type == "workflow.investigate"
+    assert queued.schema_version == "workflow/v1"
+    assert queued.payload_ref == "incident-a"
+    assert queued.status == "PENDING"
+    assert queued.max_attempts == 3
+    audits = [item for item in start_session.added if isinstance(item, AuditEventRow)]
+    assert [(item.event_type, item.target_id) for item in audits] == [
+        ("job.enqueued", result.job_id),
+        ("incident.investigation_started", "incident-a"),
+    ]
 
     cancel = endpoint(
         "/api/v1/incidents/{incident_id}/controls/cancel",
@@ -1929,6 +1947,9 @@ async def test_control_route_success_paths() -> None:
         response=Response(),
     )
     assert deferred.cancellation_disposition == "DEFERRED"
+    assert deferred.job_id is None
+    assert deferred.workflow_run_id is None
+    assert not any(isinstance(item, JobRow) for item in cancel_session.added)
 
 
 @pytest.mark.anyio

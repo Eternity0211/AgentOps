@@ -56,6 +56,9 @@ from agentops_incident_commander.domain import (
     IncidentSeverity,
     IncidentState,
     InvalidDomainValueError,
+    Job,
+    JobFailureRoute,
+    JobId,
     ModelCallStatus,
     ModelCallTrace,
     OpaqueIdentifier,
@@ -63,6 +66,7 @@ from agentops_incident_commander.domain import (
     Principal,
     Sha256Digest,
     StoredAuditEvent,
+    WorkflowRunId,
     as_utc,
     require_authenticated,
     require_permission,
@@ -88,6 +92,7 @@ from agentops_incident_commander.infrastructure.persistence.repositories import 
     DiagnosisReportRepository,
     HealthVerificationRepository,
     IncidentRepository,
+    JobRepository,
     ModelCallTraceRepository,
 )
 from agentops_incident_commander.workflows import DiagnosisReportRecord, RemediationProposal
@@ -561,6 +566,8 @@ class ControlRequest(ApiModel):
 class ControlResult(ApiModel):
     incident: IncidentView
     cancellation_disposition: str | None = None
+    job_id: str | None = None
+    workflow_run_id: str | None = None
 
 
 class ApprovalSeparationView(ApiModel):
@@ -1437,6 +1444,23 @@ def _diagnosis_result_view(
 def _canonical_hash(value: object) -> str:
     encoded = json.dumps(value, sort_keys=True, separators=(",", ":"), default=str).encode()
     return hashlib.sha256(encoded).hexdigest()
+
+
+def _investigation_job_identifiers(
+    *, tenant_id: str, actor_id: str, incident_id: str, idempotency_key: str, request_hash: str
+) -> tuple[JobId, WorkflowRunId]:
+    """Derive stable queue identities from the tenant-scoped idempotent command."""
+    seed = {
+        "tenant_id": tenant_id,
+        "actor_id": actor_id,
+        "incident_id": incident_id,
+        "idempotency_key": idempotency_key,
+        "request_hash": request_hash,
+    }
+    return (
+        JobId(f"job-{_canonical_hash({'kind': 'job', **seed})}"),
+        WorkflowRunId(f"run-{_canonical_hash({'kind': 'workflow-run', **seed})}"),
+    )
 
 
 def _authorized(principal: Principal, permission: Permission) -> Principal:
@@ -2421,6 +2445,13 @@ def build_api_v1_router(
                 )
                 disposition = None
                 event_type = "incident.investigation_started"
+                job_id, workflow_run_id = _investigation_job_identifiers(
+                    tenant_id=principal.tenant_id.value,
+                    actor_id=principal.actor_id.value,
+                    incident_id=incident_id,
+                    idempotency_key=idempotency_key,
+                    request_hash=request_hash,
+                )
             else:
                 change = incident.request_cancellation(
                     expected_version=AggregateVersion(command.expected_version), metadata=metadata
@@ -2431,7 +2462,27 @@ def build_api_v1_router(
                     else change.cancellation_request.disposition.value
                 )
                 event_type = "incident.cancellation_requested"
+                job_id = None
+                workflow_run_id = None
             await repository.apply(change)
+            if job_id is not None and workflow_run_id is not None:
+                job = Job(
+                    id=job_id,
+                    tenant_id=principal.tenant_id,
+                    incident_id=IncidentId(incident_id),
+                    workflow_run_id=workflow_run_id,
+                    type="workflow.investigate",
+                    schema_version="workflow/v1",
+                    payload_ref=OpaqueIdentifier(incident_id),
+                    correlation_id=CorrelationId(command.correlation_id),
+                    causation_id=CausationId(command.causation_id),
+                    priority=50,
+                    created_at=now,
+                    available_at=now,
+                    max_attempts=3,
+                    failure_route=JobFailureRoute.NEEDS_HUMAN,
+                )
+                await JobRepository(session, observer=observer).enqueue(job)
             result_row = await session.scalar(
                 select(IncidentRow).where(IncidentRow.id == incident_id)
             )
@@ -2440,10 +2491,42 @@ def build_api_v1_router(
                     "updated incident disappeared"
                 )
             result = ControlResult(
-                incident=_incident_view(result_row), cancellation_disposition=disposition
+                incident=_incident_view(result_row),
+                cancellation_disposition=disposition,
+                job_id=None if job_id is None else job_id.value,
+                workflow_run_id=None if workflow_run_id is None else workflow_run_id.value,
             )
             result_body = result.model_dump(mode="json")
-            await AuditRepository(session).append(
+            audit_repository = AuditRepository(session)
+            if job_id is not None and workflow_run_id is not None:
+                await audit_repository.append(
+                    AuditEvent(
+                        id=AuditEventId(id_factory()),
+                        tenant_id=principal.tenant_id,
+                        type="job.enqueued",
+                        event_version=1,
+                        payload_schema_version="job/v1",
+                        actor_id=ActorId(principal.actor_id.value),
+                        correlation_id=CorrelationId(command.correlation_id),
+                        causation_id=CausationId(command.causation_id),
+                        target=AuditTarget("job.record", job_id),
+                        occurred_at=now,
+                        request_hash=Sha256Digest(request_hash),
+                        result_hash=Sha256Digest(
+                            _canonical_hash(
+                                {
+                                    "job_id": job_id.value,
+                                    "workflow_run_id": workflow_run_id.value,
+                                    "incident_id": incident_id,
+                                    "type": "workflow.investigate",
+                                    "schema_version": "workflow/v1",
+                                    "status": "PENDING",
+                                }
+                            )
+                        ),
+                    )
+                )
+            await audit_repository.append(
                 AuditEvent(
                     id=AuditEventId(id_factory()),
                     tenant_id=principal.tenant_id,

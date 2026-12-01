@@ -129,6 +129,24 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       startup still claims nothing. Seventy focused handler, worker, registry, and lease tests pass;
       both changed runtime modules have 100% line coverage, and Ruff plus strict changed-scope mypy
       pass.
+  - [x] P14C4c: bind leased Job scope to the checkpointed Diagnosis graph runtime.
+    - Acceptance: a production adapter must construct only a pristine initial graph state whose
+      tenant, Incident, workflow, correlation, and causation identities exactly match the leased
+      Job; replace any injected control/observer with the live lease-cancellation control and worker
+      observer; resume through `DiagnosisWorkflowRunner`; route mid-run Incident cancellation through
+      the graph's deterministic CANCEL transition; and propagate factory/checkpoint/runtime failures.
+      Pre-dispatch cancellation must not create a checkpoint.
+    - Test plan: cover valid scope/context binding, every identity substitution, non-pristine initial
+      state, pre-dispatch and node-boundary cancellation, observer replacement, resume invocation,
+      and failure propagation with 100% changed-module coverage plus Ruff, strict mypy, architecture,
+      and planning checks.
+    - Result: `CheckpointedInvestigationRuntime` now validates all five durable scope identities and
+      pristine counters/references before context creation, installs the live cancellation control
+      and worker observer, and invokes the checkpoint-aware start/resume port without swallowing
+      factory, checkpoint, or graph failures. Pre-dispatch cancellation creates no state; later
+      cancellation deterministically returns CONTINUE/CANCEL at graph boundaries. Eighty-four
+      focused runtime/runner/graph tests pass, the new adapter and changed export module have 100%
+      line coverage, and Ruff plus strict changed-scope mypy pass.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

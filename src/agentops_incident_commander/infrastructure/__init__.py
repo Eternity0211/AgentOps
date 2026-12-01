@@ -46,6 +46,7 @@ from .health_verification import (
     NewAlertCountResult,
     NewAlertCountSample,
 )
+from .investigation_runtime import CheckpointedInvestigationRuntime, LeaseCancellationControl
 from .memory_embeddings import DeterministicIncidentMemoryEmbedder
 from .mock_model import (
     MOCK_MODEL_VERSION,
@@ -91,6 +92,7 @@ __all__ = [
     "ActiveVersionSample",
     "ApprovalCheckpointIdentity",
     "CheckpointExecutionStatus",
+    "CheckpointedInvestigationRuntime",
     "CollectedHealthVerification",
     "ControlPlaneTelemetrySettings",
     "DeploymentRollbackBackend",
@@ -111,6 +113,7 @@ __all__ = [
     "HttpOidcCodeClient",
     "ImmutableActionSnapshotWriter",
     "JwksProvider",
+    "LeaseCancellationControl",
     "LiveHealthVerificationCollector",
     "LocalSimulatorRollbackBackend",
     "MockDiagnosisRequest",

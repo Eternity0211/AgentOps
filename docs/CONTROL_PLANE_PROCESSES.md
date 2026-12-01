@@ -68,11 +68,16 @@ It rejects a payload reference that does not equal the Job's server-owned Incide
 cancellation before dispatch, and exposes only immutable typed Job scope, the live cancellation
 probe, and the process observer to an injected Diagnosis runtime. Runtime exceptions cross back to
 the lease adapter, which persists only its fixed retry code. The default CLI injects no runtime and
-therefore keeps the registry empty and claims no unsupported jobs; a later composition batch must
-provide the concrete checkpointed runtime before provider capability can be claimed. The Phase 6
-Diagnosis runtime provides that handler-side checkpoint-aware runner: a replacement
-worker resumes an existing PostgreSQL thread rather than replacing its state, while exact operation
-identities let service adapters replay effects committed before a worker exit.
+therefore keeps the registry empty and claims no unsupported jobs. The production
+`CheckpointedInvestigationRuntime` accepts only a pristine initial graph state whose tenant,
+Incident, workflow-run, correlation, and causation identities match that Job. It replaces any
+factory-supplied control or observer with the live lease-cancellation control and process observer,
+then delegates start/resume to `DiagnosisWorkflowRunner`. Cancellation observed between graph nodes
+therefore follows the graph's deterministic CANCEL transition; cancellation before state creation
+leaves the lease unacknowledged and creates no checkpoint. A replacement worker resumes an existing
+PostgreSQL thread rather than replacing its state, while exact operation identities let service
+adapters replay effects committed before a worker exit. The default CLI still has no concrete
+workflow-services/model/tool composition, so provider capability cannot yet be claimed or enabled.
 
 The repository deliberately does not ship a production Kubernetes provider. A deployment adapter
 must be injected by the trusted worker deployment and still receives only the preflight-resolved

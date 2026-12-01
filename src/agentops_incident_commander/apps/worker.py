@@ -15,6 +15,10 @@ from agentops_incident_commander.application import (
     NOOP_CONTROL_PLANE_OBSERVER,
     ControlPlaneObserver,
 )
+from agentops_incident_commander.application.investigation_job import (
+    InvestigationJobRuntime,
+    investigation_job_registry,
+)
 from agentops_incident_commander.application.job_worker import JobHandlerRegistry
 from agentops_incident_commander.domain import OpaqueIdentifier
 from agentops_incident_commander.infrastructure import create_control_plane_observer
@@ -106,6 +110,7 @@ async def serve(
     source: WorkSource | None = None,
     control_plane_observer: ProcessControlPlaneObserver | None = None,
     telemetry_environment: Mapping[str, str] | None = None,
+    investigation_runtime: InvestigationJobRuntime | None = None,
 ) -> None:
     """Run the worker lifecycle; process signal wiring remains at the CLI boundary."""
     shutdown = asyncio.Event() if stop is None else stop
@@ -122,10 +127,15 @@ async def serve(
     if selected_source is None:
         engine = create_async_engine(settings.database_url, pool_pre_ping=True)
         sessions = async_sessionmaker(engine, expire_on_commit=False)
+        registry = (
+            JobHandlerRegistry()
+            if investigation_runtime is None
+            else investigation_job_registry(investigation_runtime)
+        )
         selected_source = PostgresLeasedWorkSource(
             sessions,
             OpaqueIdentifier(settings.worker_id),
-            JobHandlerRegistry(),
+            registry,
             observer=observer,
             lease_seconds=settings.lease_seconds,
         )

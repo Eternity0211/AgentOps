@@ -15,7 +15,9 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from agentops_incident_commander.application import ControlPlaneObservation
+from agentops_incident_commander.application import ControlPlaneObservation, ControlPlaneObserver
+from agentops_incident_commander.application.investigation_job import InvestigationRunRequest
+from agentops_incident_commander.application.job_worker import CancellationProbe, JobHandlerRegistry
 from agentops_incident_commander.apps import api, config, worker
 from agentops_incident_commander.apps.correlation import (
     IncidentCorrelationRuntime,
@@ -409,6 +411,51 @@ async def test_worker_default_poller_and_pre_stopped_service_exit() -> None:
 
     await worker.serve(settings, stop, control_plane_observer=observer)
     assert observer.shutdown_calls == 1
+
+
+@pytest.mark.anyio
+async def test_worker_registers_investigation_schema_only_with_injected_runtime(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    settings = config.WorkerSettings(DATABASE_URL, "worker-1", 0.05)
+    observer = ManagedObserver()
+    registries: list[JobHandlerRegistry] = []
+
+    class Runtime:
+        async def run(
+            self,
+            _: InvestigationRunRequest,
+            *,
+            cancellation_requested: CancellationProbe,
+            observer: ControlPlaneObserver,
+        ) -> None:
+            del cancellation_requested, observer
+            return None
+
+    class Source:
+        def __init__(
+            self, _: object, __: object, registry: JobHandlerRegistry, **___: object
+        ) -> None:
+            registries.append(registry)
+
+        async def __call__(self, _: int) -> tuple[object, ...]:
+            return ()
+
+    monkeypatch.setattr(worker, "PostgresLeasedWorkSource", Source)
+    for runtime in (None, Runtime()):
+        stop = asyncio.Event()
+        stop.set()
+        await worker.serve(
+            settings,
+            stop,
+            control_plane_observer=observer,
+            investigation_runtime=runtime,
+        )
+
+    assert [registry.schemas for registry in registries] == [
+        (),
+        (("workflow.investigate", "workflow/v1"),),
+    ]
 
 
 @pytest.mark.anyio

@@ -62,10 +62,15 @@ The rollback runtime requires a verifier factory bound to that same observer and
 execution and failed-verification routing. Neither process installs global SDK providers.
 SIGINT/SIGTERM request cooperative shutdown; the worker stops claiming, waits through its bounded
 grace period, then cancels overdue local tasks without acknowledging their database lease.
-PostgreSQL stale-lease recovery can therefore safely reassign them. The production registry remains
-empty until a separately verified runtime workflow handler is composed, so the adapter deliberately
-claims no unsupported jobs; this batch does not claim production provider invocation. The Phase 6
-Diagnosis runtime provides the handler-side checkpoint-aware runner: a replacement
+PostgreSQL stale-lease recovery can therefore safely reassign them. The production
+`InvestigationJobHandler` owns the exact `workflow.investigate` / `workflow/v1` registration seam.
+It rejects a payload reference that does not equal the Job's server-owned Incident, checks
+cancellation before dispatch, and exposes only immutable typed Job scope, the live cancellation
+probe, and the process observer to an injected Diagnosis runtime. Runtime exceptions cross back to
+the lease adapter, which persists only its fixed retry code. The default CLI injects no runtime and
+therefore keeps the registry empty and claims no unsupported jobs; a later composition batch must
+provide the concrete checkpointed runtime before provider capability can be claimed. The Phase 6
+Diagnosis runtime provides that handler-side checkpoint-aware runner: a replacement
 worker resumes an existing PostgreSQL thread rather than replacing its state, while exact operation
 identities let service adapters replay effects committed before a worker exit.
 

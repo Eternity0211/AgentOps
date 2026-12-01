@@ -111,6 +111,24 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       and planning validation pass. The unrelated full-unit attempt still exposes the pre-existing,
       clean-HEAD run-002 evidence-strategy score/archive hash mismatch; this batch does not rewrite
       published evaluation evidence to conceal it.
+  - [x] P14C4b: add the production investigation Job handler and trusted runtime registration seam.
+    - Acceptance: only the server may register the exact `workflow.investigate` / `workflow/v1`
+      handler; the handler must reject payload/Incident substitution, pass only typed immutable Job
+      scope plus the live cancellation probe and process observer to an injected runtime, preserve
+      cancellation as an unacknowledged lease, and propagate runtime failures to the durable retry
+      boundary. With no injected runtime, the production worker must continue to claim nothing.
+    - Test plan: cover exact registration, immutable scope mapping, substitution refusal,
+      pre-dispatch cancellation, runtime failure, and worker default/injected registry composition;
+      run changed-scope coverage, Ruff, strict mypy, architecture, and planning checks before
+      checking this item.
+    - Result: `InvestigationJobHandler` now owns the single exact Job registration, rejects schema
+      or payload/Incident substitution before runtime dispatch, forwards a frozen typed scope plus
+      only the live cancellation probe and process observer, preserves pre-dispatch cancellation as
+      an unacknowledged lease, and lets runtime failures reach the fixed-code retry boundary. Worker
+      composition constructs this registry only when a trusted runtime is injected; default CLI
+      startup still claims nothing. Seventy focused handler, worker, registry, and lease tests pass;
+      both changed runtime modules have 100% line coverage, and Ruff plus strict changed-scope mypy
+      pass.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

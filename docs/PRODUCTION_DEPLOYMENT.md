@@ -20,6 +20,11 @@ The browser transaction and session cookies are `Secure`, so direct plain-HTTP l
 only suitable for health and deployment rehearsal. A real browser login requires the public HTTPS
 origin to match `AGENTOPS_OIDC_REDIRECT_URI`.
 
+For a private OIDC CA, mount the CA bundle read-only into the API service and set
+`AGENTOPS_OIDC_CA_FILE` to that absolute container path in a deployment-specific Compose override.
+Do not set global `SSL_CERT_FILE`: it changes unrelated client trust, including PostgreSQL driver
+behavior. Publicly trusted providers need no override.
+
 ## Prepare configuration
 
 Copy `.env.production.example` to an operator-controlled environment file. Replace every
@@ -99,3 +104,20 @@ runtime adapter are implemented. The default CLI deliberately injects no live mo
 composition, so it stays healthy but does not claim unsupported investigation jobs. A deployment
 must supply that separately through a reviewed trusted composition before claiming end-to-end live
 diagnosis. Recovery mutation remains hard-disabled in this Compose model.
+
+## Reproducible local browser acceptance
+
+After installing the locked Python and console dependencies plus Chromium, run:
+
+```text
+uv run --frozen python scripts/run_production_acceptance.py
+```
+
+The command builds the locked application images, creates an ignored disposable directory,
+generates an ephemeral CA and RSA signing key, starts an acceptance-only HTTPS OIDC provider and
+TLS console proxy, starts the production topology, seeds one Viewer membership, and runs Chromium
+through Authorization Code + PKCE, token/JWKS verification, Session, allowed Incident listing,
+forbidden Approval listing, and logout revocation. It always removes the exact acceptance Compose
+project, named volumes, temporary credentials, and generated keys. The fixture auto-authorizes one
+synthetic identity; it proves protocol and application wiring, not an external IdP's MFA, account
+recovery, uptime, or operational configuration.

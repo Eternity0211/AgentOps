@@ -25,6 +25,12 @@ active membership, so a browser cannot retain removed authority until cookie exp
 transactions and browser sessions have independently bounded TTLs. Provider redirects are never
 followed by server-side HTTP clients; JWKS and token responses have time and byte limits.
 
+Public IdPs use the platform trust store by default. A deployment with a private IdP CA may set
+`AGENTOPS_OIDC_CA_FILE` to an absolute, readable 1–1,048,576 byte CA bundle mounted only in the API
+container. That trust context is applied only to OIDC token and JWKS clients; it does not alter
+PostgreSQL TLS behavior or browser trust. Invalid, missing, relative, empty, or oversized bundles
+fail API startup.
+
 Next.js proxies `/auth/*` and `/api/v1/*` to a validated server-only internal API origin. The public
 `/sign-in` form starts this flow, anonymous console states link there, authenticated navigation
 offers CSRF-protected logout, and Approval mutations attach the CSRF cookie through the required

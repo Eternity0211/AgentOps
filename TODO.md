@@ -192,6 +192,35 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.
+  - [x] P14D1: prove the production browser identity and RBAC path with ephemeral acceptance
+    infrastructure.
+    - Acceptance: one bounded command must generate an ephemeral CA/signing key outside Git, start
+      the locked production images, complete OIDC Authorization Code with PKCE through HTTPS,
+      verify the signed ID token through live token/JWKS endpoints, resolve a PostgreSQL-owned
+      Tenant membership, and exercise the Next.js same-origin session/API path in Chromium. The
+      browser must prove an allowed Viewer query, a forbidden Approval query, logout revocation,
+      and anonymous fallback. No mock/header authentication, committed private key, token, Cookie,
+      password, or recovery mutation is permitted; cleanup must run after success or failure.
+    - Test plan: unit-test the fixture's one-time code, PKCE, client, redirect, nonce, and replay
+      refusals plus sanitized runner failure paths; run the real Compose/browser rehearsal; then
+      run console lint/types/unit/build/browser, focused identity/API/PostgreSQL/security tests,
+      architecture, Compose, planning, and staged-secret checks.
+    - Result: the bounded runner generates an ignored ephemeral CA/signing key and credentials,
+      builds the locked images, starts the production ten-service topology, provisions one
+      PostgreSQL-owned Viewer membership, and drives Chromium through real Authorization Code +
+      PKCE, token exchange, JWKS signature/nonce verification, same-origin Session and API access,
+      Viewer 200/403 authorization, logout revocation, and anonymous fallback. The live rehearsal
+      passed one complete browser case and removed its exact containers, networks, volumes, keys,
+      and credentials. Eighteen fixture protocol cases plus runner cross-platform/content-free
+      tests pass. The provider is an acceptance-only auto-authorizing fixture, not an external IdP
+      or production identity-operations claim.
+  - [ ] P14D2: publish the immutable production-control-plane verification record.
+    - Acceptance: commit exact tool/runtime versions, commands, observed results, limitations,
+      one-command reproduction, visual operator steps, and a machine-readable summary bound to the
+      tested Git revision. Distinguish production topology proof from the local OIDC fixture and
+      from the default Worker's intentionally absent live model/tool composition.
+    - Test plan: schema/hash-test the summary, validate every referenced path and count, regenerate
+      from raw sanitized outputs, and refuse overwrite or a dirty/mismatched revision.
 
 ## Final closure and comparative validation plan (authoritative, 2026-11-12)
 

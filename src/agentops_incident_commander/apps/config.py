@@ -13,6 +13,7 @@ class ConfigurationError(ValueError):
 
 
 MAX_SECRET_FILE_BYTES = 4_096
+MAX_CA_FILE_BYTES = 1_048_576
 
 
 def _required(environment: Mapping[str, str], name: str) -> str:
@@ -64,6 +65,22 @@ def _database_url(environment: Mapping[str, str]) -> str:
     if not value.startswith("postgresql+asyncpg://"):
         raise ConfigurationError("AGENTOPS_DATABASE_URL must use postgresql+asyncpg")
     return value
+
+
+def _optional_bounded_file(environment: Mapping[str, str], name: str) -> str | None:
+    value = environment.get(name, "").strip()
+    if not value:
+        return None
+    path = Path(value)
+    if not path.is_absolute():
+        raise ConfigurationError(f"{name} must be an absolute path")
+    try:
+        size = path.stat().st_size
+    except OSError as exc:
+        raise ConfigurationError(f"{name} cannot be read") from exc
+    if not path.is_file() or not 1 <= size <= MAX_CA_FILE_BYTES:
+        raise ConfigurationError(f"{name} must reference a 1 to 1048576 byte file")
+    return str(path)
 
 
 def _integer(
@@ -135,6 +152,7 @@ class OidcApiSettings:
     client_secret: str | None
     login_ttl_seconds: int
     session_ttl_seconds: int
+    ca_file: str | None = None
 
     @classmethod
     def load_optional(cls, environment: Mapping[str, str]) -> OidcApiSettings | None:
@@ -146,6 +164,7 @@ class OidcApiSettings:
             "AGENTOPS_OIDC_JWKS_URL",
             "AGENTOPS_OIDC_CLIENT_ID",
             "AGENTOPS_OIDC_REDIRECT_URI",
+            "AGENTOPS_OIDC_CA_FILE",
         )
         if not any(environment.get(name, "").strip() for name in names):
             return None
@@ -169,6 +188,7 @@ class OidcApiSettings:
             session_ttl_seconds=_integer(
                 environment, "AGENTOPS_SESSION_TTL_SECONDS", 28_800, 300, 86_400
             ),
+            ca_file=_optional_bounded_file(environment, "AGENTOPS_OIDC_CA_FILE"),
         )
 
 

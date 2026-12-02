@@ -8,8 +8,33 @@ import subprocess
 from pathlib import Path
 
 import pytest
+import yaml
 
 from agentops_incident_commander import production_compose_contract as contract
+
+
+def test_acceptance_override_can_only_add_api_scoped_oidc_ca() -> None:
+    value = yaml.safe_load(
+        (contract.repository_root() / "compose.production.acceptance.yaml").read_text(
+            encoding="utf-8"
+        )
+    )
+
+    assert value == {
+        "services": {
+            "api": {
+                "environment": {"AGENTOPS_OIDC_CA_FILE": "/run/acceptance/ca.pem"},
+                "volumes": [
+                    {
+                        "type": "bind",
+                        "source": "${AGENTOPS_ACCEPTANCE_CA_FILE:?set AGENTOPS_ACCEPTANCE_CA_FILE}",
+                        "target": "/run/acceptance/ca.pem",
+                        "read_only": True,
+                    }
+                ],
+            }
+        }
+    }
 
 
 @pytest.fixture(scope="module")

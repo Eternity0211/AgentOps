@@ -57,29 +57,43 @@ identify the predecessor. They are validated diagnostic facts, not execution aut
 
 | Setting | Required/default | Constraint |
 | --- | --- | --- |
-| `AGENTOPS_DATABASE_URL` | required | Must use `postgresql+asyncpg://`; production must use the restricted runtime login. |
+| `AGENTOPS_DATABASE_URL` / `_FILE` | exactly one | Must use `postgresql+asyncpg://`; production uses the restricted runtime login and file form. |
 | `AGENTOPS_API_HOST` | `0.0.0.0` | Bind address supplied to Uvicorn. |
 | `AGENTOPS_API_PORT` | `8000` | Integer from 1 through 65535. |
+| `AGENTOPS_OIDC_ISSUER` | all OIDC settings or none | Exact bounded HTTPS issuer. |
+| `AGENTOPS_OIDC_AUDIENCE` | with OIDC | Exact token audience. |
+| `AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT` | with OIDC | Bounded HTTPS browser authorization endpoint. |
+| `AGENTOPS_OIDC_TOKEN_ENDPOINT` | with OIDC | Bounded HTTPS server token endpoint. |
+| `AGENTOPS_OIDC_JWKS_URL` | with OIDC | Bounded HTTPS signing-key endpoint. |
+| `AGENTOPS_OIDC_CLIENT_ID` | with OIDC | Registered non-empty client identifier. |
+| `AGENTOPS_OIDC_CLIENT_SECRET` / `_FILE` | optional | Mutually exclusive; 16–4096 characters when supplied. Production uses the file form for confidential clients. |
+| `AGENTOPS_OIDC_REDIRECT_URI` | with OIDC | Exact registered HTTPS same-origin callback. |
+| `AGENTOPS_OIDC_CA_FILE` | platform trust | Optional absolute 1–1,048,576 byte private-CA bundle used only by OIDC HTTP clients. |
+| `AGENTOPS_OIDC_LOGIN_TTL_SECONDS` | `300` | 60–900 second one-time transaction window. |
+| `AGENTOPS_SESSION_TTL_SECONDS` | `28800` | 300–86400 second revocable browser session. |
 
-The core API accepts a deployment-owned principal resolver. The installed `agentops-api` entry
-point deliberately has no production authentication adapter configured, so business endpoints
-fail closed with `401` until composition supplies one. `/healthz` is only process health.
+When all required OIDC settings are present, `agentops-api` composes the production browser flow
+and derives tenant Roles from PostgreSQL membership. With none present, business endpoints fail
+closed unless tests inject an explicit resolver. `/healthz` is effect-free liveness; `/readyz`
+performs a bounded database round trip.
 
 ## Worker process settings
 
 | Setting | Required/default | Constraint |
 | --- | --- | --- |
-| `AGENTOPS_DATABASE_URL` | required | Same restricted PostgreSQL driver/identity rule as API. |
+| `AGENTOPS_DATABASE_URL` / `_FILE` | exactly one | Same restricted PostgreSQL driver/identity rule as API. |
 | `AGENTOPS_WORKER_ID` | required | Stable, non-empty lease-owner identity. |
 | `AGENTOPS_WORKER_POLL_SECONDS` | `1` | Numeric, 0.05–60 seconds. |
 | `AGENTOPS_WORKER_CONCURRENCY` | `4` | Integer, 1–64. |
 | `AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS` | `30` | Numeric, 0.1–300 seconds. |
+| `AGENTOPS_WORKER_LEASE_SECONDS` | `30` | Numeric, 3–300 seconds; heartbeat is one third of the lease. |
 | `AGENTOPS_RECOVERY_MUTATION_ENABLED` | `false` | Exact `true`/`false`; enabling alone supplies no backend or approval authority. |
 | `AGENTOPS_RECOVERY_DISPATCH_TIMEOUT_SECONDS` | `30` | Numeric, 0.1–300 seconds. |
 
-The installed worker entry point currently uses an explicit no-work source. Production JobLease
-polling and workflow handlers must be injected by trusted composition; starting the process alone
-does not run incident workflows.
+The installed worker polls only exact server-registered Job type/schema pairs through PostgreSQL
+leases. Its default CLI has no live model/tool workflow composition, so its handler registry stays
+empty and it claims no unsupported jobs. A trusted deployment must inject that composition before
+claiming live investigations.
 
 ## Telemetry settings
 

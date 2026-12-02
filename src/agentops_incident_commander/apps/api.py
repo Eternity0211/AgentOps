@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import os
+import ssl
 from collections.abc import Mapping, Sequence
 from contextlib import asynccontextmanager
 from typing import Any
@@ -69,6 +70,9 @@ def create_app(
     )
     if browser_auth_runtime is None and settings.oidc is not None:
         oidc = settings.oidc
+        oidc_ssl_context = (
+            ssl.create_default_context(cafile=oidc.ca_file) if oidc.ca_file is not None else None
+        )
         browser_auth_runtime = BrowserAuthRuntime(
             BrowserAuthSettings(
                 oidc.authorization_endpoint,
@@ -83,10 +87,11 @@ def create_app(
                 client_id=oidc.client_id,
                 redirect_uri=oidc.redirect_uri,
                 client_secret=oidc.client_secret,
+                ssl_context=oidc_ssl_context,
             ),
             OidcTokenVerifier(
                 OidcVerifierSettings(oidc.issuer, oidc.audience),
-                HttpJwksProvider(oidc.jwks_url),
+                HttpJwksProvider(oidc.jwks_url, ssl_context=oidc_ssl_context),
             ),
         )
 

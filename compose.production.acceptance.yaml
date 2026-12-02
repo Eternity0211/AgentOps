@@ -1,0 +1,9 @@
+services:
+  api:
+    environment:
+      AGENTOPS_OIDC_CA_FILE: /run/acceptance/ca.pem
+    volumes:
+      - type: bind
+        source: ${AGENTOPS_ACCEPTANCE_CA_FILE:?set AGENTOPS_ACCEPTANCE_CA_FILE}
+        target: /run/acceptance/ca.pem
+        read_only: true

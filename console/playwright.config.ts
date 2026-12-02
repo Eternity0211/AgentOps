@@ -2,6 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: "./tests",
+  testIgnore: ["production-acceptance.spec.ts"],
   fullyParallel: true,
   forbidOnly: true,
   retries: 0,

@@ -11,6 +11,7 @@ from collections.abc import Coroutine
 from pathlib import Path
 from typing import Any, cast
 
+import certifi
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
@@ -82,6 +83,7 @@ def test_api_settings_load_complete_oidc_boundary() -> None:
             "AGENTOPS_OIDC_REDIRECT_URI": "https://console.example.test/auth/callback",
             "AGENTOPS_OIDC_LOGIN_TTL_SECONDS": "120",
             "AGENTOPS_SESSION_TTL_SECONDS": "3600",
+            "AGENTOPS_OIDC_CA_FILE": certifi.where(),
         }
     )
     assert settings.oidc is not None
@@ -89,6 +91,46 @@ def test_api_settings_load_complete_oidc_boundary() -> None:
     assert settings.oidc.client_secret == "s" * 32
     assert settings.oidc.login_ttl_seconds == 120
     assert settings.oidc.session_ttl_seconds == 3600
+    assert settings.oidc.ca_file == certifi.where()
+
+
+@pytest.mark.parametrize("value", ["relative-ca.pem", "missing-ca.pem"])
+def test_oidc_ca_file_must_be_absolute_and_readable(tmp_path: Path, value: str) -> None:
+    configured = value if value.startswith("relative") else str(tmp_path / value)
+    with pytest.raises(config.ConfigurationError, match="AGENTOPS_OIDC_CA_FILE"):
+        config.ApiSettings.load(
+            {
+                "AGENTOPS_DATABASE_URL": DATABASE_URL,
+                "AGENTOPS_OIDC_ISSUER": "https://identity.example.test/realm",
+                "AGENTOPS_OIDC_AUDIENCE": "agentops",
+                "AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT": "https://identity.example.test/authorize",
+                "AGENTOPS_OIDC_TOKEN_ENDPOINT": "https://identity.example.test/token",
+                "AGENTOPS_OIDC_JWKS_URL": "https://identity.example.test/jwks",
+                "AGENTOPS_OIDC_CLIENT_ID": "agentops",
+                "AGENTOPS_OIDC_REDIRECT_URI": "https://console.example.test/auth/callback",
+                "AGENTOPS_OIDC_CA_FILE": configured,
+            }
+        )
+
+
+@pytest.mark.parametrize("size", [0, 1_048_577])
+def test_oidc_ca_file_size_is_bounded(tmp_path: Path, size: int) -> None:
+    ca_file = tmp_path / "ca.pem"
+    ca_file.write_bytes(b"x" * size)
+    with pytest.raises(config.ConfigurationError, match="1 to 1048576 byte file"):
+        config.ApiSettings.load(
+            {
+                "AGENTOPS_DATABASE_URL": DATABASE_URL,
+                "AGENTOPS_OIDC_ISSUER": "https://identity.example.test/realm",
+                "AGENTOPS_OIDC_AUDIENCE": "agentops",
+                "AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT": "https://identity.example.test/authorize",
+                "AGENTOPS_OIDC_TOKEN_ENDPOINT": "https://identity.example.test/token",
+                "AGENTOPS_OIDC_JWKS_URL": "https://identity.example.test/jwks",
+                "AGENTOPS_OIDC_CLIENT_ID": "agentops",
+                "AGENTOPS_OIDC_REDIRECT_URI": "https://console.example.test/auth/callback",
+                "AGENTOPS_OIDC_CA_FILE": str(ca_file),
+            }
+        )
 
 
 def test_process_settings_load_database_and_oidc_secrets_from_files(tmp_path: Path) -> None:
@@ -351,6 +393,7 @@ def test_api_composes_production_oidc_routes_when_fully_configured() -> None:
         client_secret=None,
         login_ttl_seconds=300,
         session_ttl_seconds=3600,
+        ca_file=certifi.where(),
     )
     app = api.create_app(
         config.ApiSettings(DATABASE_URL, "127.0.0.1", 8000, oidc),

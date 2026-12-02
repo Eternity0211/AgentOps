@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hmac
+import ssl
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from typing import Protocol, cast
@@ -121,6 +122,7 @@ class HttpJwksProvider:
         timeout_seconds: float = 5.0,
         max_response_bytes: int = 65_536,
         transport: httpx.AsyncBaseTransport | None = None,
+        ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         parsed = urlsplit(url)
         if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
@@ -133,11 +135,15 @@ class HttpJwksProvider:
         self._timeout = timeout_seconds
         self._max_response_bytes = max_response_bytes
         self._transport = transport
+        self._ssl_context = ssl_context
 
     async def load(self) -> Mapping[str, object]:
         try:
             async with httpx.AsyncClient(
-                timeout=self._timeout, follow_redirects=False, transport=self._transport
+                timeout=self._timeout,
+                follow_redirects=False,
+                transport=self._transport,
+                verify=self._ssl_context if self._ssl_context is not None else True,
             ) as client:
                 response = await client.get(self._url, headers={"Accept": "application/json"})
             if response.status_code != 200 or len(response.content) > self._max_response_bytes:
@@ -165,6 +171,7 @@ class HttpOidcCodeClient:
         timeout_seconds: float = 5.0,
         max_response_bytes: int = 65_536,
         transport: httpx.AsyncBaseTransport | None = None,
+        ssl_context: ssl.SSLContext | None = None,
     ) -> None:
         for value in (token_endpoint, redirect_uri):
             parsed = urlsplit(value)
@@ -185,6 +192,7 @@ class HttpOidcCodeClient:
         self._timeout = timeout_seconds
         self._max_response_bytes = max_response_bytes
         self._transport = transport
+        self._ssl_context = ssl_context
 
     async def exchange(self, *, code: str, code_verifier: str) -> str:
         data = {
@@ -198,7 +206,10 @@ class HttpOidcCodeClient:
             data["client_secret"] = self._client_secret
         try:
             async with httpx.AsyncClient(
-                timeout=self._timeout, follow_redirects=False, transport=self._transport
+                timeout=self._timeout,
+                follow_redirects=False,
+                transport=self._transport,
+                verify=self._ssl_context if self._ssl_context is not None else True,
             ) as client:
                 response = await client.post(
                     self._token_endpoint,

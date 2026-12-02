@@ -318,6 +318,27 @@ def test_api_exposes_health_without_worker_routes_or_tasks() -> None:
     assert all("worker" not in getattr(route, "path", "") for route in app.routes)
 
 
+@pytest.mark.parametrize(("available", "status"), [(True, 200), (False, 503)])
+def test_api_readiness_is_database_bound_and_content_free(available: bool, status: int) -> None:
+    async def readiness() -> bool:
+        return available
+
+    app = api.create_app(
+        config.ApiSettings(DATABASE_URL, "127.0.0.1", 8000),
+        readiness_probe=readiness,
+    )
+
+    with TestClient(app) as client:
+        response = client.get("/readyz")
+
+    assert response.status_code == status
+    assert response.json() == {
+        "status": "ready" if available else "unavailable",
+        "role": "api",
+    }
+    assert DATABASE_URL not in response.text
+
+
 def test_api_composes_production_oidc_routes_when_fully_configured() -> None:
     oidc = config.OidcApiSettings(
         issuer="https://identity.example.test/realm",

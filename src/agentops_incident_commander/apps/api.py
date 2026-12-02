@@ -9,6 +9,7 @@ from typing import Any
 
 import uvicorn
 from fastapi import FastAPI, Request, Response
+from fastapi.responses import JSONResponse
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from starlette.middleware.base import RequestResponseEndpoint
 
@@ -35,6 +36,7 @@ from .api_v1 import (
 )
 from .browser_auth import BrowserAuthRuntime, build_browser_auth_router
 from .config import ApiSettings
+from .database_runtime import DatabaseProbe, database_probe
 from .observability import ProcessControlPlaneObserver, shutdown_process_observer
 
 
@@ -50,6 +52,7 @@ def create_app(
     control_plane_observer: ProcessControlPlaneObserver | None = None,
     telemetry_environment: Mapping[str, str] | None = None,
     browser_auth_runtime: BrowserAuthRuntime | None = None,
+    readiness_probe: DatabaseProbe | None = None,
 ) -> FastAPI:
     """Create the HTTP process without starting worker tasks in its lifespan."""
     engine = None
@@ -102,6 +105,7 @@ def create_app(
     app.state.session_factory = session_factory
     app.state.control_plane_observer = observer
     request_ids = request_id_factory or new_identifier
+    ready = readiness_probe or database_probe(settings.database_url)
 
     @app.middleware("http")
     async def correlate_request(request: Request, call_next: RequestResponseEndpoint) -> Response:
@@ -115,6 +119,15 @@ def create_app(
     @app.get("/healthz", include_in_schema=False)
     async def health() -> dict[str, str]:
         return {"status": "healthy", "role": "api"}
+
+    @app.get("/readyz", include_in_schema=False)
+    async def readiness() -> Response:
+        if await ready():
+            return JSONResponse({"status": "ready", "role": "api"})
+        return JSONResponse(
+            {"status": "unavailable", "role": "api"},
+            status_code=503,
+        )
 
     if browser_auth_runtime is not None:
         app.include_router(build_browser_auth_router(browser_auth_runtime))

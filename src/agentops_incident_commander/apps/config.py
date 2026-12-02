@@ -173,6 +173,17 @@ class OidcApiSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class DatabaseSettings:
+    """Database-only configuration for readiness and migration processes."""
+
+    database_url: str
+
+    @classmethod
+    def load(cls, environment: Mapping[str, str]) -> DatabaseSettings:
+        return cls(database_url=_database_url(environment))
+
+
+@dataclass(frozen=True, slots=True)
 class ApiSettings:
     """Configuration owned only by the HTTP API process."""
 
@@ -184,7 +195,7 @@ class ApiSettings:
     @classmethod
     def load(cls, environment: Mapping[str, str]) -> ApiSettings:
         return cls(
-            database_url=_database_url(environment),
+            database_url=DatabaseSettings.load(environment).database_url,
             host=environment.get("AGENTOPS_API_HOST", "0.0.0.0").strip() or "0.0.0.0",
             port=_integer(environment, "AGENTOPS_API_PORT", 8000),
             oidc=OidcApiSettings.load_optional(environment),
@@ -207,7 +218,7 @@ class WorkerSettings:
     @classmethod
     def load(cls, environment: Mapping[str, str]) -> WorkerSettings:
         return cls(
-            database_url=_database_url(environment),
+            database_url=DatabaseSettings.load(environment).database_url,
             worker_id=_required(environment, "AGENTOPS_WORKER_ID"),
             poll_interval_seconds=_bounded_float(
                 environment, "AGENTOPS_WORKER_POLL_SECONDS", 1, 0.05, 60
@@ -216,9 +227,7 @@ class WorkerSettings:
             shutdown_grace_seconds=_bounded_float(
                 environment, "AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS", 30, 0.1, 300
             ),
-            lease_seconds=_bounded_float(
-                environment, "AGENTOPS_WORKER_LEASE_SECONDS", 30, 3, 300
-            ),
+            lease_seconds=_bounded_float(environment, "AGENTOPS_WORKER_LEASE_SECONDS", 30, 3, 300),
             recovery_mutation_enabled=_boolean(
                 environment, "AGENTOPS_RECOVERY_MUTATION_ENABLED", False
             ),

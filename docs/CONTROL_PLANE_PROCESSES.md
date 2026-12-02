@@ -2,8 +2,15 @@
 
 The Phase 2 control plane has two explicit installed entry points:
 
-- `agentops-api` owns FastAPI/HTTP composition and exposes `/healthz`;
+- `agentops-api` owns FastAPI/HTTP composition and exposes `/healthz` plus database-bound
+  `/readyz`;
 - `agentops-worker` owns the asynchronous polling lifecycle and exposes no HTTP application.
+
+`/healthz` is an effect-free process-liveness response. `/readyz` performs one bounded `SELECT 1`
+through the runtime URL and returns only `ready` or `unavailable`; connection text and credentials
+never enter the HTTP response. The same content-free check is installed as
+`agentops-database-ready` for worker/container health checks without starting either long-running
+process.
 
 The production application image is built from `Dockerfile.control-plane`. Both build stages pin
 the reviewed Python base by immutable digest. The builder installs the frozen production lock only;
@@ -32,6 +39,14 @@ OIDC client authentication follows the same boundary: `AGENTOPS_OIDC_CLIENT_SECR
 available for isolated tests, while deployments use `AGENTOPS_OIDC_CLIENT_SECRET_FILE`. The two
 forms are mutually exclusive. A public PKCE client may omit both when its provider permits that
 mode; no default or example client secret is embedded in the image or repository.
+
+The image also installs the one-shot `agentops-migrate` entry point. The deployment supplies the
+database/object-owner URL only to that process, creates the fixed `agentops_runtime` login through
+its secret-managed database bootstrap, and never supplies the owner URL to API or worker. The
+migrator applies the repository Alembic head, then requires that exact non-owner Role and applies
+`control-plane-runtime-grants.sql` in one database transaction. An absent Role, unreadable or
+changed grant-script contract, migration failure, or grant failure terminates with a fixed
+content-free message. The command does not create, choose, or password-manage the runtime Role.
 
 The worker also owns the only recovery-write composition boundary. The capability remains off
 unless `AGENTOPS_RECOVERY_MUTATION_ENABLED=true` is supplied exactly; malformed boolean values

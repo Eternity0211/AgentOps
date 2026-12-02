@@ -15,10 +15,13 @@ The deployment owns three distinct identities:
 | `agentops_runtime` | API and worker SQLAlchemy connections | normal application operation only |
 
 Create `agentops_runtime` through the deployment's secret manager as a `LOGIN NOSUPERUSER
-NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS` role. After every migration, run
-`config/postgres/control-plane-runtime-grants.sql` as the database/object owner with the target
-database passed as the psql `database_name` variable. For example, with credentials supplied by
-the deployment rather than the shell history:
+NOCREATEDB NOCREATEROLE NOINHERIT NOREPLICATION NOBYPASSRLS` role. The production application
+image's `agentops-migrate` command accepts the owner URL through `AGENTOPS_DATABASE_URL_FILE`,
+upgrades to the exact Alembic head, requires that fixed Role, and applies
+`config/postgres/control-plane-runtime-grants.sql` transactionally. It emits only fixed success or
+failure text and never creates or password-manages the Role. Operators may equivalently apply the
+reviewed script as the database/object owner with the target database passed as the psql
+`database_name` variable:
 
 ```text
 psql --set database_name=agentops --file config/postgres/control-plane-runtime-grants.sql
@@ -38,10 +41,11 @@ process separation. The local `control-postgres` Compose service still uses its 
 because API and worker are not Compose services yet. A production deployment must never place that
 owner URL in API or worker configuration.
 
-The PostgreSQL integration suite creates a fresh login with the exact role flags, applies the
-checked-in grant script, connects through a second real client session, and proves required audit
-append/business DML privileges. It also proves refusal of audit/head mutation, permanent and
-temporary table creation, table alteration, and owner-role assumption.
+The PostgreSQL integration suite creates a fresh login with the exact role flags, runs the same
+one-shot migration and grant path, connects through a second real client session, and proves
+runtime readiness plus required audit-append/business DML privileges. It also proves refusal of
+audit/head mutation, permanent and temporary table creation, table alteration, and owner-role
+assumption.
 
 ## Diagnosed simulator stores
 

@@ -147,6 +147,37 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       cancellation deterministically returns CONTINUE/CANCEL at graph boundaries. Eighty-four
       focused runtime/runner/graph tests pass, the new adapter and changed export module have 100%
       line coverage, and Ruff plus strict changed-scope mypy pass.
+  - [x] P14C5a: add production database readiness and one-shot migration authority.
+    - Acceptance: API liveness must remain effect-free while `/readyz` checks a bounded database
+      round trip; API dependency failure must return a content-free unavailable response. A
+      separate health command must probe the runtime database without starting API or worker. A
+      one-shot migration command must load only the deployment owner URL, apply Alembic, require
+      the fixed non-owner `agentops_runtime` role, and apply the reviewed post-migration grants in
+      one database transaction without logging credentials.
+    - Test plan: cover ready/unready HTTP responses, probe success/failure/timeout, file-backed
+      settings, Alembic failure, absent runtime Role, SQL-script substitution/refusal, grant
+      rollback, CLI argument refusal, and content-free diagnostics. Run focused 100% coverage,
+      Ruff, strict mypy, architecture, planning validation, and staged secret review before
+      checking this item.
+    - Result: the API now separates effect-free `/healthz` from a bounded database-backed
+      `/readyz`; the shared image installs content-free `agentops-database-ready` and
+      `agentops-migrate` commands. The migrator upgrades the exact Alembic tree, requires the fixed
+      deployment-created `agentops_runtime` Role, and applies the reviewed grant script in one
+      transaction without owning Role passwords. Nineteen focused database-runtime unit tests
+      reach 100% statement and branch coverage; 44 process tests cover every changed API/config
+      line; one fresh pgvector/PostgreSQL 18 integration case proves migration, runtime login,
+      readiness, required DML, and DDL/audit-authority refusal. Ruff and strict mypy for the
+      changed runtime/new-test scope pass.
+  - [ ] P14C5b: compose the production control-plane topology.
+    - Acceptance: a dedicated production Compose model must define separate migration, API,
+      worker, console, PostgreSQL, and observability services with exact least-privilege networks,
+      read-only file secrets, non-root/read-only application roots, bounded resources/shutdown,
+      health-gated startup, durable volumes, same-origin browser routing, and required OIDC
+      configuration. No header/mock authentication or recovery mutation may be enabled.
+    - Test plan: mutate every service/network/secret/mount/command/health/dependency boundary in a
+      static contract, render with sentinel-only ignored secrets, build locked images, and prove
+      process users, commands, health transitions, migration ordering, and bounded shutdown before
+      checking this item.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

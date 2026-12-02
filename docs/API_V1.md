@@ -10,7 +10,10 @@ PostgreSQL transaction.
 `create_app` accepts a deployment-owned asynchronous principal resolver. The resolver must return
 an already validated `Principal` containing Actor ID, Tenant ID, and explicit roles. No HTTP header
 is trusted by the core application itself. When no authentication adapter is configured, every
-business endpoint fails closed with `401`; `/healthz` remains available for process health.
+business endpoint fails closed with `401`; `/healthz` remains an effect-free process-liveness
+response. `/readyz` performs a bounded runtime-database round trip and returns only `ready` or
+content-free `unavailable` (`503`). Neither endpoint grants an authentication bypass or reports
+database/credential details.
 
 All resource queries include the authenticated Tenant ID. A resource in another tenant is returned
 as `404`, preventing existence disclosure. Read routes require `incident:read` or `audit:read`;

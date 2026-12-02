@@ -31,6 +31,8 @@ dependencies = [
 
 [project.scripts]
 agentops-api = "agentops_incident_commander.apps.api:main"
+agentops-database-ready = "agentops_incident_commander.apps.database_runtime:readiness_main"
+agentops-migrate = "agentops_incident_commander.apps.database_runtime:migrate_main"
 agentops-worker = "agentops_incident_commander.apps.worker:main"
 
 [dependency-groups]

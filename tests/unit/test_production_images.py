@@ -39,6 +39,15 @@ def test_control_plane_image_is_pinned_non_root_and_contains_both_process_entrie
 
     project = (ROOT / "pyproject.toml").read_text(encoding="utf-8")
     assert 'agentops-api = "agentops_incident_commander.apps.api:main"' in project
+    database_ready_entry = (
+        "agentops-database-ready = "
+        '"agentops_incident_commander.apps.database_runtime:readiness_main"'
+    )
+    assert database_ready_entry in project
+    assert (
+        'agentops-migrate = "agentops_incident_commander.apps.database_runtime:migrate_main"'
+        in project
+    )
     assert 'agentops-worker = "agentops_incident_commander.apps.worker:main"' in project
 
 

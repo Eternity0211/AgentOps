@@ -1,0 +1,13 @@
+cb735205ae13773a2dbab876bba129d8ee9a9502
+  1 passed (36.8s)
+[production-acceptance] stage=clean
+[production-acceptance] stage=build-control-plane
+[production-acceptance] stage=build-console
+[production-acceptance] stage=start-oidc
+[production-acceptance] stage=start-compose
+[production-acceptance] stage=seed-identity
+[production-acceptance] stage=start-tls-proxy
+[production-acceptance] stage=browser
+[production-acceptance] passed oidc=1 session=1 allowed=1 forbidden=1 logout=1
+[production-acceptance] stage=cleanup
+cleanup_verified=1

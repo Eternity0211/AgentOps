@@ -121,3 +121,6 @@ forbidden Approval listing, and logout revocation. It always removes the exact a
 project, named volumes, temporary credentials, and generated keys. The fixture auto-authorizes one
 synthetic identity; it proves protocol and application wiring, not an external IdP's MFA, account
 recovery, uptime, or operational configuration.
+
+See the [versioned verification record](PRODUCTION_CONTROL_PLANE_VERIFICATION.md) for captured
+results, exact runtime versions, and manual browser acceptance steps.

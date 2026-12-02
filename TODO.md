@@ -189,7 +189,7 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       data and idempotent migration across restart, and stopped the stack in 3.52 seconds with a
       graceful PostgreSQL exit. This is local deployment evidence, not a live-provider, HA, backup,
       or production-scale claim; the default worker still registers no live provider composition.
-- [ ] P14D: publish reproducible production-control-plane acceptance evidence.
+- [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.
   - [x] P14D1: prove the production browser identity and RBAC path with ephemeral acceptance
@@ -214,13 +214,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       and credentials. Eighteen fixture protocol cases plus runner cross-platform/content-free
       tests pass. The provider is an acceptance-only auto-authorizing fixture, not an external IdP
       or production identity-operations claim.
-  - [ ] P14D2: publish the immutable production-control-plane verification record.
+  - [x] P14D2: publish the immutable production-control-plane verification record.
     - Acceptance: commit exact tool/runtime versions, commands, observed results, limitations,
       one-command reproduction, visual operator steps, and a machine-readable summary bound to the
       tested Git revision. Distinguish production topology proof from the local OIDC fixture and
       from the default Worker's intentionally absent live model/tool composition.
     - Test plan: schema/hash-test the summary, validate every referenced path and count, regenerate
       from raw sanitized outputs, and refuse overwrite or a dirty/mismatched revision.
+    - Result: the full rebuild and Chromium rehearsal passed from `cb735205`. The versioned
+      record binds sanitized observations and runtime versions by SHA-256, with manual browser
+      steps and explicit Worker and external IdP limits. Ten recorder tests cover bounds,
+      consistency, revision, cleanup, and overwrite/update refusals.
 
 ## Final closure and comparative validation plan (authoritative, 2026-11-12)
 

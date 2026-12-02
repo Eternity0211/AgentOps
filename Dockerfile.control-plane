@@ -25,6 +25,7 @@ RUN apt-get update \
     && apt-get install --yes --no-install-recommends \
         openssl=3.5.7-1~deb13u3 \
         libpcre2-8-0=10.46-1~deb13u3 \
+        libpq5=17.12-0+deb13u1 \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 10001 agentops \
     && useradd --system --uid 10001 --gid agentops --home-dir /app agentops

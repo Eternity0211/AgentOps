@@ -37,9 +37,10 @@ grant on public-schema functions. Tenant sequence assignment remains inside the 
 API and worker are separate processes but currently share the same persistence repository surface,
 so the reference runtime role is shared. Splitting their table grants requires a measured process
 repository boundary and a superseding migration/grant contract; it must not be claimed merely from
-process separation. The local `control-postgres` Compose service still uses its bootstrap owner
-because API and worker are not Compose services yet. A production deployment must never place that
-owner URL in API or worker configuration.
+process separation. The local simulator profile's `control-postgres` service still uses its
+bootstrap owner. The dedicated `compose.production.yaml` topology instead gives the owner URL only
+to its one-shot migrator and gives the runtime URL only to API and worker. A production deployment
+must preserve that separation.
 
 The PostgreSQL integration suite creates a fresh login with the exact role flags, runs the same
 one-shot migration and grant path, connects through a second real client session, and proves

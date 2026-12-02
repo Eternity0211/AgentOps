@@ -31,6 +31,7 @@ def test_control_plane_image_is_pinned_non_root_and_contains_both_process_entrie
     assert "&& uv sync --frozen --no-dev --no-editable \\" in lines
     assert "openssl=3.5.7-1~deb13u3 \\" in lines
     assert "libpcre2-8-0=10.46-1~deb13u3 \\" in lines
+    assert "libpq5=17.12-0+deb13u1 \\" in lines
     assert "USER 10001:10001" in lines
     assert 'CMD ["agentops-api"]' in lines
     assert any("alembic.ini" in line for line in lines)

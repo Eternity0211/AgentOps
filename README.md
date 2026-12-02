@@ -635,6 +635,7 @@ The simulator includes API Gateway, Order, Inventory, and Payment services plus 
 - [Operational persistence foundation](docs/PERSISTENCE.md)
 - [Trace, correlation, and causation](docs/CORRELATION.md)
 - [Control-plane API and worker processes](docs/CONTROL_PLANE_PROCESSES.md)
+- [Production control-plane deployment](docs/PRODUCTION_DEPLOYMENT.md)
 - [Authentication principal and RBAC](docs/AUTHORIZATION.md)
 - [Versioned control-plane API](docs/API_V1.md)
 - [Immutable Artifact storage](docs/ARTIFACT_STORAGE.md)

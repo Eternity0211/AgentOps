@@ -168,7 +168,7 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       line; one fresh pgvector/PostgreSQL 18 integration case proves migration, runtime login,
       readiness, required DML, and DDL/audit-authority refusal. Ruff and strict mypy for the
       changed runtime/new-test scope pass.
-  - [ ] P14C5b: compose the production control-plane topology.
+  - [x] P14C5b: compose the production control-plane topology.
     - Acceptance: a dedicated production Compose model must define separate migration, API,
       worker, console, PostgreSQL, and observability services with exact least-privilege networks,
       read-only file secrets, non-root/read-only application roots, bounded resources/shutdown,
@@ -178,6 +178,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       static contract, render with sentinel-only ignored secrets, build locked images, and prove
       process users, commands, health transitions, migration ordering, and bounded shutdown before
       checking this item.
+    - Result: `compose.production.yaml` now defines the exact ten-service production topology with
+      seven least-privilege networks, six role-scoped file secrets, five durable volumes, immutable
+      image digests, read-only roots, bounded tmpfs/resources/shutdown, health-gated migration and
+      same-origin console routing. The static contract rejects topology, authority, mount, port,
+      authentication, recovery, image, and capability drift. A clean Docker rehearsal built both
+      application images, initialized PostgreSQL, applied Alembic revision `20261127_0025`, reached
+      healthy state for all nine long-running services, completed the migrator with exit code zero,
+      proved runtime-role flags, OIDC redirect/cookie boundaries, worker restart recovery, retained
+      data and idempotent migration across restart, and stopped the stack in 3.52 seconds with a
+      graceful PostgreSQL exit. This is local deployment evidence, not a live-provider, HA, backup,
+      or production-scale claim; the default worker still registers no live provider composition.
 - [ ] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

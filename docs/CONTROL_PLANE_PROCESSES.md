@@ -94,6 +94,12 @@ PostgreSQL thread rather than replacing its state, while exact operation identit
 adapters replay effects committed before a worker exit. The default CLI still has no concrete
 workflow-services/model/tool composition, so provider capability cannot yet be claimed or enabled.
 
+The production process topology is defined in `compose.production.yaml` and operated as described
+in `PRODUCTION_DEPLOYMENT.md`. It health-gates API and worker on a successful one-shot migration,
+keeps both processes off host ports, routes browser traffic through the same-origin console, and
+mounts only the role-specific file secrets. Container health proves process/database readiness; it
+does not change the default worker limitation above into a live-provider claim.
+
 The repository deliberately does not ship a production Kubernetes provider. A deployment adapter
 must be injected by the trusted worker deployment and still receives only the preflight-resolved
 typed target and idempotency key. The reference local simulator backend remains test-only.

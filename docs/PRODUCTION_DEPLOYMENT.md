@@ -1,0 +1,101 @@
+# Production control-plane Compose deployment
+
+`compose.production.yaml` is the production-shaped deployment contract for the AgentOps control
+plane. It starts PostgreSQL, a one-shot migrator, API, worker, Next.js console, Prometheus, Loki,
+Tempo, the OpenTelemetry Collector, and Grafana. It does not start the diagnosed simulator and it
+never mounts evaluation Ground Truth.
+
+## External prerequisites
+
+- Docker Engine and Compose with support for health-gated dependencies, file secrets, read-only
+  roots, named volumes, and digest-pinned images.
+- The control-plane and console images published to a trusted registry and referenced by immutable
+  `@sha256:` digests. Mutable tags are rejected by the repository contract.
+- A standards-compliant OIDC provider with the exact issuer, audience, endpoints, client, and
+  redirect URI registered in advance.
+- Six operator-created secret files. Keep them outside Git, restrict host access, terminate TLS in
+  a trusted reverse proxy, and forward the public origin to the loopback-only console port.
+
+The browser transaction and session cookies are `Secure`, so direct plain-HTTP loopback access is
+only suitable for health and deployment rehearsal. A real browser login requires the public HTTPS
+origin to match `AGENTOPS_OIDC_REDIRECT_URI`.
+
+## Prepare configuration
+
+Copy `.env.production.example` to an operator-controlled environment file. Replace every
+`REQUIRED` marker and every example OIDC host. Create the referenced secret files with exactly one
+value each:
+
+- PostgreSQL owner password;
+- PostgreSQL `agentops_runtime` password;
+- owner URL using `postgresql+asyncpg://` for the migrator only;
+- runtime URL using `postgresql+asyncpg://` for API and worker only;
+- OIDC client secret;
+- Grafana administrator password.
+
+The two database URLs must use the configured database, distinct users, and URL-encoded
+credentials. The bootstrap script creates or rotates only the fixed `agentops_runtime` login. The
+migrator owns schema changes and applies the reviewed grants; API and worker never receive the
+owner URL.
+
+Before startup, validate the exact rendered topology:
+
+```text
+docker compose --env-file <production.env> --file compose.production.yaml config --quiet
+python scripts/check_compose.py
+```
+
+The repository check renders with inert sentinel secrets. It validates the exact service,
+network, secret, config, volume, command, dependency, resource, health, port, authentication, and
+capability allowlists; it does not validate an external provider or secret manager.
+
+## Start and inspect
+
+```text
+docker compose --env-file <production.env> --file compose.production.yaml pull
+docker compose --env-file <production.env> --file compose.production.yaml up --detach --wait
+docker compose --env-file <production.env> --file compose.production.yaml ps --all
+```
+
+Expected state: `migrate` exits with code zero and every other service becomes healthy. Only the
+console and Grafana publish ports, both on `127.0.0.1` by default. API and worker are internal;
+browser API and authentication requests pass through the same-origin console proxy.
+
+PostgreSQL drops all capabilities and then receives the exact bootstrap/shutdown set `CHOWN`,
+`DAC_OVERRIDE`, `FOWNER`, `KILL`, `SETGID`, and `SETUID`. These permit initialization of a fresh
+named volume, downgrade to the image's database user, and signal that downgraded process during
+graceful shutdown. No other service receives an added capability. Application roots are read-only,
+and writable paths are limited to declared named volumes and bounded tmpfs mounts.
+
+## Provision tenant access and verify OIDC
+
+OIDC authenticates an external identity; AgentOps still owns tenant and role authorization. Before
+a user can complete login, an administrator must provision an active `tenants` row, an application
+user, the exact issuer/subject binding, and an active `tenant_memberships` row with one or more of
+`VIEWER`, `OPERATOR`, `APPROVER`, or `ADMIN`. Provider claims do not create AgentOps roles.
+
+Open `/sign-in`, choose the provisioned tenant, and verify redirect to the configured provider.
+After callback, `/api/v1/session` must return only the current server-resolved tenant principal.
+An absent session returns 401. Test tenant IDs or direct database inserts used by a rehearsal are
+not a production provisioning workflow.
+
+## Stop and recover
+
+```text
+docker compose --env-file <production.env> --file compose.production.yaml stop --timeout 50
+docker compose --env-file <production.env> --file compose.production.yaml up --detach --wait
+```
+
+Named volumes persist across `stop` and `down`. Never add `--volumes` for a production teardown.
+The migrator is idempotent at the current Alembic head and runs before API or worker on every start.
+Back up and restore PostgreSQL and the observability volumes using operator-approved procedures;
+this Compose file does not claim to provide a backup system, multi-host high availability, managed
+TLS, secret rotation, or an external identity service.
+
+## Current worker limitation
+
+The worker process, durable lease source, trusted handler boundary, and checkpointed Diagnosis
+runtime adapter are implemented. The default CLI deliberately injects no live model/tool/provider
+composition, so it stays healthy but does not claim unsupported investigation jobs. A deployment
+must supply that separately through a reviewed trusted composition before claiming end-to-end live
+diagnosis. Recovery mutation remains hard-disabled in this Compose model.

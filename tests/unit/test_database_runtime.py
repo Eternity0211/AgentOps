@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import asyncio
 import os
+import subprocess
+import sys
 from contextlib import AbstractAsyncContextManager
 from pathlib import Path
 from typing import Any, cast
@@ -127,6 +129,25 @@ def test_default_engine_is_null_pool_and_pre_ping(monkeypatch: pytest.MonkeyPatc
             {"poolclass": NullPool, "pool_pre_ping": True},
         )
     ]
+
+
+def test_database_health_module_has_no_graph_or_checkpoint_import_side_effect() -> None:
+    code = (
+        "import sys; "
+        "import agentops_incident_commander.apps.database_runtime; "
+        "assert 'agentops_incident_commander.infrastructure.checkpoints' not in sys.modules; "
+        "assert 'langgraph.checkpoint.postgres.aio' not in sys.modules"
+    )
+
+    result = subprocess.run(
+        (sys.executable, "-c", code),
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+
+    assert result.returncode == 0, result.stderr
 
 
 @pytest.mark.anyio

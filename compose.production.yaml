@@ -1,0 +1,383 @@
+name: ${AGENTOPS_PRODUCTION_PROJECT_NAME:-agentops-production}
+
+x-runtime-defaults: &runtime-defaults
+  restart: unless-stopped
+  init: true
+  read_only: true
+  cap_drop: [ALL]
+  security_opt:
+    - no-new-privileges:true
+
+x-control-plane-resources: &control-plane-resources
+  cpus: 1.00
+  mem_limit: 1g
+  pids_limit: 256
+
+x-observability-resources: &observability-resources
+  cpus: 0.75
+  mem_limit: 768m
+  pids_limit: 256
+
+x-control-plane-telemetry: &control-plane-telemetry
+  OTEL_SDK_ENABLED: "true"
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://otel-collector:4318
+  OTEL_EXPORT_TIMEOUT_SECONDS: "2"
+  OTEL_METRIC_EXPORT_INTERVAL_MILLIS: "5000"
+  DEPLOYMENT_ENVIRONMENT: production
+  AGENTOPS_SERVICE_VERSION: ${AGENTOPS_RELEASE_VERSION:?set AGENTOPS_RELEASE_VERSION}
+
+services:
+  postgres:
+    <<: [*runtime-defaults, *control-plane-resources]
+    image: pgvector/pgvector:0.8.6-pg18@sha256:2ba9ca5f2e7daa0f0e7723cba1ee9167bab54efd3640516a44ac1a928dd67e7a
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, KILL, SETGID, SETUID]
+    environment:
+      POSTGRES_DB: ${AGENTOPS_DATABASE_NAME:?set AGENTOPS_DATABASE_NAME}
+      POSTGRES_USER: ${AGENTOPS_DATABASE_OWNER_USER:?set AGENTOPS_DATABASE_OWNER_USER}
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_owner_password
+      AGENTOPS_RUNTIME_PASSWORD_FILE: /run/secrets/postgres_runtime_password
+    secrets:
+      - source: postgres_owner_password
+        target: /run/secrets/postgres_owner_password
+      - source: postgres_runtime_password
+        target: /run/secrets/postgres_runtime_password
+    configs:
+      - source: postgres_runtime_role_init
+        target: /docker-entrypoint-initdb.d/10-agentops-runtime-role.sh
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /var/run/postgresql:size=16m,uid=999,gid=999,mode=3775
+    networks: [data]
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD-SHELL, "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 15s
+
+  migrate:
+    <<: [*runtime-defaults, *control-plane-resources]
+    image: ${AGENTOPS_CONTROL_PLANE_IMAGE:?set AGENTOPS_CONTROL_PLANE_IMAGE to a digest-pinned reference}
+    user: "10001:10001"
+    command: [agentops-migrate]
+    restart: "no"
+    environment:
+      AGENTOPS_DATABASE_URL_FILE: /run/secrets/database_owner_url
+    secrets:
+      - source: database_owner_url
+        target: /run/secrets/database_owner_url
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [data]
+    depends_on:
+      postgres:
+        condition: service_healthy
+    stop_grace_period: 30s
+
+  api:
+    <<: [*runtime-defaults, *control-plane-resources]
+    image: ${AGENTOPS_CONTROL_PLANE_IMAGE:?set AGENTOPS_CONTROL_PLANE_IMAGE to a digest-pinned reference}
+    user: "10001:10001"
+    command: [agentops-api]
+    environment:
+      <<: *control-plane-telemetry
+      AGENTOPS_DATABASE_URL_FILE: /run/secrets/database_runtime_url
+      AGENTOPS_API_HOST: 0.0.0.0
+      AGENTOPS_API_PORT: "8000"
+      AGENTOPS_OIDC_ISSUER: ${AGENTOPS_OIDC_ISSUER:?set AGENTOPS_OIDC_ISSUER}
+      AGENTOPS_OIDC_AUDIENCE: ${AGENTOPS_OIDC_AUDIENCE:?set AGENTOPS_OIDC_AUDIENCE}
+      AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT: ${AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT:?set AGENTOPS_OIDC_AUTHORIZATION_ENDPOINT}
+      AGENTOPS_OIDC_TOKEN_ENDPOINT: ${AGENTOPS_OIDC_TOKEN_ENDPOINT:?set AGENTOPS_OIDC_TOKEN_ENDPOINT}
+      AGENTOPS_OIDC_JWKS_URL: ${AGENTOPS_OIDC_JWKS_URL:?set AGENTOPS_OIDC_JWKS_URL}
+      AGENTOPS_OIDC_CLIENT_ID: ${AGENTOPS_OIDC_CLIENT_ID:?set AGENTOPS_OIDC_CLIENT_ID}
+      AGENTOPS_OIDC_CLIENT_SECRET_FILE: /run/secrets/oidc_client_secret
+      AGENTOPS_OIDC_REDIRECT_URI: ${AGENTOPS_OIDC_REDIRECT_URI:?set AGENTOPS_OIDC_REDIRECT_URI}
+      AGENTOPS_OIDC_LOGIN_TTL_SECONDS: ${AGENTOPS_OIDC_LOGIN_TTL_SECONDS:-300}
+      AGENTOPS_SESSION_TTL_SECONDS: ${AGENTOPS_SESSION_TTL_SECONDS:-28800}
+    secrets:
+      - source: database_runtime_url
+        target: /run/secrets/database_runtime_url
+      - source: oidc_client_secret
+        target: /run/secrets/oidc_client_secret
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [web, data, telemetry-ingest, identity-egress]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import urllib.request;
+          urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=2).read()
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  worker:
+    <<: [*runtime-defaults, *control-plane-resources]
+    image: ${AGENTOPS_CONTROL_PLANE_IMAGE:?set AGENTOPS_CONTROL_PLANE_IMAGE to a digest-pinned reference}
+    user: "10001:10001"
+    command: [agentops-worker]
+    environment:
+      <<: *control-plane-telemetry
+      AGENTOPS_DATABASE_URL_FILE: /run/secrets/database_runtime_url
+      AGENTOPS_WORKER_ID: ${AGENTOPS_WORKER_ID:?set AGENTOPS_WORKER_ID}
+      AGENTOPS_WORKER_POLL_SECONDS: ${AGENTOPS_WORKER_POLL_SECONDS:-1}
+      AGENTOPS_WORKER_CONCURRENCY: ${AGENTOPS_WORKER_CONCURRENCY:-4}
+      AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS: ${AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS:-30}
+      AGENTOPS_WORKER_LEASE_SECONDS: ${AGENTOPS_WORKER_LEASE_SECONDS:-30}
+      AGENTOPS_RECOVERY_MUTATION_ENABLED: "false"
+    secrets:
+      - source: database_runtime_url
+        target: /run/secrets/database_runtime_url
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [data, telemetry-ingest]
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 45s
+    healthcheck:
+      test: [CMD, agentops-database-ready]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  console:
+    <<: [*runtime-defaults, *control-plane-resources]
+    image: ${AGENTOPS_CONSOLE_IMAGE:?set AGENTOPS_CONSOLE_IMAGE to a digest-pinned reference}
+    user: "1000:1000"
+    command: [node, server.js]
+    environment:
+      AGENTOPS_INTERNAL_API_URL: http://api:8000
+      HOSTNAME: 0.0.0.0
+      NODE_ENV: production
+      NEXT_TELEMETRY_DISABLED: "1"
+      PORT: "3000"
+    tmpfs:
+      - /tmp:size=32m,mode=1777
+      - /app/.next/cache:size=64m,uid=1000,gid=1000,mode=0750
+    ports:
+      - name: console-http
+        target: 3000
+        published: ${AGENTOPS_CONSOLE_PORT:-3000}
+        host_ip: ${AGENTOPS_BIND_ADDRESS:-127.0.0.1}
+        protocol: tcp
+    networks: [edge, web]
+    depends_on:
+      api:
+        condition: service_healthy
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - >-
+          fetch('http://127.0.0.1:3000/sign-in').then(response => {
+            if (!response.ok) process.exit(1)
+          }).catch(() => process.exit(1))
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+  prometheus:
+    <<: [*runtime-defaults, *observability-resources]
+    image: prom/prometheus:v3.13.3@sha256:6976aa8a60fec930796ce5772b8d12da7a318a5daa8d40d69c5c7819a05eeed7
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=${PROMETHEUS_RETENTION:-15d}
+    configs:
+      - source: prometheus_config
+        target: /etc/prometheus/prometheus.yml
+      - source: prometheus_alert_rules
+        target: /etc/prometheus/rules/agentops-alerts.yml
+    volumes: [prometheus_data:/prometheus]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [observability]
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, /bin/prometheus, --version]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  loki:
+    <<: [*runtime-defaults, *observability-resources]
+    image: grafana/loki:3.7.8@sha256:1107dd5274e0ada47e42472b7a7e71f3b2a2fe878878108f3e2f9e51528f0193
+    command: [-config.file=/etc/loki/config.yml]
+    configs:
+      - source: loki_config
+        target: /etc/loki/config.yml
+    volumes: [loki_data:/loki]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [observability]
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, /usr/bin/loki, -version]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  tempo:
+    <<: [*runtime-defaults, *observability-resources]
+    image: grafana/tempo:2.10.8@sha256:f0561deb1c68ec44d6e6e7e4487f30106c4e5e768642077695b37958b105812a
+    command: [-config.file=/etc/tempo/config.yml]
+    configs:
+      - source: tempo_config
+        target: /etc/tempo/config.yml
+    volumes: [tempo_data:/var/tempo]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [observability]
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, /tempo, -version]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  otel-collector:
+    <<: [*runtime-defaults, *observability-resources]
+    image: otel/opentelemetry-collector-contrib:0.161.0@sha256:fd328de2552466ad78385e1b1289c3f2402b1c45f265b252aab1955b42845ac1
+    command: [--config=/etc/otelcol-contrib/config.yml]
+    configs:
+      - source: otel_collector_config
+        target: /etc/otelcol-contrib/config.yml
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    networks: [telemetry-ingest, observability]
+    depends_on:
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    stop_grace_period: 30s
+    healthcheck:
+      test:
+        - CMD
+        - /otelcol-contrib
+        - validate
+        - --config=/etc/otelcol-contrib/config.yml
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 10s
+
+  grafana:
+    <<: [*runtime-defaults, *observability-resources]
+    image: grafana/grafana:13.1.5@sha256:3e98fc105d68d282569ed7459223cd57e0c77b633be9bfa86a3ff93239b466b0
+    environment:
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+      GF_PLUGINS_PREINSTALL_AUTO_UPDATE: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_SECURITY_ADMIN_PASSWORD__FILE: /run/secrets/grafana_admin_password
+      GF_SECURITY_ADMIN_USER: ${GRAFANA_ADMIN_USER:-agentops-admin}
+      GF_SECURITY_DISABLE_GRAVATAR: "true"
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    secrets:
+      - source: grafana_admin_password
+        target: /run/secrets/grafana_admin_password
+    configs:
+      - source: grafana_datasources
+        target: /etc/grafana/provisioning/datasources/agentops.yml
+      - source: grafana_dashboard_provider
+        target: /etc/grafana/provisioning/dashboards/agentops.yml
+      - source: grafana_diagnosed_dashboard
+        target: /etc/grafana/dashboards/diagnosed-system.json
+      - source: grafana_control_plane_dashboard
+        target: /etc/grafana/dashboards/agent-platform.json
+    volumes: [grafana_data:/var/lib/grafana]
+    tmpfs: ["/tmp:size=16m,mode=1777"]
+    ports:
+      - name: grafana-http
+        target: 3000
+        published: ${GRAFANA_PORT:-3100}
+        host_ip: ${AGENTOPS_BIND_ADDRESS:-127.0.0.1}
+        protocol: tcp
+    networks: [observability, observability-edge]
+    depends_on:
+      prometheus:
+        condition: service_healthy
+      loki:
+        condition: service_healthy
+      tempo:
+        condition: service_healthy
+    stop_grace_period: 30s
+    healthcheck:
+      test: [CMD, wget, -q, -O, /dev/null, http://127.0.0.1:3000/api/health]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 15s
+
+networks:
+  edge:
+    internal: false
+  web:
+    internal: true
+  data:
+    internal: true
+  telemetry-ingest:
+    internal: true
+  identity-egress:
+    internal: false
+  observability:
+    internal: true
+  observability-edge:
+    internal: false
+
+volumes:
+  postgres_data:
+  prometheus_data:
+  loki_data:
+  tempo_data:
+  grafana_data:
+
+configs:
+  postgres_runtime_role_init:
+    file: ./config/postgres/init-control-plane-runtime-role.sh
+  prometheus_config:
+    file: ./config/observability/prometheus.yml
+  prometheus_alert_rules:
+    file: ./config/observability/alerts.yml
+  loki_config:
+    file: ./config/observability/loki.yml
+  tempo_config:
+    file: ./config/observability/tempo.yml
+  otel_collector_config:
+    file: ./config/observability/otel-collector.yml
+  grafana_datasources:
+    file: ./config/observability/grafana/datasources.yml
+  grafana_dashboard_provider:
+    file: ./config/observability/grafana/dashboards.yml
+  grafana_diagnosed_dashboard:
+    file: ./config/observability/grafana/diagnosed-system.json
+  grafana_control_plane_dashboard:
+    file: ./config/observability/grafana/agent-platform.json
+
+secrets:
+  postgres_owner_password:
+    file: ${AGENTOPS_POSTGRES_OWNER_PASSWORD_FILE:?set AGENTOPS_POSTGRES_OWNER_PASSWORD_FILE}
+  postgres_runtime_password:
+    file: ${AGENTOPS_POSTGRES_RUNTIME_PASSWORD_FILE:?set AGENTOPS_POSTGRES_RUNTIME_PASSWORD_FILE}
+  database_owner_url:
+    file: ${AGENTOPS_DATABASE_OWNER_URL_FILE:?set AGENTOPS_DATABASE_OWNER_URL_FILE}
+  database_runtime_url:
+    file: ${AGENTOPS_DATABASE_RUNTIME_URL_FILE:?set AGENTOPS_DATABASE_RUNTIME_URL_FILE}
+  oidc_client_secret:
+    file: ${AGENTOPS_OIDC_CLIENT_SECRET_FILE:?set AGENTOPS_OIDC_CLIENT_SECRET_FILE}
+  grafana_admin_password:
+    file: ${GRAFANA_ADMIN_PASSWORD_FILE:?set GRAFANA_ADMIN_PASSWORD_FILE}

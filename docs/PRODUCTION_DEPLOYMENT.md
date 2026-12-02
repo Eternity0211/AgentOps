@@ -105,6 +105,19 @@ composition, so it stays healthy but does not claim unsupported investigation jo
 must supply that separately through a reviewed trusted composition before claiming end-to-end live
 diagnosis. Recovery mutation remains hard-disabled in this Compose model.
 
+The deployment-specific Worker entry point supplies an `InvestigationJobRuntime` to
+`agentops_incident_commander.apps.worker.serve`. Use the checkpointed adapter to bind the
+tenant, incident, workflow, correlation, and causation from the leased Job. Configure the
+model and the allowlisted read-only sources through the deployment's reviewed configuration
+and secrets. The Worker must prove one successful Job and a restart/resume with that exact
+composition before it is relied on for live diagnosis.
+
+The PostgreSQL integration case `test_api_investigation_job_completes_through_worker_service`
+exercises the FastAPI command with a test Operator principal, the committed queue record, and
+the real Worker service. It verifies that the injected handler sees a durable lease with the
+same tenant and workflow scope, and that graceful shutdown drains the Job to `COMPLETED`.
+The handler is isolated from external providers for this test.
+
 ## Reproducible local browser acceptance
 
 After installing the locked Python and console dependencies plus Chromium, run:

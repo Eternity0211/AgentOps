@@ -1779,6 +1779,86 @@ async def test_control_commands_are_atomic_audited_and_idempotent(engine: AsyncE
 
 
 @pytest.mark.anyio
+async def test_api_investigation_job_completes_through_worker_service(engine: AsyncEngine) -> None:
+    from agentops_incident_commander.application.investigation_job import InvestigationRunRequest
+    from agentops_incident_commander.application.job_worker import CancellationProbe
+    from agentops_incident_commander.apps.worker import serve
+
+    incident_id = "incident-worker-handoff"
+    await add_incident(engine, incident_id)
+    operator = principal()
+    async with AsyncClient(
+        transport=ASGITransport(app=api_app(engine, operator)), base_url="http://test"
+    ) as client:
+        response = await client.post(
+            f"/api/v1/incidents/{incident_id}/controls/start-investigation",
+            headers={"Idempotency-Key": "worker-handoff-key"},
+            json={
+                "expected_version": 1,
+                "reason": "begin bounded diagnosis",
+                "correlation_id": "correlation-worker-handoff",
+                "causation_id": "command-worker-handoff",
+            },
+        )
+    assert response.status_code == 200
+    queued = response.json()
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    observed: list[InvestigationRunRequest] = []
+    lease_observations: list[tuple[bool, str | None]] = []
+    stop = asyncio.Event()
+
+    class IsolatedRuntime:
+        async def run(
+            self,
+            request: InvestigationRunRequest,
+            *,
+            cancellation_requested: CancellationProbe,
+            observer: ControlPlaneObserver,
+        ) -> None:
+            cancelled = await cancellation_requested()
+            async with sessions() as session:
+                status = await session.scalar(
+                    select(JobRow.status).where(JobRow.id == request.job_id.value)
+                )
+            observed.append(request)
+            lease_observations.append((cancelled, status))
+            stop.set()
+
+    await asyncio.wait_for(
+        serve(
+            WorkerSettings(
+                (
+                    engine.url.set(host="127.0.0.1")
+                    if engine.url.host == "localhost"
+                    else engine.url
+                ).render_as_string(hide_password=False),
+                "handoff-worker",
+                0.05,
+            ),
+            stop,
+            telemetry_environment={},
+            investigation_runtime=IsolatedRuntime(),
+        ),
+        timeout=15,
+    )
+    assert observed == [
+        InvestigationRunRequest(
+            job_id=JobId(queued["job_id"]),
+            tenant_id=operator.tenant_id,
+            incident_id=IncidentId(incident_id),
+            workflow_run_id=WorkflowRunId(queued["workflow_run_id"]),
+            correlation_id=CorrelationId("correlation-worker-handoff"),
+            causation_id=CausationId("command-worker-handoff"),
+            attempt=1,
+        )
+    ]
+    assert lease_observations == [(False, JobStatus.LEASED.value)]
+    async with sessions() as session:
+        status = await session.scalar(select(JobRow.status).where(JobRow.id == queued["job_id"]))
+        assert status == JobStatus.COMPLETED.value
+
+
+@pytest.mark.anyio
 async def test_start_control_rolls_back_transition_job_and_idempotency_on_audit_failure(
     engine: AsyncEngine,
 ) -> None:

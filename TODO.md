@@ -189,6 +189,15 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       data and idempotent migration across restart, and stopped the stack in 3.52 seconds with a
       graceful PostgreSQL exit. This is local deployment evidence, not a live-provider, HA, backup,
       or production-scale claim; the default worker still registers no live provider composition.
+  - [x] P14C5c: verify the authenticated API-to-Worker handoff on real PostgreSQL.
+    - Acceptance: a real API command enqueues the Job, the Worker with a trusted injected runtime
+      observes the committed lease and exact scope, and graceful drain commits completion once.
+    - Test plan: run the bounded integration case with an isolated handler, lease regressions,
+      and Worker composition tests. Preserve the separate production provider verification gap.
+    - Result: the Worker observed the committed first lease and matching API Job scope, then
+      drained the Job to `COMPLETED`. Two handoff/source and three lease PostgreSQL cases passed,
+      alongside 35 focused Worker unit and Compose contract tests. Job execution with a live
+      provider inside the production topology and checkpoint resume there remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

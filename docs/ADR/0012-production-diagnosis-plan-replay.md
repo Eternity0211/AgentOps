@@ -31,6 +31,13 @@ provider dispatch. A committed plan can be read back after process replacement. 
 Evidence persistence use their own boundaries. This production decision does not load the
 isolated evaluation replay implementation from [ADR 0008](0008-evaluation-effect-replay.md).
 
+The production read adapter reconstructs the authorized plan from the investigating checkpoint
+and enforces earlier waves before dispatch. A deterministic claim and completion receipt use the
+append-only audit ledger. The completion receipt is valid only when its Evidence row resolves in
+the same tenant, Incident, workflow and tool call. A claim without that receipt is uncertain and
+blocks further calls. Raw result text never enters this ledger. A separately composed Evidence
+sink must enforce redaction, quarantine and immutable Artifact persistence.
+
 ## Alternatives
 
 Persisting provider envelopes in checkpoints would widen exposure and bypass the compiled plan

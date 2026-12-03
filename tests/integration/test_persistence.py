@@ -9066,6 +9066,12 @@ async def test_production_model_reservations_hold_across_worker_replacement(
         "bad_service",
         "bad_window",
         "repeated_read",
+        "read_replay",
+        "read_concurrent",
+        "read_uncertain",
+        "read_wrong_checkpoint",
+        "read_foreign_evidence",
+        "read_waves",
     ],
 )
 async def test_production_model_invocation_commits_before_dispatch(
@@ -9079,6 +9085,7 @@ async def test_production_model_invocation_commits_before_dispatch(
         ProposedToolCall,
         tool_query_fingerprint,
     )
+    from agentops_incident_commander.application.tool_gateway import ToolCallResult
     from agentops_incident_commander.domain.tools import ToolVersionRange
     from agentops_incident_commander.infrastructure.persistence.models import (
         DiagnosisPlanEffectRow,
@@ -9086,6 +9093,9 @@ async def test_production_model_invocation_commits_before_dispatch(
     )
     from agentops_incident_commander.infrastructure.production_diagnosis_planner import (
         ProductionDiagnosisPlanner,
+    )
+    from agentops_incident_commander.infrastructure.production_diagnosis_reads import (
+        ProductionDiagnosisReads,
     )
     from agentops_incident_commander.infrastructure.production_model import (
         DeepSeekDiagnosisTransport,
@@ -9106,7 +9116,7 @@ async def test_production_model_invocation_commits_before_dispatch(
         query_metrics_definition,
         query_traces_definition,
     )
-    from agentops_incident_commander.workflows import node_operation_id
+    from agentops_incident_commander.workflows import PlanNodeResult, node_operation_id
 
     class Proposal(BaseModel):
         model_config = ConfigDict(extra="forbid", strict=True)
@@ -9210,7 +9220,15 @@ async def test_production_model_invocation_commits_before_dispatch(
     call_id = f"model-{operation}"
     sent = 0
 
-    plan_scenarios = {
+    read_scenarios = {
+        "read_replay",
+        "read_concurrent",
+        "read_uncertain",
+        "read_wrong_checkpoint",
+        "read_foreign_evidence",
+        "read_waves",
+    }
+    plan_scenarios = read_scenarios | {
         "durable_plan",
         "changed_plan",
         "changed_fingerprint",
@@ -9239,28 +9257,47 @@ async def test_production_model_invocation_commits_before_dispatch(
             update={"tool_query_fingerprints": (tool_query_fingerprint(query),)}
         )
         arguments["start"] = (end - timedelta(minutes=5)).isoformat().replace("+00:00", "Z")
+    plan_steps: list[dict[str, object]] = [
+        {
+            "step_id": "read-errors",
+            "objective": "Check order timeouts",
+            "expected_source": "TRACE" if scenario == "bad_source" else "LOG",
+            "parallel_group": 0,
+        },
+    ]
+    plan_calls = [
+        {
+            "step_id": "read-errors",
+            "tool_name": "query_logs",
+            "tool_version": "1.0.0",
+            "arguments": arguments,
+        },
+    ]
+    if scenario == "read_waves":
+        plan_steps.append(
+            {
+                "step_id": "read-retries",
+                "objective": "Check retry errors",
+                "expected_source": "LOG",
+                "parallel_group": 1,
+                "depends_on": ["read-errors"],
+            }
+        )
+        plan_calls.append(
+            {
+                **plan_calls[0],
+                "step_id": "read-retries",
+                "arguments": {**arguments, "contains": "retry"},
+            }
+        )
     plan_payload = {
         "plan": {
             "schema_version": "1.0.0",
             "plan_id": "production-plan",
             "summary": "Check scoped errors",
-            "steps": [
-                {
-                    "step_id": "read-errors",
-                    "objective": "Check order timeouts",
-                    "expected_source": "TRACE" if scenario == "bad_source" else "LOG",
-                    "parallel_group": 0,
-                },
-            ],
+            "steps": plan_steps,
         },
-        "tool_calls": [
-            {
-                "step_id": "read-errors",
-                "tool_name": "query_logs",
-                "tool_version": "1.0.0",
-                "arguments": arguments,
-            },
-        ],
+        "tool_calls": plan_calls,
     }
 
     log_tool = query_logs_definition()
@@ -9285,21 +9322,43 @@ async def test_production_model_invocation_commits_before_dispatch(
         },
     )
 
-    class Undispatched:
+    dispatched: list[str] = []
+    adapter_started = asyncio.Event()
+    release_adapter = asyncio.Event()
+    audit_ids = count(1)
+
+    class FixtureTool:
         async def invoke(
             self, context: ToolAdapterContext, arguments: Mapping[str, Any]
         ) -> Mapping[str, Any]:
-            pytest.fail("model input construction must not dispatch tools")
+            assert scenario in read_scenarios
+            assert context.tenant_id == TenantId("tenant-1")
+            assert context.workflow_run_id == WorkflowRunId(incident_id)
+            assert arguments["service"] == "orders"
+            dispatched.append(context.call_id.value)
+            if scenario == "read_concurrent":
+                adapter_started.set()
+                await release_adapter.wait()
+            return {
+                "complete_window": True,
+                "query": dict(arguments),
+                "records": [],
+                "records_dropped": 0,
+                "schema_version": "1.0.0",
+                "source": "loki",
+            }
 
         async def append(self, event: AuditEvent) -> object:
-            pytest.fail("model input construction must not create tool audit events")
+            assert scenario in read_scenarios
+            async with sessions.begin() as session:
+                return await AuditRepository(session).append(event)
 
-    unused = Undispatched()
+    fixture_tool = FixtureTool()
     gateway = ToolGateway(
         registry,
-        {tool.identity: unused for tool in registry.catalog()},
-        unused,
-        audit_id_factory=lambda: "unused-tool-audit",
+        {tool.identity: fixture_tool for tool in registry.catalog()},
+        fixture_tool,
+        audit_id_factory=lambda: f"tool-read-audit-{scenario}-{next(audit_ids)}",
     )
     scope = ProductionInvestigationScope(
         TenantId("foreign-tenant" if scenario == "foreign_runtime" else "tenant-1"),
@@ -9415,6 +9474,137 @@ async def test_production_model_invocation_commits_before_dispatch(
             output_version=SemanticVersion("1.0.0"),
         )
 
+    async def exercise_read_stage(
+        planned: PlanNodeResult, planner: ProductionDiagnosisPlanner
+    ) -> None:
+        if scenario == "read_foreign_evidence":
+            await add_incident(engine, "foreign-read-incident", tenant="foreign-tenant")
+        receipts: list[str] = []
+
+        async def sink(call: ToolCallRequest, result: ToolCallResult) -> EvidenceId:
+            if scenario == "read_uncertain":
+                raise RuntimeError("fixture interrupted the Evidence write")
+            tenant, identifier = (
+                ("foreign-tenant", "foreign-read-incident")
+                if scenario == "read_foreign_evidence"
+                else ("tenant-1", incident_id)
+            )
+            payload = result.result_json.encode()
+            artifact_id = ArtifactId(f"artifact-{call.call_id.value}")
+            expiry = datetime.now(UTC) + timedelta(hours=1)
+            received_artifact = replace(
+                evidence_artifact(tenant=tenant, incident=identifier),
+                id=artifact_id,
+                locator=storage.locator(artifact_id),
+                content_hash=result.content_hash,
+                size_bytes=len(payload),
+                expires_at=expiry,
+            )
+            received_evidence = replace(
+                evidence_record(tenant=tenant, incident=identifier),
+                id=EvidenceId(f"evidence-{call.call_id.value}"),
+                artifact_id=artifact_id,
+                content_hash=received_artifact.content_hash,
+                expires_at=expiry,
+                lineage=EvidenceLineage(
+                    call.call_id,
+                    call.workflow_run_id,
+                    RedactionTransformId("fixture-log-redaction"),
+                ),
+            )
+            storage.store(received_artifact, payload)
+            async with sessions.begin() as session:
+                await EvidenceRepository(session).add(received_evidence, received_artifact)
+            receipts.append(received_evidence.id.value)
+            return received_evidence.id
+
+        reads = ProductionDiagnosisReads(sessions, planner, sink)
+        investigating = state.model_copy(
+            update={
+                "phase": GraphPhase.INVESTIGATING,
+                "checkpoint_sequence": state.checkpoint_sequence + 1,
+                "model_call_ids": (planned.model_call_id,),
+                "tool_call_ids": planned.tool_call_ids,
+                "tool_query_fingerprints": planned.query_fingerprints,
+                "budgets": state.budgets.model_copy(
+                    update={
+                        "used_steps": planned.used_steps,
+                        "used_model_calls": 1,
+                        "used_tokens": planned.model_tokens,
+                        "used_cost_nanounits": planned.cost_nanounits,
+                    }
+                ),
+            }
+        )
+
+        async def run_read(identifier: str, runtime: ProductionDiagnosisReads = reads) -> None:
+            await runtime.execute_read_tool(
+                investigating,
+                identifier,
+                operation_id=node_operation_id(investigating, f"execute_read_tools:{identifier}"),
+            )
+
+        if scenario == "read_wrong_checkpoint":
+            substituted = investigating.model_copy(update={"tool_call_ids": ("substituted-read",)})
+            with pytest.raises(InvalidDomainValueError, match="references do not match"):
+                await reads.load_tool_batches(
+                    substituted, operation_id=node_operation_id(substituted, "execute_read_tools")
+                )
+            assert dispatched == []
+            return
+
+        waves = await reads.load_tool_batches(
+            investigating, operation_id=node_operation_id(investigating, "execute_read_tools")
+        )
+        assert waves == tuple((identifier,) for identifier in planned.tool_call_ids)
+        first = planned.tool_call_ids[0]
+        if scenario in ("read_uncertain", "read_foreign_evidence"):
+            error = RuntimeError if scenario == "read_uncertain" else InvalidDomainValueError
+            message = (
+                "fixture interrupted"
+                if scenario == "read_uncertain"
+                else "does not match its call scope"
+            )
+            with pytest.raises(error, match=message):
+                await run_read(first)
+            with pytest.raises(InvalidDomainValueError, match="outcome is uncertain"):
+                await run_read(first)
+            assert dispatched == [first]
+            return
+        if scenario == "read_concurrent":
+            async with asyncio.TaskGroup() as tasks:
+                tasks.create_task(run_read(first))
+                try:
+                    await asyncio.wait_for(adapter_started.wait(), timeout=10)
+                    with pytest.raises(InvalidDomainValueError, match="outcome is uncertain"):
+                        await run_read(first)
+                finally:
+                    release_adapter.set()
+        else:
+            if scenario == "read_waves":
+                with pytest.raises(InvalidDomainValueError, match="no completed Evidence receipt"):
+                    await run_read(planned.tool_call_ids[1])
+                assert dispatched == []
+            for identifier in planned.tool_call_ids:
+                await run_read(identifier)
+
+        replacement = ProductionDiagnosisReads(async_sessionmaker(engine), planner, sink)
+        await run_read(first, replacement)
+        assert dispatched == list(planned.tool_call_ids)
+        checkpoint_after_reads = investigating.model_copy(
+            update={
+                "checkpoint_sequence": investigating.checkpoint_sequence + 1,
+                "budgets": investigating.budgets.model_copy(
+                    update={"used_tool_calls": len(dispatched)}
+                ),
+            }
+        )
+        result = await replacement.persist_evidence(
+            checkpoint_after_reads,
+            operation_id=node_operation_id(checkpoint_after_reads, "persist_evidence"),
+        )
+        assert result.evidence_ids == tuple(receipts)
+
     if scenario in plan_scenarios:
         from sqlalchemy import delete, update
 
@@ -9455,7 +9645,8 @@ async def test_production_model_invocation_commits_before_dispatch(
                 assert await session.get(DiagnosisPlanEffectRow, call_id) is None
         else:
             planned = await planner.plan(state, operation_id=operation)
-            assert planned.model_call_id == call_id and planned.used_steps == 1
+            assert planned.model_call_id == call_id
+            assert planned.used_steps == (2 if scenario == "read_waves" else 1)
             assert planned.model_tokens == 25 and planned.cost_nanounits == 28
             assert planned.calls[0].tool_name == "query_logs"
             async with sessions.begin() as session:
@@ -9485,7 +9676,9 @@ async def test_production_model_invocation_commits_before_dispatch(
                         )
                     )
             replacement_planner = ProductionDiagnosisPlanner(async_sessionmaker(engine), invoker)
-            if scenario == "durable_plan":
+            if scenario in read_scenarios:
+                await exercise_read_stage(planned, replacement_planner)
+            elif scenario == "durable_plan":
                 assert await replacement_planner.plan(state, operation_id=operation) == planned
             else:
                 message = {

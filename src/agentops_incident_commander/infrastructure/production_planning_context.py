@@ -100,6 +100,10 @@ class ProductionPlanningContext:
     def scope(self) -> ProductionInvestigationScope:
         return self._scope
 
+    @property
+    def gateway(self) -> ToolGateway:
+        return self._gateway
+
     async def load_incident(self, state: DiagnosisGraphState) -> Incident:
         if state.tenant_id != self._scope.tenant_id.value:
             raise InvalidDomainValueError("Diagnosis Incident is outside the deployment tenant")

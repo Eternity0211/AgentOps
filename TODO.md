@@ -330,6 +330,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       before the Planning checkpoint. Thirty-two PostgreSQL cases and 132 unit cases pass. Tests
       cover normalized repeats, transaction rollback, tampering, missing effects, and owner/runtime
       privileges. Production tool execution and Evidence persistence still require composition.
+  - [x] P14C5p: execute committed plans through the production read-only Tool Gateway.
+    - Acceptance: reconstruct the exact checkpoint-authorized reads and their deterministic waves.
+      Bind dispatch to the workflow scope and operation, claim each read once in the audit ledger,
+      and record only verified Evidence references and hashes. Reuse a completed result and refuse
+      uncertain redispatch. The graph can retrieve the completed Evidence set after its read checkpoint.
+    - Test plan: use PostgreSQL, the actual Gateway and a trusted Evidence sink. Cover read replay,
+      concurrent dispatch, incomplete effects, substituted checkpoint references, and evidence ownership.
+    - Result: 37 focused PostgreSQL cases and 168 unit cases pass. The integration uses the actual
+      gateway and an injected fixture sink that commits owned Evidence and fixture Artifacts. It
+      proves ordered waves, single dispatch, receipt replay and refusal when calls or Evidence cross
+      scope. The real production Evidence sink and complete Worker composition remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

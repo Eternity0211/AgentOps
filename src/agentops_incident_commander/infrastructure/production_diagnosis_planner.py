@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from datetime import datetime
 from hashlib import sha256
 from typing import Annotated
@@ -10,10 +11,12 @@ from typing import Annotated
 from pydantic import BaseModel, ConfigDict, Field, JsonValue, ValidationError
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
+from agentops_incident_commander.application import ToolGateway
 from agentops_incident_commander.application.diagnosis_prompts import (
     ApprovedDiagnosisPromptResolver,
 )
 from agentops_incident_commander.application.planning import (
+    CompiledToolCall,
     PlanningBudgets,
     PlanningUsage,
     ProposedToolCall,
@@ -67,6 +70,13 @@ class DiagnosisPlanningProposal(BaseModel):
     )
 
 
+@dataclass(frozen=True, slots=True)
+class CommittedDiagnosisReads:
+    plan: PlanNodeResult
+    calls: tuple[CompiledToolCall, ...]
+    fingerprint: Sha256Digest
+
+
 class ProductionDiagnosisPlanner:
     """Commit one Planning effect and replay it without starting a second model call."""
 
@@ -84,6 +94,10 @@ class ProductionDiagnosisPlanner:
         self._prompts = ApprovedDiagnosisPromptResolver(PostgresWorkflowPromptStore(sessions))
         self._limits = PlanningBudgets(1, max_parallelism, max_wall_time_ms, 1, 1)
 
+    @property
+    def gateway(self) -> ToolGateway:
+        return self._context.gateway
+
     async def plan(self, state: DiagnosisGraphState, *, operation_id: str) -> PlanNodeResult:
         if state.phase is not GraphPhase.PLANNING or operation_id != node_operation_id(
             state, "plan"
@@ -94,10 +108,7 @@ class ProductionDiagnosisPlanner:
         if stored is not None:
             await self._prompts.require_approved(state, node_name="plan", operation_id=operation_id)
             proposal_json, trace = stored.proposal_json, stored.trace
-            try:
-                proposal = DiagnosisPlanningProposal.model_validate_json(proposal_json)
-            except ValidationError:
-                raise InvalidDomainValueError("stored Diagnosis plan is malformed") from None
+            proposal = _stored_proposal(proposal_json)
         else:
             result = await self._invoker.invoke(
                 state,
@@ -109,12 +120,45 @@ class ProductionDiagnosisPlanner:
             proposal, trace = result.proposal, result.trace
             proposal_json = proposal.model_dump_json()
         usage = _require_trace(trace, state, call_id, proposal_json)
-        plan, fingerprint = await self._compile(state, call_id, proposal, usage)
+        compiled = await self._compile(state, call_id, proposal, usage)
         if stored is None:
-            await self._store.commit(StoredDiagnosisPlan(trace, proposal_json, fingerprint))
-        elif stored.fingerprint != fingerprint:
+            await self._store.commit(
+                StoredDiagnosisPlan(trace, proposal_json, compiled.fingerprint)
+            )
+        elif stored.fingerprint != compiled.fingerprint:
             raise InvalidDomainValueError("stored Diagnosis plan changed during recompilation")
-        return plan
+        return compiled.plan
+
+    async def restore_reads(
+        self, state: DiagnosisGraphState, *, completed: bool = False
+    ) -> CommittedDiagnosisReads:
+        """Verify the Planning effect against the checkpoint that authorized its reads."""
+        if state.phase is not GraphPhase.INVESTIGATING or not state.model_call_ids:
+            raise InvalidDomainValueError("Diagnosis reads require a committed Planning checkpoint")
+        node = "persist_evidence" if completed else "execute_read_tools"
+        await self._prompts.require_approved(
+            state, node_name=node, operation_id=node_operation_id(state, node)
+        )
+        call_id = ModelCallId(state.model_call_ids[-1])
+        effect = await self._store.load(TenantId(state.tenant_id), call_id)
+        if effect is None:
+            raise InvalidDomainValueError("Diagnosis reads have no committed plan")
+        proposal = _stored_proposal(effect.proposal_json)
+        usage = _require_trace(effect.trace, state, call_id, effect.proposal_json)
+        previous = _planning_checkpoint(state, len(proposal.tool_calls), usage, completed=completed)
+        if call_id.value != f"model-{node_operation_id(previous, 'plan')}":
+            raise InvalidDomainValueError("Diagnosis reads do not match the Planning operation")
+        compiled = await self._compile(previous, call_id, proposal, usage)
+        if (
+            effect.fingerprint != compiled.fingerprint
+            or previous.tool_call_ids + compiled.plan.tool_call_ids != state.tool_call_ids
+            or previous.tool_query_fingerprints + compiled.plan.query_fingerprints
+            != state.tool_query_fingerprints
+        ):
+            raise InvalidDomainValueError(
+                "Diagnosis read references do not match the committed plan"
+            )
+        return compiled
 
     async def _compile(
         self,
@@ -122,12 +166,20 @@ class ProductionDiagnosisPlanner:
         call_id: ModelCallId,
         proposal: DiagnosisPlanningProposal,
         usage: PlanningUsage,
-    ) -> tuple[PlanNodeResult, Sha256Digest]:
+    ) -> CommittedDiagnosisReads:
         incident = await self._context.load_incident(state)
         window = self._context.window(incident)
         scope = self._context.scope
         registry = ToolRegistry(self._context.catalog())
         steps = {step.step_id: step for step in proposal.plan.steps}
+        if any(
+            steps[dependency].parallel_group >= step.parallel_group
+            for step in proposal.plan.steps
+            for dependency in step.depends_on
+        ):
+            raise InvalidDomainValueError(
+                "Diagnosis plan dependencies must precede their read wave"
+            )
         calls = []
         for read in proposal.tool_calls:
             version = SemanticVersion(read.tool_version)
@@ -195,15 +247,61 @@ class ProductionDiagnosisPlanner:
                 separators=(",", ":"),
             )
         )
-        return PlanNodeResult(
-            call_id.value,
-            compiled.plan,
-            references,
-            fingerprints,
-            len(references),
-            compiled.model_tokens,
-            compiled.cost_nanounits,
-        ), fingerprint
+        return CommittedDiagnosisReads(
+            plan=PlanNodeResult(
+                call_id.value,
+                compiled.plan,
+                references,
+                fingerprints,
+                len(references),
+                compiled.model_tokens,
+                compiled.cost_nanounits,
+            ),
+            calls=compiled.calls,
+            fingerprint=fingerprint,
+        )
+
+
+def _stored_proposal(payload: str) -> DiagnosisPlanningProposal:
+    try:
+        return DiagnosisPlanningProposal.model_validate_json(payload)
+    except ValidationError:
+        raise InvalidDomainValueError("stored Diagnosis plan is malformed") from None
+
+
+def _planning_checkpoint(
+    state: DiagnosisGraphState, count: int, usage: PlanningUsage, *, completed: bool
+) -> DiagnosisGraphState:
+    prior_count = len(state.tool_call_ids) - count
+    expected_reads = len(state.tool_call_ids) if completed else prior_count
+    if (
+        prior_count < 0
+        or state.budgets.used_tool_calls != expected_reads
+        or len(state.tool_query_fingerprints) != len(state.tool_call_ids)
+    ):
+        raise InvalidDomainValueError("Diagnosis read checkpoint counters do not match the plan")
+    payload = state.model_dump()
+    payload.update(
+        phase=GraphPhase.PLANNING,
+        checkpoint_sequence=state.checkpoint_sequence - (2 if completed else 1),
+        model_call_ids=state.model_call_ids[:-1],
+        tool_call_ids=state.tool_call_ids[:prior_count],
+        tool_query_fingerprints=state.tool_query_fingerprints[:prior_count],
+        budgets={
+            **state.budgets.model_dump(),
+            "used_steps": state.budgets.used_steps - count,
+            "used_model_calls": state.budgets.used_model_calls - 1,
+            "used_tool_calls": prior_count,
+            "used_tokens": state.budgets.used_tokens - usage.model_tokens,
+            "used_cost_nanounits": state.budgets.used_cost_nanounits - usage.cost_nanounits,
+        },
+    )
+    try:
+        return DiagnosisGraphState.model_validate(payload)
+    except ValidationError:
+        raise InvalidDomainValueError(
+            "Diagnosis read checkpoint has invalid prior counters"
+        ) from None
 
 
 def _canonical_window(

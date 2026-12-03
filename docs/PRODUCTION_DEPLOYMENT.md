@@ -190,6 +190,16 @@ verifies both bindings and recompiles before returning the same tool call refere
 call already completed and the plan transaction never committed, the existing reservation blocks
 another provider request. The migration owner applies the runtime grants after migration.
 
+`ProductionDiagnosisReads` restores the compiled calls only when the Planning checkpoint matches
+the committed proposal, scope, metering and fingerprints. It schedules deterministic waves and
+routes each selected call through the same Tool Gateway used to build its catalog. The runtime
+supplies an Evidence sink that commits normalized, redacted Artifact and Evidence data before
+returning an ID. The read adapter verifies the returned Evidence tenant, Incident and tool lineage.
+The audit ledger commits a claim before any provider I/O and an Evidence reference with a content
+hash after completion. Replay rechecks that receipt and reuses the prior Evidence. A claim with
+no verified receipt is uncertain and cannot redispatch. The adapter does not record raw tool
+results in the audit ledger.
+
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
 approved service/environment pairs, and optional bearer credential in trusted Worker startup.

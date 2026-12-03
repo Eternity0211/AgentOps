@@ -231,6 +231,18 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       attempt one, terminal human handoff at checkpoint sequence three in the replacement, and
       `COMPLETED` on attempt two, with zero tool dispatch. Full image/Compose/Chromium and 55
       focused tests passed. Production provider and telemetry integration remains open.
+  - [x] P14C5g: add the bounded production model transport without importing evaluation.
+    - Acceptance: send one JSON-only request to the fixed HTTPS provider, validate the typed
+      result and provider token accounting, and refuse oversized, incomplete, ambiguous, or
+      tool-bearing results with content-free failures. Do not register it in the Worker until
+      prompt, context, budget, and audit composition is ready.
+    - Test plan: use controlled HTTP transport tests for valid and rejected responses, request
+      limits, cancellation, time limits, and credential handling. Run static and planning checks.
+    - Result: the production adapter validates one fixed HTTPS JSON-only exchange with strict
+      output schemas and token accounting. It rejects tool-bearing, ambiguous, incomplete, and
+      oversized output and emits fixed failure codes. Seventy-nine focused tests pass with
+      100% statement/branch coverage of the transport. Worker activation and live provider
+      verification remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

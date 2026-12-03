@@ -138,6 +138,18 @@ the real Worker service. It verifies that the injected handler sees a durable le
 same tenant and workflow scope, and that graceful shutdown drains the Job to `COMPLETED`.
 The handler is isolated from external providers for this test.
 
+The production package also provides `DeepSeekDiagnosisTransport` for JSON proposals. It sends
+one `deepseek-flash` request to the fixed DeepSeek HTTPS endpoint with separate system and user messages,
+an output token limit, no provider tools, and no automatic retries or redirects. It validates
+typed JSON and reported token usage before returning. Provider bodies and credentials are
+excluded from failure messages. The [provider's JSON protocol](https://api-docs.deepseek.com/guides/json_mode/)
+requires explicit JSON instructions in the approved prompt.
+
+The adapter is not enabled by the default Worker or the acceptance fixture. A production caller
+must resolve an approved Prompt, prepare only tenant-owned redacted context, reserve the model
+call and cost budget, and durably record the trace. Provider usage is reported as tokens.
+The caller owns pricing and audit policy and should use an approved rate card for cost.
+
 ## Reproducible local browser acceptance
 
 After installing the locked Python and console dependencies plus Chromium, run:

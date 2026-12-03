@@ -21,6 +21,7 @@ from agentops_incident_commander.domain import (
     MAX_MODEL_COST_NANOUNITS,
     MAX_MODEL_TOKENS,
     ActorId,
+    ArtifactStorage,
     CausationId,
     CorrelationId,
     EvidenceId,
@@ -34,7 +35,9 @@ from agentops_incident_commander.domain import (
     ModelMetering,
     ModelMeteringUnavailableReason,
     ModelTokenUsage,
+    Principal,
     PromptInjectionStatus,
+    Role,
     SemanticVersion,
     Sha256Digest,
     TenantId,
@@ -49,6 +52,7 @@ from .persistence.runtime_ports import (
     PostgresWorkflowModelTraceStore,
     PostgresWorkflowPromptStore,
 )
+from .production_context import summarize_evidence_artifact
 from .production_model import (
     MODEL_NAME,
     DeepSeekDiagnosisTransport,
@@ -57,7 +61,7 @@ from .production_model import (
 )
 
 _MILLION = 1_000_000
-_INPUT_SCHEMA = SemanticVersion("1.0.0")
+_INPUT_SCHEMA = SemanticVersion("1.1.0")
 _ACTOR = ActorId("agentops-diagnosis-worker")
 
 
@@ -121,6 +125,8 @@ class ProductionDiagnosisModelInvoker:
         transport: DeepSeekDiagnosisTransport,
         rates: DeepSeekRateCard,
         observer: ControlPlaneObserver,
+        *,
+        artifact_storage: ArtifactStorage,
     ) -> None:
         self._sessions = sessions
         self._prompts = ApprovedDiagnosisPromptResolver(PostgresWorkflowPromptStore(sessions))
@@ -128,6 +134,7 @@ class ProductionDiagnosisModelInvoker:
         self._transport = transport
         self._rates = rates
         self._observer = observer
+        self._artifacts = artifact_storage
 
     async def invoke[T: BaseModel](
         self,
@@ -168,7 +175,8 @@ class ProductionDiagnosisModelInvoker:
                 "Diagnosis Prompt does not match the production transport"
             )
 
-        context = await self._context(state, node)
+        async with asyncio.timeout(10):
+            context = await self._context(state, node)
         request = self._transport.prepare(
             prompt.content, context, max_output_tokens=params.max_output_tokens
         )
@@ -257,6 +265,7 @@ class ProductionDiagnosisModelInvoker:
             raise InvalidDomainValueError("Diagnosis context exceeds the evidence limit")
         tenant = TenantId(state.tenant_id)
         incident = IncidentId(state.incident_id)
+        reader = Principal(_ACTOR, tenant, frozenset({Role.VIEWER}))
         observations = []
         now = datetime.now(UTC)
         for evidence_id in state.evidence_ids:
@@ -278,12 +287,20 @@ class ProductionDiagnosisModelInvoker:
                 raise InvalidDomainValueError(
                     "Diagnosis evidence is ineligible for production context"
                 )
+            content = await asyncio.to_thread(
+                self._artifacts.retrieve,
+                evidence.artifact_id,
+                incident_id=incident,
+                principal=reader,
+                at=now,
+            )
             observations.append(
                 {
                     "id": evidence.id.value,
                     "source": evidence.source_type.value,
                     "observed_from": evidence.observed_from.isoformat(),
                     "observed_to": evidence.observed_to.isoformat(),
+                    "summary": summarize_evidence_artifact(evidence, content, now=now),
                 }
             )
         return json.dumps(

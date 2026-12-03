@@ -160,10 +160,16 @@ usage exceeds a reservation, later starts fail closed. The runtime role can inse
 reservations. Migration administration retains authority to mutate the table.
 
 `ProductionDiagnosisModelInvoker` binds these pieces for the Planning and Hypothesis graph
-nodes. It resolves the exact active, tenant-owned Prompt, then re-reads Evidence references for
-that tenant and incident. Its current request context carries Evidence IDs, source types, and
-observation windows. Raw Artifacts, telemetry summaries, and evaluation data are excluded from
-this transport. The trusted runtime must still supply the remaining evidence and tool ports.
+nodes. The trusted runtime supplies an `ArtifactStorage` port. The invoker resolves the exact
+active, tenant-owned Prompt, then re-reads Evidence references for that tenant and incident.
+Input schema `1.1.0` includes Evidence IDs, observation windows, and fixed numeric and enum
+summaries from the verified normalized Artifacts. Metric extrema, log severity counts, trace
+status counts and longest spans, deployment counts and latest change times, and topology counts
+come from the versioned Tool Gateway payloads. Coverage and dropped-record counts are retained
+where the tool provides them. Raw Artifacts, free text, labels, locators, and evaluation data stay
+outside the request. Log and trace sources require recorded redaction and lineage. Existing
+metadata-only Prompt versions must be re-reviewed before using the new input schema. The trusted
+runtime must still supply the remaining evidence and tool ports.
 
 Configure `DeepSeekRateCard` from reviewed deployment pricing. The version and integer USD
 prices bind the workflow budget policy. The invoker estimates input tokens from exact prepared

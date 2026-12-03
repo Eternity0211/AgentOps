@@ -9047,10 +9047,12 @@ async def test_production_model_reservations_hold_across_worker_replacement(
         "audit",
         "expired",
         "quarantined",
+        "unredacted",
+        "legacy_prompt",
     ],
 )
 async def test_production_model_invocation_commits_before_dispatch(
-    engine: AsyncEngine, scenario: str
+    engine: AsyncEngine, scenario: str, tmp_path: Path
 ) -> None:
     from httpx import MockTransport, Response
     from httpx import Request as ProviderRequest
@@ -9081,7 +9083,8 @@ async def test_production_model_invocation_commits_before_dispatch(
         prompt_definition("2.0.0", "Return only a JSON object with target."),
         model_parameters=PromptModelParameters("deepseek", "deepseek-flash", 0, 10_000, 32),
         schema_compatibility=PromptSchemaCompatibility(
-            SemanticVersion("1.0.0"), SemanticVersion("1.0.0")
+            SemanticVersion("1.0.0" if scenario == "legacy_prompt" else "1.1.0"),
+            SemanticVersion("1.0.0"),
         ),
     )
     prompt = await activate_prompt_for_model_call(
@@ -9091,8 +9094,35 @@ async def test_production_model_invocation_commits_before_dispatch(
     if scenario == "scope":
         evidence_tenant, evidence_incident = "foreign-tenant", "foreign-evidence-incident"
         await add_incident(engine, evidence_incident, tenant=evidence_tenant)
+    content = json.dumps(
+        {
+            "schema_version": "1.0.0",
+            "source": "loki",
+            "complete_window": True,
+            "records_dropped": 0,
+            "records": [
+                {
+                    "severity": "ERROR",
+                    "observed_at": NOW.isoformat(),
+                    "message": "private fixture message",
+                }
+            ],
+        }
+    ).encode()
+    artifact = replace(
+        evidence_artifact(tenant=evidence_tenant, incident=evidence_incident),
+        expires_at=datetime.now(UTC) + timedelta(days=1),
+        size_bytes=len(content),
+        content_hash=Sha256Digest(hashlib.sha256(content).hexdigest()),
+        redaction_status=RedactionStatus.NOT_REQUIRED
+        if scenario == "unredacted"
+        else RedactionStatus.REDACTED,
+    )
+    storage = LocalArtifactStorage(tmp_path / "artifacts")
+    storage.store(artifact, content)
     evidence = replace(
         evidence_record(tenant=evidence_tenant, incident=evidence_incident),
+        content_hash=artifact.content_hash,
         expires_at=NOW + timedelta(days=1)
         if scenario == "expired"
         else datetime.now(UTC) + timedelta(hours=1),
@@ -9101,9 +9131,7 @@ async def test_production_model_invocation_commits_before_dispatch(
         else PromptInjectionStatus.NONE,
     )
     async with sessions.begin() as session:
-        await EvidenceRepository(session).add(
-            evidence, evidence_artifact(tenant=evidence_tenant, incident=evidence_incident)
-        )
+        await EvidenceRepository(session).add(evidence, artifact)
     state = diagnosis_state(run=incident_id)
     state = state.model_copy(
         update={
@@ -9155,6 +9183,13 @@ async def test_production_model_invocation_commits_before_dispatch(
             and context["observations"][0]["id"] == evidence.id.value
         )
         assert "artifact" not in payload["messages"][1]["content"] and "tools" not in payload
+        assert "private fixture message" not in payload["messages"][1]["content"]
+        assert context["version"] == "1.1.0"
+        assert context["observations"][0]["summary"] == {
+            "severity_counts": {"ERROR": 1},
+            "complete_window": True,
+            "records_dropped": 0,
+        }
         if scenario == "cancel":
             raise asyncio.CancelledError
         tokens = reservation.max_input_tokens + 1 if scenario == "overrun" else 20
@@ -9182,7 +9217,7 @@ async def test_production_model_invocation_commits_before_dispatch(
     )
     rates = DeepSeekRateCard(SemanticVersion("1.0.0"), 1_000_000, 500_000, 2_000_000)
     invoker = ProductionDiagnosisModelInvoker(
-        sessions, transport, rates, RecordingControlPlaneObserver()
+        sessions, transport, rates, RecordingControlPlaneObserver(), artifact_storage=storage
     )
 
     async def invoke() -> AuditedProposal[Proposal]:
@@ -9194,7 +9229,15 @@ async def test_production_model_invocation_commits_before_dispatch(
             output_version=SemanticVersion("1.0.0"),
         )
 
-    if scenario in ("scope", "prompt", "budget", "expired", "quarantined"):
+    if scenario in (
+        "scope",
+        "prompt",
+        "budget",
+        "expired",
+        "quarantined",
+        "unredacted",
+        "legacy_prompt",
+    ):
         with pytest.raises(InvalidDomainValueError):
             await invoke()
         assert sent == 0
@@ -9226,7 +9269,11 @@ async def test_production_model_invocation_commits_before_dispatch(
         with pytest.raises(InvalidDomainValueError, match="already attempted"):
             await invoke()
         replacement = ProductionDiagnosisModelInvoker(
-            sessions, transport, replace(rates, output=3_000_000), RecordingControlPlaneObserver()
+            sessions,
+            transport,
+            replace(rates, output=3_000_000),
+            RecordingControlPlaneObserver(),
+            artifact_storage=storage,
         )
         replanning_state = state.model_copy(update={"checkpoint_sequence": 8})
         with pytest.raises(InvalidDomainValueError, match="policy does not match"):

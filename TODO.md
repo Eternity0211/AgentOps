@@ -267,6 +267,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       ordering during an abrupt stop. Explicit synchronous checkpointing passed 42 graph/runtime
       tests and the repeated full image/Chromium/Worker rehearsal. Live provider, trusted telemetry
       summaries, and dispatch from the full production graph remain open.
+  - [x] P14C5j: build production model context from verified immutable Artifact summaries.
+    - Acceptance: require the scoped Evidence and verified Artifact before producing versioned
+      numeric and enum summaries. Reject unsupported, expired, quarantined or tampered inputs.
+      Keep source payload text, secret-bearing labels, and storage locators out of model context.
+    - Test plan: check all five source projections, fail-closed artifact validation, and exact
+      provider request contents over the audited PostgreSQL invocation path.
+    - Result: the `1.1.0` input contract projects metrics, logs, traces, deployment and topology
+      without exporting free text. It validates Artifact bytes, expiry, scope and redaction before
+      the provider call, and refuses the old metadata-only Prompt schema. Fifty-nine unit tests,
+      fourteen PostgreSQL cases, and the full Compose/Chromium/Worker rehearsal passed.
+      Production tool providers and their Worker wiring remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

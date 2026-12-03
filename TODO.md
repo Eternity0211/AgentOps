@@ -373,6 +373,16 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       OIDC, tenant RBAC, API query and logout. A replacement Worker resolves the first process's
       encrypted Artifact, restores its Planning checkpoint and completes the fixture Job. The
       deployment still requires the complete live Diagnosis workflow composition.
+  - [x] P14C5t: persist production Diagnosis reports and run the deterministic Evidence Gate.
+    - Acceptance: bind each report to the exact successful hypothesis call and scoped checkpoint
+      evidence. Resolve Artifacts and apply existing Gate rules before committing candidate decisions
+      and route audit together. Verify report and Gate replay without another model request.
+    - Test plan: cover trace and Evidence refusal, independent-source pass, incomplete-evidence
+      routing, wrong operation, and replay against PostgreSQL with controlled model transport.
+    - Result: 47 focused PostgreSQL integration cases and 30 Evidence Gate unit cases pass.
+      The six new cases prove independent-source pass, single-source replan, declared gaps,
+      manual handoff, foreign-reference rejection with metering, and atomic report/trace failure.
+      Replacement review reuses the committed report and route without a second provider request.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

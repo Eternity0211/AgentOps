@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+from collections.abc import Awaitable, Callable
 
 from sqlalchemy import func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
@@ -16,6 +17,7 @@ from agentops_incident_commander.domain import (
     IncidentId,
     InvalidDomainValueError,
     ModelCallId,
+    ModelCallStatus,
     ModelCallTrace,
     PromptDefinition,
     PromptId,
@@ -84,6 +86,7 @@ class PostgresWorkflowModelTraceStore:
         max_calls_per_workflow: int = 4,
         budget: WorkflowModelBudget | None = None,
         reservation: ModelCallReservation | None = None,
+        success_effect: Callable[[AsyncSession, ModelCallTrace], Awaitable[None]] | None = None,
     ) -> None:
         if type(max_calls_per_workflow) is not int or not 1 <= max_calls_per_workflow <= 128:
             raise InvalidDomainValueError("workflow model-call budget must be between 1 and 128")
@@ -93,6 +96,7 @@ class PostgresWorkflowModelTraceStore:
             raise InvalidDomainValueError("production model budget and reservation must be paired")
         self._budget = budget
         self._reservation = reservation
+        self._success_effect = success_effect
         self._policy_fingerprint = None
         if budget is not None:
             policy = (
@@ -178,6 +182,8 @@ class PostgresWorkflowModelTraceStore:
     ) -> None:
         async with self._sessions.begin() as session:
             await ModelCallTraceRepository(session).finish(expected, completed, audit_event)
+            if completed.status is ModelCallStatus.SUCCEEDED and self._success_effect is not None:
+                await self._success_effect(session, completed)
 
     async def get(self, tenant_id: TenantId, call_id: ModelCallId) -> ModelCallTrace | None:
         async with self._sessions() as session:

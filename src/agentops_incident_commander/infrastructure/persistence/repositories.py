@@ -2834,6 +2834,21 @@ class DiagnosisReportRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
+    async def for_call(
+        self, tenant_id: TenantId, model_call_id: ModelCallId
+    ) -> DiagnosisReportRecord | None:
+        row = await self._session.scalar(
+            select(DiagnosisReportRow).where(
+                DiagnosisReportRow.tenant_id == tenant_id.value,
+                DiagnosisReportRow.model_call_id == model_call_id.value,
+            )
+        )
+        if row is None:
+            return None
+        record = _diagnosis_report_from_row(row)
+        await self._require_trace_binding(record)
+        return record
+
     async def _require_trace_binding(self, record: DiagnosisReportRecord) -> ModelCallTrace:
         row = await self._session.scalar(
             select(ModelCallTraceRow).where(

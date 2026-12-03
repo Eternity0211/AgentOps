@@ -231,6 +231,17 @@ Worker image can use `main(artifact_investigation_runtime_factory=open_runtime)`
 factory receives `WorkerSettings` and the managed `PostgresArtifactStorage`. The standard Worker
 command validates its configured secrets and leases only registered workflow types.
 
+`ProductionDiagnosisReview` commits a typed Hypothesis report with its successful model
+trace and both audit records in one PostgreSQL transaction. A report that cites Evidence
+outside the checkpoint is rejected with a metered, content-free model failure. For each
+candidate, the deterministic Evidence Gate resolves and verifies the immutable Artifacts
+and applies the versioned rules. Candidate decisions and the graph route audit commit
+together. The Worker can replay a committed report and route from the same checkpoint
+without another model request or Artifact read. An uncertain model attempt keeps its
+reservation and is never dispatched again automatically. A replayed route records the
+historical evaluation, and any downstream write authority must validate its own current
+requirements.
+
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
 approved service/environment pairs, and optional bearer credential in trusted Worker startup.

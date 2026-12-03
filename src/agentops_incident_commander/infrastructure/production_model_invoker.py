@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+from collections.abc import Awaitable, Callable
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from hashlib import sha256
@@ -49,7 +50,13 @@ from agentops_incident_commander.domain import (
     WorkflowRunId,
 )
 from agentops_incident_commander.domain.model_calls import ModelCallReservation, WorkflowModelBudget
-from agentops_incident_commander.workflows import DiagnosisGraphState, GraphPhase, node_operation_id
+from agentops_incident_commander.workflows import (
+    DiagnosisGraphState,
+    DiagnosisReport,
+    GraphPhase,
+    diagnosis_report_fingerprint,
+    node_operation_id,
+)
 
 from .persistence.runtime_ports import (
     PostgresWorkflowEvidenceStore,
@@ -156,6 +163,9 @@ class ProductionDiagnosisModelInvoker:
         operation_id: str,
         output_schema: type[T],
         output_version: SemanticVersion,
+        validate_proposal: Callable[[T], None] | None = None,
+        persist_proposal: Callable[[AsyncSession, T, ModelCallTrace], Awaitable[None]]
+        | None = None,
     ) -> AuditedProposal[T]:
         phase = {"plan": GraphPhase.PLANNING, "hypothesis": GraphPhase.HYPOTHESIS}
         if (
@@ -195,6 +205,11 @@ class ProductionDiagnosisModelInvoker:
         # Use a conservative byte-based input estimate plus framing. Provider usage is checked
         # after dispatch because this layer does not own the provider's tokenizer.
         reservation = self._rates.reserve(len(request.body) + 256, request.max_output_tokens)
+
+        async def persist_success(session: AsyncSession, trace: ModelCallTrace) -> None:
+            assert persist_proposal is not None
+            await persist_proposal(session, completion.proposal, trace)
+
         store = PostgresWorkflowModelTraceStore(
             self._sessions,
             max_calls_per_workflow=state.budgets.max_model_calls,
@@ -202,6 +217,7 @@ class ProductionDiagnosisModelInvoker:
                 state.budgets.max_tokens, state.budgets.max_cost_nanounits, self._rates.fingerprint
             ),
             reservation=reservation,
+            success_effect=persist_success if persist_proposal is not None else None,
         )
         traces = ModelCallTraceManager(
             store,
@@ -231,6 +247,13 @@ class ProductionDiagnosisModelInvoker:
                 or metering.cost.amount_nanounits > reservation.max_cost_nanounits
             ):
                 raise ProductionModelFailure(ModelFailureCode.BUDGET_OVERRUN, completion.usage)
+            if validate_proposal is not None:
+                try:
+                    validate_proposal(completion.proposal)
+                except InvalidDomainValueError:
+                    raise ProductionModelFailure(
+                        ModelFailureCode.INVALID_OUTPUT, completion.usage
+                    ) from None
         except ProductionModelFailure as failure:
             status = {
                 ModelFailureCode.TIMEOUT: ModelCallStatus.TIMED_OUT,
@@ -260,8 +283,10 @@ class ProductionDiagnosisModelInvoker:
             raise ProductionModelFailure(ModelFailureCode.INVOCATION_FAILED) from None
 
         # The success hash covers the strict typed proposal, never a persisted provider body.
-        response_hash = Sha256Digest(
-            sha256(completion.proposal.model_dump_json().encode()).hexdigest()
+        response_hash = (
+            diagnosis_report_fingerprint(completion.proposal)
+            if isinstance(completion.proposal, DiagnosisReport)
+            else Sha256Digest(sha256(completion.proposal.model_dump_json().encode()).hexdigest())
         )
         finished = await traces.finish(
             started,

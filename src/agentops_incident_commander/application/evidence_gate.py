@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import hashlib
 import json
 from dataclasses import dataclass
@@ -311,7 +312,8 @@ async def resolve_gate_evidence_references(
             )
             continue
         try:
-            content = artifact_storage.retrieve(
+            content = await asyncio.to_thread(
+                artifact_storage.retrieve,
                 evidence.artifact_id,
                 incident_id=claim.incident_id,
                 principal=principal,

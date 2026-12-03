@@ -11326,3 +11326,273 @@ async def test_isolated_batch_dispatches_two_incidents_with_committed_leases(
         for queued in jobs:
             row = await session.scalar(select(JobRow).where(JobRow.id == queued.id.value))
             assert row is not None and row.status == "COMPLETED" and row.attempt_count == 1
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "scenario",
+    ["pass", "one_source", "missing", "refused", "foreign_reference", "commit_failure"],
+)
+async def test_production_diagnosis_review(
+    engine: AsyncEngine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scenario: str
+) -> None:
+    from httpx import MockTransport, Response
+    from pydantic import SecretStr
+
+    from agentops_incident_commander.infrastructure.production_diagnosis_review import (
+        ProductionDiagnosisReview,
+    )
+    from agentops_incident_commander.infrastructure.production_model import (
+        DeepSeekDiagnosisTransport,
+        ModelFailureCode,
+        ProductionModelFailure,
+    )
+    from agentops_incident_commander.infrastructure.production_model_invoker import (
+        DeepSeekRateCard,
+        ProductionDiagnosisModelInvoker,
+    )
+    from agentops_incident_commander.infrastructure.production_planning_context import (
+        ProductionInvestigationScope,
+    )
+    from agentops_incident_commander.infrastructure.tool_adapters import query_logs_definition
+    from agentops_incident_commander.workflows import GateRoute, node_operation_id
+
+    incident = f"production-review-{scenario}"
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    await add_incident(engine, incident, tenant="tenant-1", service="orders")
+    definition = replace(
+        prompt_definition("2.0.0", "Return a structured Diagnosis report."),
+        model_parameters=PromptModelParameters("deepseek", "deepseek-flash", 0, 10_000, 32),
+        schema_compatibility=PromptSchemaCompatibility(
+            SemanticVersion("1.2.0"), SemanticVersion("1.0.0")
+        ),
+    )
+    prompt = await activate_prompt_for_model_call(
+        sessions, audit_prefix=incident, definition=definition
+    )
+    artifacts = LocalArtifactStorage(tmp_path / "artifacts")
+    now = datetime.now(UTC)
+    expiry = now + timedelta(minutes=30)
+    checkpoint_ids = ("review-log", "review-metric")
+    observations = (
+        (
+            EvidenceSourceType.LOG,
+            "query_logs",
+            "loki",
+            {"records": [{"observed_at": now.isoformat(), "severity": "ERROR"}]},
+        ),
+        (
+            EvidenceSourceType.METRIC,
+            "query_metrics",
+            "prometheus",
+            {
+                "query": {"metric": "http_request_error_rate"},
+                "samples": [{"observed_at": now.isoformat(), "value": 0.25}],
+            },
+        ),
+    )
+    async with sessions.begin() as session:
+        for identifier, (source_type, tool, source, fields) in zip(
+            checkpoint_ids, observations, strict=True
+        ):
+            payload = json.dumps(
+                {
+                    "schema_version": "1.0.0",
+                    "source": source,
+                    "complete_window": True,
+                    "records_dropped": 0,
+                    **fields,
+                }
+            ).encode()
+            artifact_id = ArtifactId(f"artifact-{identifier}")
+            artifact = replace(
+                evidence_artifact(incident=incident),
+                id=artifact_id,
+                locator=artifacts.locator(artifact_id),
+                content_hash=Sha256Digest(hashlib.sha256(payload).hexdigest()),
+                size_bytes=len(payload),
+                created_at=now,
+                expires_at=expiry,
+            )
+            evidence = replace(
+                evidence_record(incident=incident),
+                id=EvidenceId(identifier),
+                source_type=source_type,
+                source_instance=source,
+                tool_name=tool,
+                observed_from=now - timedelta(minutes=1),
+                observed_to=now,
+                collected_at=now,
+                artifact_id=artifact.id,
+                content_hash=artifact.content_hash,
+                expires_at=expiry,
+                quality=EvidenceQuality(9000, ("complete-window", "source-available")),
+            )
+            artifacts.store(artifact, payload)
+            await EvidenceRepository(session).add(evidence, artifact)
+
+    state = diagnosis_state(run=incident, phase=GraphPhase.HYPOTHESIS, sequence=3, used_steps=1)
+    state = state.model_copy(
+        update={
+            "tenant_id": "tenant-1",
+            "incident_id": incident,
+            "evidence_ids": checkpoint_ids,
+            "prompt": GraphPromptReference(
+                prompt_id=prompt.prompt_id.value,
+                version=prompt.version.value,
+                content_fingerprint=prompt.content_fingerprint.value,
+            ),
+            "budgets": state.budgets.model_copy(
+                update={"max_tokens": 8_000, "max_cost_nanounits": 8_000}
+            ),
+        }
+    )
+    refs = {
+        "one_source": checkpoint_ids[:1],
+        "foreign_reference": ("not-in-checkpoint",),
+    }.get(scenario, checkpoint_ids)
+    candidate = {
+        "candidate_id": "candidate-1",
+        "rank": 1,
+        "statement": "Orders show elevated errors and matching log events.",
+        "supporting_evidence_ids": refs,
+        "counter_evidence_treatment": "NOT_APPLICABLE",
+        "uncertainty": "The originating dependency is unknown.",
+        "confidence_basis_points": 9000,
+    }
+    report = {
+        "schema_version": "1.0.0",
+        "incident_id": incident,
+        "disposition": "REFUSED" if scenario == "refused" else "CANDIDATES",
+        "candidates": [] if scenario == "refused" else [candidate],
+        "missing_evidence": ["Need dependency telemetry."] if scenario == "missing" else [],
+        "explanation": "Reviewed the checkpoint observations.",
+    }
+    sent = 0
+
+    def respond(request: Any) -> Response:
+        nonlocal sent
+        sent += 1
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        assert [item["id"] for item in context["observations"]] == list(checkpoint_ids)
+        return Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": json.dumps(report)},
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 20,
+                    "prompt_cache_hit_tokens": 4,
+                    "completion_tokens": 5,
+                    "total_tokens": 25,
+                },
+            },
+        )
+
+    class UnusedToolAudit:
+        async def append(self, event: AuditEvent) -> object:
+            pytest.fail("Hypothesis unexpectedly attempted a tool call")
+
+    invoker = ProductionDiagnosisModelInvoker(
+        sessions,
+        DeepSeekDiagnosisTransport(SecretStr("fixture-secret"), transport=MockTransport(respond)),
+        DeepSeekRateCard(SemanticVersion("1.0.0"), 1_000_000, 500_000, 2_000_000),
+        RecordingControlPlaneObserver(),
+        artifact_storage=artifacts,
+        gateway=ToolGateway(
+            ToolRegistry((query_logs_definition(),), enabled_ranges={}),
+            {},
+            UnusedToolAudit(),
+            audit_id_factory=lambda: "unused-audit",
+        ),
+        investigation_scope=ProductionInvestigationScope(
+            TenantId("tenant-1"), "production", frozenset({"orders"})
+        ),
+    )
+    review = ProductionDiagnosisReview(sessions, invoker, artifacts)
+    operation_id = node_operation_id(state, "hypothesis")
+    model_call_id = ModelCallId(f"model-{operation_id}")
+    with pytest.raises(InvalidDomainValueError, match="operation"):
+        await review.hypothesize(state, operation_id="wrong-operation")
+    assert sent == 0
+
+    if scenario == "commit_failure":
+        original_record = DiagnosisReportRepository.record
+
+        async def fail_after_report_write(self: DiagnosisReportRepository, *args: Any) -> Any:
+            await original_record(self, *args)
+            raise RuntimeError("simulated transaction failure")
+
+        monkeypatch.setattr(DiagnosisReportRepository, "record", fail_after_report_write)
+        with pytest.raises(RuntimeError, match="simulated transaction failure"):
+            await review.hypothesize(state, operation_id=operation_id)
+        with pytest.raises(InvalidDomainValueError, match="already attempted"):
+            await review.hypothesize(state, operation_id=operation_id)
+    elif scenario == "foreign_reference":
+        with pytest.raises(ProductionModelFailure) as failure:
+            await review.hypothesize(state, operation_id=operation_id)
+        assert failure.value.code is ModelFailureCode.INVALID_OUTPUT
+
+    if scenario in {"commit_failure", "foreign_reference"}:
+        async with sessions() as session:
+            tenant = TenantId("tenant-1")
+            assert await DiagnosisReportRepository(session).for_call(tenant, model_call_id) is None
+            trace = await ModelCallTraceRepository(session).get(tenant, model_call_id)
+            assert trace is not None
+            if scenario == "commit_failure":
+                assert trace.status is ModelCallStatus.STARTED
+            else:
+                assert trace.status is ModelCallStatus.FAILED
+                assert trace.metering is not None and trace.metering.token_usage is not None
+                assert trace.metering.token_usage.total_tokens == 25
+        assert sent == 1
+        return
+
+    hypothesis = await review.hypothesize(state, operation_id=operation_id)
+    replacement = ProductionDiagnosisReview(
+        sessions, invoker, artifacts, clock=lambda: expiry + timedelta(days=1)
+    )
+    assert await replacement.hypothesize(state, operation_id=operation_id) == hypothesis
+    assert hypothesis.model_tokens == 25 and sent == 1
+    gate_state = state.model_copy(
+        update={
+            "phase": GraphPhase.EVIDENCE_REVIEW,
+            "checkpoint_sequence": state.checkpoint_sequence + 1,
+            "model_call_ids": (hypothesis.model_call_id,),
+            "budgets": state.budgets.model_copy(update={"used_model_calls": 1, "used_tokens": 25}),
+        }
+    )
+    gate_operation = node_operation_id(gate_state, "evidence_gate")
+    substituted = gate_state.model_copy(update={"model_call_ids": ("unrelated-call",)})
+    with pytest.raises(InvalidDomainValueError, match="hypothesis operation"):
+        await review.evaluate_evidence_gate(substituted, operation_id=gate_operation)
+    gate = await review.evaluate_evidence_gate(gate_state, operation_id=gate_operation)
+    assert (
+        gate.route
+        is {
+            "pass": GateRoute.PASS,
+            "one_source": GateRoute.REPLAN,
+            "missing": GateRoute.REPLAN,
+            "refused": GateRoute.HUMAN_HANDOFF,
+        }[scenario]
+    )
+    assert await replacement.evaluate_evidence_gate(gate_state, operation_id=gate_operation) == gate
+    async with sessions() as session:
+        rows = (
+            await session.scalars(
+                select(EvidenceGateDecisionRow).where(
+                    EvidenceGateDecisionRow.incident_id == incident
+                )
+            )
+        ).all()
+        assert [row.outcome for row in rows] == {
+            "pass": ["PASS"],
+            "one_source": ["FAIL"],
+            "missing": [],
+            "refused": [],
+        }[scenario]

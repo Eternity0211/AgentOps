@@ -157,3 +157,11 @@ recovery, uptime, or operational configuration.
 
 See the [versioned verification record](PRODUCTION_CONTROL_PLANE_VERIFICATION.md) for captured
 results, exact runtime versions, and manual browser acceptance steps.
+
+Add `--worker-resume` to include the isolated Worker replacement rehearsal. It runs two Worker
+containers using the production image, the restricted database role, and the same LangGraph
+checkpoint. The first exits abruptly after the Context step commits. The second claims the
+expired lease, resumes at Planning, and reaches the deterministic repeated-query handoff without
+calling tools. The command checks that one Job completed on its second attempt. This rehearsal
+uses a disposable project and fixture plan; live-provider and telemetry-source verification is
+separate. It leaves the archived browser-only transcript and command unchanged.

@@ -220,6 +220,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       and changes to the checkpoint migration ledger remained forbidden. Seventy-two focused
       tests, eleven graph restoration tests, and the full rebuilt production Compose/Chromium
       rehearsal passed. Live-provider execution under the deployed Worker remains open.
+  - [x] P14C5f: verify Worker container replacement on the production image and database.
+    - Acceptance: terminate one Worker after the graph commits its planning checkpoint, let a
+      second Worker reclaim the stale lease, resume at planning without reloading context, reach
+      bounded human handoff, and persist a single completed Job. Use an explicit acceptance-only
+      composition with no external provider, tool, or recovery effects.
+    - Test plan: run the full image/Compose/Worker/Chromium rehearsal, separate the opt-in output
+      from the previously published browser transcript, and verify exact cleanup and failures.
+    - Result: `--worker-resume` proved exit code 75 at the Planning checkpoint, `LEASED` on
+      attempt one, terminal human handoff at checkpoint sequence three in the replacement, and
+      `COMPLETED` on attempt two, with zero tool dispatch. Full image/Compose/Chromium and 55
+      focused tests passed. Production provider and telemetry integration remains open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

@@ -295,7 +295,89 @@ def _write_environment(directory: Path, ca_path: Path) -> tuple[Path, dict[str, 
     return environment_file, fixture_environment
 
 
-def run_acceptance(*, skip_build: bool = False) -> None:
+def _verify_worker_resume(compose: Sequence[str], root: Path) -> None:
+    def sql(statement: str) -> str:
+        result = subprocess.run(
+            (
+                *compose,
+                "exec",
+                "--no-TTY",
+                "postgres",
+                "psql",
+                "-qAt",
+                "--username",
+                "agentops_owner",
+                "--dbname",
+                "agentops",
+                "--set",
+                "ON_ERROR_STOP=1",
+                "--command",
+                statement,
+            ),
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=40,
+            check=False,
+        )
+        if result.returncode != 0:
+            raise AcceptanceFailure("worker acceptance database check failed")
+        return result.stdout.strip()
+
+    def worker(mode: str, status: int) -> None:
+        source = root / "scripts" / "production_worker_acceptance_fixture.py"
+        target = "/tmp/production-worker-acceptance.py"
+        result = subprocess.run(
+            (
+                *compose,
+                "run",
+                "--rm",
+                "--no-deps",
+                "-T",
+                "-v",
+                f"{source.as_posix()}:{target}:ro",
+                "-e",
+                f"AGENTOPS_ACCEPTANCE_WORKER_MODE={mode}",
+                "-e",
+                f"AGENTOPS_WORKER_ID=acceptance-{mode}",
+                "-e",
+                "AGENTOPS_WORKER_LEASE_SECONDS=3",
+                "worker",
+                "python",
+                target,
+            ),
+            cwd=root,
+            capture_output=True,
+            text=True,
+            timeout=100,
+            check=False,
+        )
+        if result.returncode != status:
+            raise AcceptanceFailure(f"worker acceptance process failed in {mode} mode")
+
+    sql("""
+INSERT INTO incidents (id, tenant_id, severity, service, state, version, opened_at, updated_at)
+VALUES ('incident-worker-acceptance', 'tenant-acceptance', 'SEV2', 'orders', 'INVESTIGATING',
+    1, now(), now());
+INSERT INTO jobs (id, tenant_id, incident_id, workflow_run_id, type, schema_version, payload_ref,
+    correlation_id, causation_id, priority, status, created_at, available_at, max_attempts,
+    attempt_count, failure_route)
+VALUES ('job-worker-acceptance', 'tenant-acceptance', 'incident-worker-acceptance',
+    'run-worker-acceptance', 'workflow.investigate', 'workflow/v1', 'incident-worker-acceptance',
+    'correlation-worker-acceptance', 'cause-worker-acceptance', 50, 'PENDING', now(), now(),
+    2, 0, 'NEEDS_HUMAN');
+""")
+    worker("crash", 75)
+    state = "SELECT status, attempt_count FROM jobs WHERE id = 'job-worker-acceptance'"
+    if sql(state) != "LEASED|1":
+        raise AcceptanceFailure("crashed worker did not leave a recoverable lease")
+    worker("resume", 0)
+    if sql(state) != "COMPLETED|2":
+        raise AcceptanceFailure("replacement worker did not complete the reclaimed lease")
+    print("[production-acceptance] worker-resume crash=1 takeover=1 handoff=1 completed=1")
+
+
+def run_acceptance(*, skip_build: bool = False, worker_resume: bool = False) -> None:
     """Build, exercise, and always remove one exact disposable acceptance project."""
     root = repository_root()
     directory = (root / ".docker-config" / "production-acceptance").resolve()
@@ -394,6 +476,8 @@ def run_acceptance(*, skip_build: bool = False) -> None:
             timeout_seconds=180,
         )
         print("[production-acceptance] passed oidc=1 session=1 allowed=1 forbidden=1 logout=1")
+        if worker_resume:
+            _verify_worker_resume(compose, root)
     finally:
         print("[production-acceptance] stage=cleanup")
         for process in reversed(processes):
@@ -413,6 +497,7 @@ def run_acceptance(*, skip_build: bool = False) -> None:
 def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-build", action="store_true")
+    parser.add_argument("--worker-resume", action="store_true")
     return parser
 
 
@@ -420,7 +505,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI wrapper with content-free failure output."""
     arguments = _parser().parse_args(argv)
     try:
-        run_acceptance(skip_build=arguments.skip_build)
+        run_acceptance(skip_build=arguments.skip_build, worker_resume=arguments.worker_resume)
     except (AcceptanceFailure, OSError, subprocess.TimeoutExpired, ValueError):
         print("[production-acceptance] failed", file=sys.stderr)
         return 1

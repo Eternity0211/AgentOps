@@ -72,8 +72,12 @@ def test_process_roles_and_database_authority_are_separate(
     assert [item["source"] for item in api["secrets"]] == [
         "database_runtime_url",
         "oidc_client_secret",
+        "artifact_keys",
     ]
-    assert [item["source"] for item in worker["secrets"]] == ["database_runtime_url"]
+    assert [item["source"] for item in worker["secrets"]] == [
+        "database_runtime_url",
+        "artifact_keys",
+    ]
     assert not console.get("secrets")
     assert api["user"] == worker["user"] == migrate["user"] == "10001:10001"
     assert console["user"] == "1000:1000"

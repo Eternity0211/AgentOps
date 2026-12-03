@@ -8,6 +8,7 @@ import signal
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 from datetime import UTC, datetime
+from hashlib import sha256
 from typing import Never
 
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
@@ -15,7 +16,17 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from agentops_incident_commander.application.investigation_job import InvestigationRunRequest
 from agentops_incident_commander.apps.config import WorkerSettings
 from agentops_incident_commander.apps.worker import main
-from agentops_incident_commander.domain import EvidenceSourceType
+from agentops_incident_commander.domain import (
+    ActorId,
+    Artifact,
+    ArtifactId,
+    EvidenceSourceType,
+    Principal,
+    RedactionStatus,
+    RetentionClass,
+    Role,
+    Sha256Digest,
+)
 from agentops_incident_commander.infrastructure.checkpoints import (
     checkpoint_connection_url,
     postgres_diagnosis_checkpointer,
@@ -28,6 +39,7 @@ from agentops_incident_commander.infrastructure.investigation_runtime import (
     CheckpointedInvestigationRuntime,
 )
 from agentops_incident_commander.infrastructure.persistence import PostgresDiagnosisProgressRecorder
+from agentops_incident_commander.infrastructure.postgres_artifacts import PostgresArtifactStorage
 from agentops_incident_commander.workflows import (
     ContextLoadResult,
     DiagnosisGraphState,
@@ -149,7 +161,9 @@ class FixturePorts:
 
 
 @asynccontextmanager
-async def open_runtime(settings: WorkerSettings) -> AsyncIterator[CheckpointedInvestigationRuntime]:
+async def open_runtime(
+    settings: WorkerSettings, storage: PostgresArtifactStorage
+) -> AsyncIterator[CheckpointedInvestigationRuntime]:
     mode = os.environ.get("AGENTOPS_ACCEPTANCE_WORKER_MODE")
     if mode not in ("crash", "resume") or settings.recovery_mutation_enabled:
         raise RuntimeError("invalid acceptance worker mode")
@@ -165,6 +179,39 @@ async def open_runtime(settings: WorkerSettings) -> AsyncIterator[CheckpointedIn
             1 if crash else 2
         ):
             raise RuntimeError("unexpected acceptance job lease")
+        artifact_id = ArtifactId("worker-acceptance-artifact")
+        content = b'{"fixture":"worker-acceptance"}'
+        now = datetime.now(UTC)
+        principal = Principal(
+            ActorId("worker-acceptance"), request.tenant_id, frozenset({Role.VIEWER})
+        )
+        if crash:
+            artifact = Artifact(
+                id=artifact_id,
+                tenant_id=request.tenant_id,
+                incident_id=request.incident_id,
+                locator=storage.locator(artifact_id),
+                media_type="application/json",
+                content_schema_version="1.0.0",
+                content_hash=Sha256Digest(sha256(content).hexdigest()),
+                size_bytes=len(content),
+                retention_class=RetentionClass.INCIDENT,
+                created_at=now,
+                expires_at=None,
+                redaction_status=RedactionStatus.NOT_REQUIRED,
+                encrypted=True,
+            )
+            await asyncio.to_thread(storage.store, artifact, content)
+        else:
+            recovered = await asyncio.to_thread(
+                storage.retrieve,
+                artifact_id,
+                incident_id=request.incident_id,
+                principal=principal,
+                at=now,
+            )
+            if recovered.content != content or not recovered.artifact.encrypted:
+                raise RuntimeError("acceptance Worker could not recover its encrypted Artifact")
         initial = _initial(request)
         return initial
 
@@ -196,4 +243,4 @@ async def open_runtime(settings: WorkerSettings) -> AsyncIterator[CheckpointedIn
 
 
 if __name__ == "__main__":
-    raise SystemExit(main(investigation_runtime_factory=open_runtime))
+    raise SystemExit(main(artifact_investigation_runtime_factory=open_runtime))

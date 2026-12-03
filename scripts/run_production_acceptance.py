@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import datetime as dt
 import ipaddress
+import json
 import os
 import secrets
 import shutil
@@ -239,6 +240,9 @@ def _write_environment(directory: Path, ca_path: Path) -> tuple[Path, dict[str, 
             f"postgresql+asyncpg://agentops_runtime:{runtime_password}@postgres:5432/agentops"
         ),
         "oidc-client-secret.txt": oidc_secret,
+        "artifact-keys.json": json.dumps(
+            {"write_key": "acceptance", "keys": {"acceptance": secrets.token_hex(32)}}
+        ),
         "grafana-admin-password.txt": grafana_password,
     }
     for filename, value in secret_values.items():
@@ -270,6 +274,7 @@ def _write_environment(directory: Path, ca_path: Path) -> tuple[Path, dict[str, 
         "AGENTOPS_OIDC_JWKS_URL": f"https://host.docker.internal:{OIDC_HTTPS_PORT}/jwks",
         "AGENTOPS_OIDC_CLIENT_ID": "agentops-console-acceptance",
         "AGENTOPS_OIDC_CLIENT_SECRET_FILE": str((directory / "oidc-client-secret.txt").resolve()),
+        "AGENTOPS_ARTIFACT_KEYS_FILE": str((directory / "artifact-keys.json").resolve()),
         "AGENTOPS_OIDC_REDIRECT_URI": f"https://localhost:{CONSOLE_HTTPS_PORT}/auth/callback",
         "AGENTOPS_WORKER_ID": "worker-production-acceptance-1",
         "GRAFANA_ADMIN_USER": "agentops-admin",

@@ -5,7 +5,7 @@ from __future__ import annotations
 import os
 import ssl
 from collections.abc import Mapping, Sequence
-from contextlib import asynccontextmanager
+from contextlib import asynccontextmanager, nullcontext
 from typing import Any
 
 import uvicorn
@@ -22,6 +22,9 @@ from agentops_incident_commander.infrastructure import (
     OidcTokenVerifier,
     OidcVerifierSettings,
     create_control_plane_observer,
+)
+from agentops_incident_commander.infrastructure.postgres_artifacts import (
+    open_postgres_artifact_storage,
 )
 
 from .api_contracts import install_openapi_contract
@@ -164,9 +167,18 @@ def main(argv: Sequence[str] | None = None) -> int:
     if argv:
         raise SystemExit("agentops-api accepts no arguments")
     settings = ApiSettings.load(os.environ)
-    uvicorn.run(
-        create_app(settings, telemetry_environment=os.environ),
-        host=settings.host,
-        port=settings.port,
+    artifacts = settings.artifacts
+    storage_context = (
+        nullcontext(None)
+        if artifacts is None
+        else open_postgres_artifact_storage(
+            settings.database_url, keys=dict(artifacts.keys), write_key=artifacts.write_key
+        )
     )
+    with storage_context as storage:
+        uvicorn.run(
+            create_app(settings, artifact_storage=storage, telemetry_environment=os.environ),
+            host=settings.host,
+            port=settings.port,
+        )
     return 0

@@ -24,8 +24,12 @@ from agentops_incident_commander.application.job_worker import JobHandlerRegistr
 from agentops_incident_commander.domain import OpaqueIdentifier
 from agentops_incident_commander.infrastructure import create_control_plane_observer
 from agentops_incident_commander.infrastructure.leased_jobs import PostgresLeasedWorkSource
+from agentops_incident_commander.infrastructure.postgres_artifacts import (
+    PostgresArtifactStorage,
+    open_postgres_artifact_storage,
+)
 
-from .config import WorkerSettings
+from .config import ConfigurationError, WorkerSettings
 from .observability import ProcessControlPlaneObserver, shutdown_process_observer
 
 CancellationProbe = Callable[[], Awaitable[bool]]
@@ -53,6 +57,9 @@ class WorkItemContract(Protocol):
 WorkSource = Callable[[int], Awaitable[Sequence[WorkItemContract]]]
 InvestigationRuntimeFactory = Callable[
     [WorkerSettings], AbstractAsyncContextManager[InvestigationJobRuntime]
+]
+ArtifactInvestigationRuntimeFactory = Callable[
+    [WorkerSettings, PostgresArtifactStorage], AbstractAsyncContextManager[InvestigationJobRuntime]
 ]
 
 
@@ -192,13 +199,26 @@ def main(
     argv: Sequence[str] | None = None,
     *,
     investigation_runtime_factory: InvestigationRuntimeFactory | None = None,
+    artifact_investigation_runtime_factory: ArtifactInvestigationRuntimeFactory | None = None,
 ) -> int:
     """Run a worker with an optional runtime factory bound by trusted startup code."""
     if argv:
         raise SystemExit("agentops-worker accepts no arguments")
     settings = WorkerSettings.load(os.environ)
     try:
-        asyncio.run(_run_process(settings, investigation_runtime_factory))
+        if artifact_investigation_runtime_factory is None:
+            asyncio.run(_run_process(settings, investigation_runtime_factory))
+        else:
+            artifacts = settings.artifacts
+            if artifacts is None or investigation_runtime_factory is not None:
+                raise ConfigurationError(
+                    "Artifact-based Worker requires a key file and one runtime factory"
+                )
+            with open_postgres_artifact_storage(
+                settings.database_url, keys=dict(artifacts.keys), write_key=artifacts.write_key
+            ) as storage:
+                factory = artifact_investigation_runtime_factory
+                asyncio.run(_run_process(settings, lambda selected: factory(selected, storage)))
     except KeyboardInterrupt:
         return 0
     return 0

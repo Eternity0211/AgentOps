@@ -363,6 +363,16 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       writer and API Artifact route read the same encrypted object through independent pools.
       Creation races, key rotation, tampering, scope and restricted role permissions are verified.
       Standard production process configuration and Worker composition remain open.
+  - [x] P14C5s: bind the encrypted Artifact port to the production API and Worker entry points.
+    - Acceptance: load a bounded key ring only from a mounted secret file. Mount it only in the
+      API and Worker, bind the API route and reviewed Worker runtime factory to the managed store,
+      and preserve existing non-production entry points. Malformed key rings fail startup.
+    - Test plan: verify strict parsing and secret non-disclosure, process lifecycle and Compose
+      allowlists, and shared Artifact access in the production acceptance runner.
+    - Result: 104 unit cases and the rebuilt production Compose rehearsal pass. Chromium proves
+      OIDC, tenant RBAC, API query and logout. A replacement Worker resolves the first process's
+      encrypted Artifact, restores its Planning checkpoint and completes the fixture Job. The
+      deployment still requires the complete live Diagnosis workflow composition.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

@@ -13,7 +13,7 @@ never mounts evaluation Ground Truth.
   `@sha256:` digests. Mutable tags are rejected by the repository contract.
 - A standards-compliant OIDC provider with the exact issuer, audience, endpoints, client, and
   redirect URI registered in advance.
-- Six operator-created secret files. Keep them outside Git, restrict host access, terminate TLS in
+- Seven operator-created secret files. Keep them outside Git, restrict host access, terminate TLS in
   a trusted reverse proxy, and forward the public origin to the loopback-only console port.
 
 The browser transaction and session cookies are `Secure`, so direct plain-HTTP loopback access is
@@ -36,12 +36,19 @@ value each:
 - owner URL using `postgresql+asyncpg://` for the migrator only;
 - runtime URL using `postgresql+asyncpg://` for API and worker only;
 - OIDC client secret;
+- Artifact key ring JSON, mounted only by the API and Worker;
 - Grafana administrator password.
 
 The two database URLs must use the configured database, distinct users, and URL-encoded
 credentials. The bootstrap script creates or rotates only the fixed `agentops_runtime` login. The
 migrator owns schema changes and applies the reviewed grants; API and worker never receive the
 owner URL.
+
+Set `AGENTOPS_ARTIFACT_KEYS_FILE` to the host path of a JSON object with `write_key` and `keys`.
+The `write_key` names one entry in `keys`. Each entry maps an opaque key ID to 64 lowercase hex
+characters from 32 cryptographically random bytes. The application accepts at most 16 keys and
+reads them from a file only. Use the same ring for both processes and retain previous read keys
+until their Artifacts expire or are purged.
 
 Before startup, validate the exact rendered topology:
 
@@ -219,7 +226,10 @@ Artifact. The read claim blocks another source request.
 API, bind the writer to the PostgreSQL locator and encryption setting, and keep the key material
 outside the database and image. Worker and API may open independent pools. The API retrieves
 verified Artifact bytes through its existing same-tenant Evidence route, with unavailable storage
-mapped to HTTP 503. The standard deployment still needs to bind this port at process startup.
+mapped to HTTP 503. The API entry point binds the port from the mounted key ring. A reviewed
+Worker image can use `main(artifact_investigation_runtime_factory=open_runtime)`. The async
+factory receives `WorkerSettings` and the managed `PostgresArtifactStorage`. The standard Worker
+command validates its configured secrets and leases only registered workflow types.
 
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
@@ -288,6 +298,7 @@ Add `--worker-resume` to include the isolated Worker replacement rehearsal. It r
 containers using the production image, the restricted database role, and the same LangGraph
 checkpoint. The first exits abruptly after the Context step commits. The second claims the
 expired lease, resumes at Planning, and reaches the deterministic repeated-query handoff without
-calling tools. The command checks that one Job completed on its second attempt. This rehearsal
-uses a disposable project and fixture plan; live-provider and telemetry-source verification is
+calling tools. The replacement also reads the encrypted Artifact written by the first process
+using the same mounted key ring. The command checks that one Job completed on its second attempt.
+This rehearsal uses a disposable project and fixture plan; live-provider and telemetry-source verification is
 separate. It leaves the archived browser-only transcript and command unchanged.

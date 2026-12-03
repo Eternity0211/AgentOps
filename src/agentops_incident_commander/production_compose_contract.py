@@ -52,6 +52,7 @@ EXPECTED_SECRETS = {
     "database_owner_url": "owner-url.txt",
     "database_runtime_url": "runtime-url.txt",
     "oidc_client_secret": "oidc-secret.txt",
+    "artifact_keys": "artifact-keys.json",
     "grafana_admin_password": "grafana-password.txt",
 }
 EXPECTED_SERVICE_NETWORKS = {
@@ -69,8 +70,8 @@ EXPECTED_SERVICE_NETWORKS = {
 EXPECTED_SERVICE_SECRETS = {
     "postgres": ("postgres_owner_password", "postgres_runtime_password"),
     "migrate": ("database_owner_url",),
-    "api": ("database_runtime_url", "oidc_client_secret"),
-    "worker": ("database_runtime_url",),
+    "api": ("database_runtime_url", "oidc_client_secret", "artifact_keys"),
+    "worker": ("database_runtime_url", "artifact_keys"),
     "console": (),
     "prometheus": (),
     "loki": (),
@@ -201,6 +202,7 @@ def render_production_compose_config(
             ("AGENTOPS_DATABASE_OWNER_URL_FILE", "owner-url.txt"),
             ("AGENTOPS_DATABASE_RUNTIME_URL_FILE", "runtime-url.txt"),
             ("AGENTOPS_OIDC_CLIENT_SECRET_FILE", "oidc-secret.txt"),
+            ("AGENTOPS_ARTIFACT_KEYS_FILE", "artifact-keys.json"),
             ("GRAFANA_ADMIN_PASSWORD_FILE", "grafana-password.txt"),
         )
     }
@@ -390,6 +392,13 @@ def validate_production_compose_config(config: Mapping[str, Any]) -> tuple[str, 
         if api_environment.get("AGENTOPS_DATABASE_URL_FILE") != "/run/secrets/database_runtime_url":
             violations.append("API must use only the runtime database URL")
     worker_environment = _service(services, "worker").get("environment", {})
+    for name, environment in (("API", api_environment), ("worker", worker_environment)):
+        if (
+            not isinstance(environment, dict)
+            or environment.get("AGENTOPS_ARTIFACT_KEYS_FILE") != "/run/secrets/artifact_keys"
+            or "AGENTOPS_ARTIFACT_KEYS" in environment
+        ):
+            violations.append(f"{name} must use the mounted Artifact key file")
     if isinstance(worker_environment, dict):
         if worker_environment.get("AGENTOPS_RECOVERY_MUTATION_ENABLED") != "false":
             violations.append("worker recovery mutation must remain disabled")

@@ -2,10 +2,14 @@
 
 from __future__ import annotations
 
+import json
+import re
 from collections.abc import Mapping
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
+
+from agentops_incident_commander.domain import OpaqueIdentifier
 
 
 class ConfigurationError(ValueError):
@@ -41,7 +45,8 @@ def _file_value(environment: Mapping[str, str], name: str) -> str | None:
     if not path.is_absolute():
         raise ConfigurationError(f"{path_name} must be an absolute path")
     try:
-        payload = path.read_bytes()
+        with path.open("rb") as stream:
+            payload = stream.read(MAX_SECRET_FILE_BYTES + 1)
     except OSError as exc:
         raise ConfigurationError(f"{path_name} cannot be read") from exc
     if not payload or len(payload) > MAX_SECRET_FILE_BYTES:
@@ -204,6 +209,48 @@ class DatabaseSettings:
 
 
 @dataclass(frozen=True, slots=True)
+class ArtifactSettings:
+    write_key: OpaqueIdentifier
+    keys: tuple[tuple[OpaqueIdentifier, bytes], ...] = field(repr=False)
+
+    @classmethod
+    def load_optional(cls, environment: Mapping[str, str]) -> ArtifactSettings | None:
+        setting = "AGENTOPS_ARTIFACT_KEYS"
+        if environment.get(setting, "").strip():
+            raise ConfigurationError(f"{setting} must be supplied through {setting}_FILE")
+        document = _file_value(environment, setting)
+        if document is None:
+            return None
+        try:
+            raw = json.loads(document, object_pairs_hook=_unique_settings)
+            if not isinstance(raw, dict) or set(raw) != {"write_key", "keys"}:
+                raise ValueError
+            keys = raw["keys"]
+            if not isinstance(keys, dict) or not 1 <= len(keys) <= 16:
+                raise ValueError
+            decoded = []
+            for key, value in keys.items():
+                if not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value):
+                    raise ValueError
+                decoded.append((OpaqueIdentifier(key), bytes.fromhex(value)))
+            selected = OpaqueIdentifier(raw["write_key"])
+            if selected not in dict(decoded) or len({secret for _, secret in decoded}) != len(
+                decoded
+            ):
+                raise ValueError
+            return cls(selected, tuple(decoded))
+        except (TypeError, ValueError, RecursionError):
+            raise ConfigurationError(f"{setting}_FILE has an invalid key ring") from None
+
+
+def _unique_settings(items: list[tuple[str, object]]) -> dict[str, object]:
+    result = dict(items)
+    if len(result) != len(items):
+        raise ValueError
+    return result
+
+
+@dataclass(frozen=True, slots=True)
 class ApiSettings:
     """Configuration owned only by the HTTP API process."""
 
@@ -211,6 +258,7 @@ class ApiSettings:
     host: str
     port: int
     oidc: OidcApiSettings | None = None
+    artifacts: ArtifactSettings | None = None
 
     @classmethod
     def load(cls, environment: Mapping[str, str]) -> ApiSettings:
@@ -219,6 +267,7 @@ class ApiSettings:
             host=environment.get("AGENTOPS_API_HOST", "0.0.0.0").strip() or "0.0.0.0",
             port=_integer(environment, "AGENTOPS_API_PORT", 8000),
             oidc=OidcApiSettings.load_optional(environment),
+            artifacts=ArtifactSettings.load_optional(environment),
         )
 
 
@@ -234,6 +283,7 @@ class WorkerSettings:
     lease_seconds: float = 30.0
     recovery_mutation_enabled: bool = False
     recovery_dispatch_timeout_seconds: float = 30.0
+    artifacts: ArtifactSettings | None = None
 
     @classmethod
     def load(cls, environment: Mapping[str, str]) -> WorkerSettings:
@@ -258,4 +308,5 @@ class WorkerSettings:
                 0.1,
                 300,
             ),
+            artifacts=ArtifactSettings.load_optional(environment),
         )

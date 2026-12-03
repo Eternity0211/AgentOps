@@ -31,6 +31,64 @@ from agentops_incident_commander.workflows import IncidentCorrelationWorkflow
 DATABASE_URL = "postgresql+asyncpg://agentops:local-only@postgres/agentops"
 
 
+def test_artifact_key_file_is_shared_by_process_settings_and_hidden(tmp_path: Path) -> None:
+    key_file = tmp_path / "artifact-keys.json"
+    encoded = "a" * 64
+    key_file.write_text(
+        json.dumps({"write_key": "current", "keys": {"current": encoded, "older": "b" * 64}}),
+        encoding="utf-8",
+    )
+    environment = {
+        "AGENTOPS_DATABASE_URL": DATABASE_URL,
+        "AGENTOPS_WORKER_ID": "worker-1",
+        "AGENTOPS_ARTIFACT_KEYS_FILE": str(key_file),
+    }
+    api_settings = config.ApiSettings.load(environment)
+    worker_settings = config.WorkerSettings.load(environment)
+    assert api_settings.artifacts is not None
+    assert worker_settings.artifacts == api_settings.artifacts
+    assert api_settings.artifacts.write_key.value == "current"
+    assert encoded not in repr(api_settings.artifacts)
+
+
+@pytest.mark.parametrize(
+    "document",
+    [
+        "[]",
+        '{"write_key":"current","write_key":"duplicate","keys":{}}',
+        '{"write_key":"current","keys":{"current":"too-short"}}',
+        json.dumps({"write_key": "missing", "keys": {"current": "a" * 64}}),
+        json.dumps({"write_key": "current", "keys": {"current": "a" * 64, "older": "a" * 64}}),
+    ],
+)
+def test_artifact_configuration_rejects_invalid_key_ring_without_echo(
+    tmp_path: Path, document: str
+) -> None:
+    path = tmp_path / "artifact-keys.json"
+    path.write_text(document, encoding="utf-8")
+    with pytest.raises(config.ConfigurationError, match="invalid key ring") as failed:
+        config.ArtifactSettings.load_optional({"AGENTOPS_ARTIFACT_KEYS_FILE": str(path)})
+    assert document not in str(failed.value)
+
+
+def test_artifact_keys_reject_inline_environment_values() -> None:
+    with pytest.raises(config.ConfigurationError, match="must be supplied through"):
+        config.ArtifactSettings.load_optional({"AGENTOPS_ARTIFACT_KEYS": "inline-value"})
+
+
+def test_artifact_worker_refuses_to_start_without_key_file(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(
+        "agentops_incident_commander.apps.worker.os.environ",
+        {"AGENTOPS_DATABASE_URL": DATABASE_URL, "AGENTOPS_WORKER_ID": "worker-1"},
+    )
+
+    def unexpected(*_: object) -> Any:
+        raise AssertionError("a runtime without Artifact configuration cannot start")
+
+    with pytest.raises(config.ConfigurationError, match="requires a key file"):
+        worker.main(artifact_investigation_runtime_factory=unexpected)
+
+
 class ManagedObserver:
     def __init__(self, *, shutdown_error: Exception | None = None) -> None:
         self.values: list[ControlPlaneObservation] = []

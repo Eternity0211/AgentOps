@@ -84,6 +84,7 @@ services:
     environment:
       <<: *control-plane-telemetry
       AGENTOPS_DATABASE_URL_FILE: /run/secrets/database_runtime_url
+      AGENTOPS_ARTIFACT_KEYS_FILE: /run/secrets/artifact_keys
       AGENTOPS_API_HOST: 0.0.0.0
       AGENTOPS_API_PORT: "8000"
       AGENTOPS_OIDC_ISSUER: ${AGENTOPS_OIDC_ISSUER:?set AGENTOPS_OIDC_ISSUER}
@@ -101,6 +102,8 @@ services:
         target: /run/secrets/database_runtime_url
       - source: oidc_client_secret
         target: /run/secrets/oidc_client_secret
+      - source: artifact_keys
+        target: /run/secrets/artifact_keys
     tmpfs: ["/tmp:size=16m,mode=1777"]
     networks: [web, data, telemetry-ingest, identity-egress]
     depends_on:
@@ -128,6 +131,7 @@ services:
     environment:
       <<: *control-plane-telemetry
       AGENTOPS_DATABASE_URL_FILE: /run/secrets/database_runtime_url
+      AGENTOPS_ARTIFACT_KEYS_FILE: /run/secrets/artifact_keys
       AGENTOPS_WORKER_ID: ${AGENTOPS_WORKER_ID:?set AGENTOPS_WORKER_ID}
       AGENTOPS_WORKER_POLL_SECONDS: ${AGENTOPS_WORKER_POLL_SECONDS:-1}
       AGENTOPS_WORKER_CONCURRENCY: ${AGENTOPS_WORKER_CONCURRENCY:-4}
@@ -137,6 +141,8 @@ services:
     secrets:
       - source: database_runtime_url
         target: /run/secrets/database_runtime_url
+      - source: artifact_keys
+        target: /run/secrets/artifact_keys
     tmpfs: ["/tmp:size=16m,mode=1777"]
     networks: [data, telemetry-ingest]
     depends_on:
@@ -379,5 +385,7 @@ secrets:
     file: ${AGENTOPS_DATABASE_RUNTIME_URL_FILE:?set AGENTOPS_DATABASE_RUNTIME_URL_FILE}
   oidc_client_secret:
     file: ${AGENTOPS_OIDC_CLIENT_SECRET_FILE:?set AGENTOPS_OIDC_CLIENT_SECRET_FILE}
+  artifact_keys:
+    file: ${AGENTOPS_ARTIFACT_KEYS_FILE:?set AGENTOPS_ARTIFACT_KEYS_FILE}
   grafana_admin_password:
     file: ${GRAFANA_ADMIN_PASSWORD_FILE:?set GRAFANA_ADMIN_PASSWORD_FILE}

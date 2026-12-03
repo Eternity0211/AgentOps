@@ -8915,6 +8915,125 @@ async def test_workflow_model_budget_serializes_concurrent_replacement_workers(
 
 
 @pytest.mark.anyio
+@pytest.mark.parametrize("mode", ["tokens", "cost", "overrun", "atomicity", "legacy"])
+async def test_production_model_reservations_hold_across_worker_replacement(
+    engine: AsyncEngine, mode: str
+) -> None:
+    from agentops_incident_commander.domain import ModelCallTrace
+    from agentops_incident_commander.domain.model_calls import (
+        ModelCallReservation,
+        WorkflowModelBudget,
+    )
+    from agentops_incident_commander.infrastructure.persistence.models import (
+        ModelCallBudgetReservationRow,
+    )
+    from agentops_incident_commander.infrastructure.persistence.runtime_ports import (
+        PostgresWorkflowModelTraceStore,
+    )
+
+    await add_incident(engine, "reserved-incident", tenant="tenant-1")
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    prompt = await activate_prompt_for_model_call(sessions, audit_prefix=f"reserved-budget-{mode}")
+    budget = WorkflowModelBudget(
+        3_000 if mode == "tokens" else 10_000, 60 if mode == "cost" else 150
+    )
+
+    def manager(worker: str, policy: WorkflowModelBudget | None = budget) -> ModelCallTraceManager:
+        store = PostgresWorkflowModelTraceStore(
+            sessions,
+            budget=policy,
+            reservation=None if policy is None else ModelCallReservation(100, 40),
+        )
+        ids = count(1)
+        return ModelCallTraceManager(
+            store, clock=lambda: NOW, id_factory=lambda: f"reserved-{mode}-{worker}-{next(ids)}"
+        )
+
+    async def start(call_manager: ModelCallTraceManager) -> ModelCallTrace:
+        return await call_manager.start(
+            tenant_id=TenantId("tenant-1"),
+            incident_id=IncidentId("reserved-incident"),
+            workflow_run_id=WorkflowRunId("reserved-workflow"),
+            node="diagnosis.plan",
+            attempt=1,
+            prompt=prompt,
+            request_hash=Sha256Digest("d" * 64),
+            actor_id=ActorId("workflow-worker"),
+            correlation_id=CorrelationId("reserved-correlation"),
+            causation_id=CausationId("reserved-command"),
+        )
+
+    if mode in ("tokens", "cost"):
+        results = await asyncio.gather(
+            start(manager("left")), start(manager("right")), return_exceptions=True
+        )
+        assert sum(isinstance(item, ModelCallTrace) for item in results) == 1
+        failure = next(item for item in results if isinstance(item, InvalidDomainValueError))
+        expected = "token" if mode == "tokens" else "cost"
+        assert f"{expected} budget exhausted" in str(failure)
+        with pytest.raises(InvalidDomainValueError, match="policy does not match"):
+            await start(manager("changed", WorkflowModelBudget(15_000, 1_000)))
+        with pytest.raises(InvalidDomainValueError, match="policy does not match"):
+            await start(manager("legacy", None))
+    elif mode == "overrun":
+        owner = manager("overrun")
+        started = await start(owner)
+        await owner.finish(
+            started,
+            status=ModelCallStatus.FAILED,
+            failure_code="TOKEN_LIMIT",
+            metering=ModelMetering(
+                ModelTokenUsage(101, 2, 0, 0, 103),
+                ModelCost(
+                    30, "USD", ModelCostSource.RATE_CARD_CALCULATED, SemanticVersion("1.0.0")
+                ),
+            ),
+            actor_id=ActorId("workflow-worker"),
+        )
+        with pytest.raises(InvalidDomainValueError, match="exceeded a prior reservation"):
+            await start(manager("replacement"))
+    elif mode == "legacy":
+        await start(manager("legacy", None))
+        with pytest.raises(InvalidDomainValueError, match="policy does not match"):
+            await start(manager("production"))
+    else:
+        async with engine.begin() as connection:
+            await connection.exec_driver_sql(
+                "ALTER TABLE model_call_budget_reservations ADD CONSTRAINT test_reservation_guard "
+                "CHECK (max_input_tokens < 10)"
+            )
+        try:
+            with pytest.raises(IntegrityError):
+                await start(manager("rollback"))
+        finally:
+            async with engine.begin() as connection:
+                await connection.exec_driver_sql(
+                    "ALTER TABLE model_call_budget_reservations "
+                    "DROP CONSTRAINT test_reservation_guard"
+                )
+
+    async with sessions() as session:
+        audit_count = await session.scalar(
+            select(func.count())
+            .select_from(AuditEventRow)
+            .where(
+                AuditEventRow.event_type == "model.call_started",
+                AuditEventRow.target_id.startswith(f"reserved-{mode}-"),
+            )
+        )
+        assert audit_count == (0 if mode == "atomicity" else 1)
+        assert (
+            await session.scalar(select(func.count()).select_from(ModelCallTraceRow)) == audit_count
+        )
+        reservations = (await session.scalars(select(ModelCallBudgetReservationRow))).all()
+        if mode in ("atomicity", "legacy"):
+            assert reservations == []
+        else:
+            (reservation,) = reservations
+            assert (reservation.max_input_tokens, reservation.max_cost_nanounits) == (100, 40)
+
+
+@pytest.mark.anyio
 @pytest.mark.parametrize(
     "anyio_backend", [("asyncio", {"loop_factory": asyncio.SelectorEventLoop})], indirect=True
 )

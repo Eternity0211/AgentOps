@@ -1320,6 +1320,24 @@ class ModelCallTraceRow(Base):
     schema_version: Mapped[str] = mapped_column(String(64), nullable=False)
 
 
+class ModelCallBudgetReservationRow(Base):
+    """Immutable production reservation for one started model call."""
+
+    __tablename__ = "model_call_budget_reservations"
+    __table_args__ = (
+        CheckConstraint("max_input_tokens BETWEEN 1 AND 100000000", name="ck_reservation_input"),
+        CheckConstraint(
+            "max_cost_nanounits BETWEEN 0 AND 1000000000000000000", name="ck_reservation_cost"
+        ),
+        CheckConstraint("policy_fingerprint ~ '^[0-9a-f]{64}$'", name="ck_reservation_policy_hash"),
+    )
+
+    call_id: Mapped[str] = mapped_column(ForeignKey("model_call_traces.id"), primary_key=True)
+    max_input_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    max_cost_nanounits: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    policy_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
 class DiagnosisProgressRow(Base):
     """Validated current read projection for one durable Diagnosis run."""
 

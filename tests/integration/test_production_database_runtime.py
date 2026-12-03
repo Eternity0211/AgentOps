@@ -71,12 +71,26 @@ async def _assert_runtime_authority(owner_url: str, runtime_url: str) -> None:
                         "has_table_privilege(:role, 'audit_tenant_sequences', 'UPDATE'), "
                         "has_table_privilege(:role, 'checkpoint_migrations', 'SELECT'), "
                         "has_table_privilege(:role, 'checkpoint_migrations', 'UPDATE'), "
+                        "has_table_privilege(:role, 'model_call_budget_reservations', 'INSERT'), "
+                        "has_table_privilege(:role, 'model_call_budget_reservations', 'UPDATE'), "
                         "has_schema_privilege(:role, 'public', 'CREATE')"
                     ),
                     {"role": RUNTIME_ROLE},
                 )
             ).one()
-            assert tuple(privileges) == (True, True, True, False, False, False, True, False, False)
+            assert tuple(privileges) == (
+                True,
+                True,
+                True,
+                False,
+                False,
+                False,
+                True,
+                False,
+                True,
+                False,
+                False,
+            )
 
         async with runtime.connect() as connection:
             assert await connection.scalar(text("SELECT 1")) == 1

@@ -150,6 +150,15 @@ must resolve an approved Prompt, prepare only tenant-owned redacted context, res
 call and cost budget, and durably record the trace. Provider usage is reported as tokens.
 The caller owns pricing and audit policy and should use an approved rate card for cost.
 
+Migration `20261203_0026` installs `model_call_budget_reservations`. Production callers pair
+`WorkflowModelBudget` with a `ModelCallReservation` for the worst-case input and total cost.
+The model-call start transaction locks the tenant/workflow, adds the registered output token
+limit, and commits the reservation with its trace and append-only audit event. The call keeps
+its full reservation after failure, success, or process loss. A replacement Worker must use
+the same workflow ceilings and cannot mix reserved and legacy calls in a workflow. If settled
+usage exceeds a reservation, later starts fail closed. The runtime role can insert and read
+reservations. Migration administration retains authority to mutate the table.
+
 ## Reproducible local browser acceptance
 
 After installing the locked Python and console dependencies plus Chromium, run:

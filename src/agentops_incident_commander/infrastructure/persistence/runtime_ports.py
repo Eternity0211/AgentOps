@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 
-from sqlalchemy import func, select, text
+from sqlalchemy import func, or_, select, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
 from agentops_incident_commander.application.prompt_registry import PromptLifecycleChange
@@ -22,9 +22,10 @@ from agentops_incident_commander.domain import (
     SemanticVersion,
     TenantId,
 )
+from agentops_incident_commander.domain.model_calls import ModelCallReservation, WorkflowModelBudget
 from agentops_incident_commander.workflows import DiagnosisReportRecord
 
-from .models import ModelCallTraceRow
+from .models import ModelCallBudgetReservationRow, ModelCallTraceRow
 from .repositories import (
     DiagnosisReportRepository,
     EvidenceRepository,
@@ -77,32 +78,92 @@ class PostgresWorkflowModelTraceStore:
     """Durably commit model-call start before dispatch, and finish plus audit afterward."""
 
     def __init__(
-        self, sessions: async_sessionmaker[AsyncSession], *, max_calls_per_workflow: int = 4
+        self,
+        sessions: async_sessionmaker[AsyncSession],
+        *,
+        max_calls_per_workflow: int = 4,
+        budget: WorkflowModelBudget | None = None,
+        reservation: ModelCallReservation | None = None,
     ) -> None:
         if type(max_calls_per_workflow) is not int or not 1 <= max_calls_per_workflow <= 128:
             raise InvalidDomainValueError("workflow model-call budget must be between 1 and 128")
         self._sessions = sessions
         self._max_calls = max_calls_per_workflow
+        if (budget is None) != (reservation is None):
+            raise InvalidDomainValueError("production model budget and reservation must be paired")
+        self._budget = budget
+        self._reservation = reservation
+        self._policy_fingerprint = None
+        if budget is not None:
+            policy = (
+                f"model-budget/v1:{max_calls_per_workflow}:"
+                f"{budget.max_tokens}:{budget.max_cost_nanounits}"
+            )
+            self._policy_fingerprint = hashlib.sha256(policy.encode()).hexdigest()
 
     async def start(self, trace: ModelCallTrace, audit_event: AuditEvent) -> None:
         async with self._sessions.begin() as session:
             scope = f"model-budget:{trace.tenant_id.value}:{trace.workflow_run_id.value}"
             key = int.from_bytes(hashlib.sha256(scope.encode()).digest()[:8], signed=True)
             await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
-            consumed = int(
-                (
-                    await session.scalar(
-                        select(func.count(ModelCallTraceRow.id)).where(
-                            ModelCallTraceRow.tenant_id == trace.tenant_id.value,
-                            ModelCallTraceRow.workflow_run_id == trace.workflow_run_id.value,
-                        )
-                    )
-                )
-                or 0
-            )
-            if consumed >= self._max_calls:
-                raise InvalidDomainValueError("durable workflow model-call budget exhausted")
+            reservation_row = await self._reserve(session, trace)
             await ModelCallTraceRepository(session).start(trace, audit_event)
+            if reservation_row is not None:
+                session.add(reservation_row)
+
+    async def _reserve(
+        self, session: AsyncSession, trace: ModelCallTrace
+    ) -> ModelCallBudgetReservationRow | None:
+        row = ModelCallTraceRow
+        reserve = ModelCallBudgetReservationRow
+        stats = (
+            await session.execute(
+                select(
+                    func.count(row.id),
+                    func.count(reserve.call_id),
+                    func.coalesce(func.sum(reserve.max_input_tokens + row.max_output_tokens), 0),
+                    func.coalesce(func.sum(reserve.max_cost_nanounits), 0),
+                    func.count(reserve.call_id).filter(
+                        reserve.policy_fingerprint != self._policy_fingerprint
+                    ),
+                    func.count(reserve.call_id).filter(
+                        or_(
+                            row.input_tokens > reserve.max_input_tokens,
+                            row.output_tokens > row.max_output_tokens,
+                            row.cost_nanounits > reserve.max_cost_nanounits,
+                        )
+                    ),
+                )
+                .select_from(row)
+                .outerjoin(reserve, reserve.call_id == row.id)
+                .where(
+                    row.tenant_id == trace.tenant_id.value,
+                    row.workflow_run_id == trace.workflow_run_id.value,
+                )
+            )
+        ).one()
+        calls, reserved_calls, tokens, cost, changed_policy, overruns = stats
+        if calls >= self._max_calls:
+            raise InvalidDomainValueError("durable workflow model-call budget exhausted")
+        budget, requested, policy = self._budget, self._reservation, self._policy_fingerprint
+        if budget is None or requested is None or policy is None:
+            if reserved_calls:
+                raise InvalidDomainValueError("workflow model budget policy does not match")
+            return None
+        if calls != reserved_calls or changed_policy:
+            raise InvalidDomainValueError("workflow model budget policy does not match")
+        if overruns:
+            raise InvalidDomainValueError("workflow model usage exceeded a prior reservation")
+        if tokens + requested.max_input_tokens + trace.max_output_tokens > budget.max_tokens:
+            raise InvalidDomainValueError("durable workflow model token budget exhausted")
+        if cost + requested.max_cost_nanounits > budget.max_cost_nanounits:
+            raise InvalidDomainValueError("durable workflow model cost budget exhausted")
+        return reserve(
+            call_id=trace.id.value,
+            max_input_tokens=requested.max_input_tokens,
+            max_cost_nanounits=requested.max_cost_nanounits,
+            policy_fingerprint=policy,
+        )
 
     async def finish(
         self, expected: ModelCallTrace, completed: ModelCallTrace, audit_event: AuditEvent

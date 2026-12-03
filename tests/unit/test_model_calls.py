@@ -44,8 +44,28 @@ from agentops_incident_commander.domain import (
     TenantId,
     WorkflowRunId,
 )
+from agentops_incident_commander.domain.model_calls import ModelCallReservation, WorkflowModelBudget
 
 NOW = datetime(2026, 10, 5, 8, 0, tzinfo=UTC)
+
+
+@pytest.mark.parametrize("limits", [WorkflowModelBudget, ModelCallReservation])
+@pytest.mark.parametrize(
+    ("tokens", "cost"),
+    [
+        (0, 0),
+        (True, 0),
+        (MAX_MODEL_TOKENS + 1, 0),
+        (1, -1),
+        (1, True),
+        (1, MAX_MODEL_COST_NANOUNITS + 1),
+    ],
+)
+def test_production_budget_refuses_invalid_ceilings(
+    limits: type[WorkflowModelBudget] | type[ModelCallReservation], tokens: int, cost: int
+) -> None:
+    with pytest.raises(InvalidDomainValueError, match="bounded token and cost ceilings"):
+        limits(tokens, cost)
 
 
 def active_prompt() -> PromptDefinition:

@@ -15,6 +15,7 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC, agentops_runtime;
 -- tenant-head assignment, so the runtime role never mutates the sequence head directly.
 REVOKE UPDATE, DELETE, TRUNCATE ON audit_events FROM agentops_runtime;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON audit_tenant_sequences FROM agentops_runtime;
+REVOKE UPDATE, DELETE, TRUNCATE ON model_call_budget_reservations FROM agentops_runtime;
 
 -- The runtime can read schema versions, but only the owner can record a migration.
 -- Local databases that apply this grants script without a saver have no checkpoint ledger.

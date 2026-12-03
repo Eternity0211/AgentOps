@@ -243,6 +243,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       oversized output and emits fixed failure codes. Seventy-nine focused tests pass with
       100% statement/branch coverage of the transport. Worker activation and live provider
       verification remain open.
+  - [x] P14C5h: reserve production model tokens and costs with the durable start audit.
+    - Acceptance: commit a typed reservation atomically with the model-call start and append-only
+      audit under the tenant/workflow lock. Persist ceilings across Worker replacement, refuse
+      changed or mixed budget policy, and halt dispatch after observed usage exceeds a reservation.
+    - Test plan: prove real PostgreSQL concurrency, replacement, rejection and atomicity, plus
+      migration, least-privilege, existing traces and static checks.
+    - Result: migration `20261203_0026` adds append-only runtime reservations. PostgreSQL tests
+      prove serialized token/cost limits, crash-safe retained reservations, mixed-policy and
+      overrun refusal, and rollback of trace plus audit if the reservation fails. Eight focused
+      integration cases, 104 unit tests, and full production Compose/Chromium/Worker rehearsal pass.
+      The production invoker still needs to bind the approved rate card and context before dispatch.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

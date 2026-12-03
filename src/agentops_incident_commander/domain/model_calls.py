@@ -47,6 +47,36 @@ class ModelMeteringUnavailableReason(StrEnum):
 
 
 @dataclass(frozen=True, slots=True)
+class WorkflowModelBudget:
+    max_tokens: int
+    max_cost_nanounits: int
+
+    def __post_init__(self) -> None:
+        _require_reservation_bounds(self.max_tokens, self.max_cost_nanounits)
+
+
+@dataclass(frozen=True, slots=True)
+class ModelCallReservation:
+    """Worst-case input tokens and total cost reserved before one provider request."""
+
+    max_input_tokens: int
+    max_cost_nanounits: int
+
+    def __post_init__(self) -> None:
+        _require_reservation_bounds(self.max_input_tokens, self.max_cost_nanounits)
+
+
+def _require_reservation_bounds(tokens: int, cost: int) -> None:
+    if (
+        type(tokens) is not int
+        or not 1 <= tokens <= MAX_MODEL_TOKENS
+        or type(cost) is not int
+        or not 0 <= cost <= MAX_MODEL_COST_NANOUNITS
+    ):
+        raise InvalidDomainValueError("model budget requires bounded token and cost ceilings")
+
+
+@dataclass(frozen=True, slots=True)
 class ModelTokenUsage:
     input_tokens: int
     output_tokens: int

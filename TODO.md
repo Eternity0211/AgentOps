@@ -198,6 +198,16 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       drained the Job to `COMPLETED`. Two handoff/source and three lease PostgreSQL cases passed,
       alongside 35 focused Worker unit and Compose contract tests. Job execution with a live
       provider inside the production topology and checkpoint resume there remain open.
+  - [x] P14C5d: support a deployment-owned Worker runtime factory at the process entry point.
+    - Acceptance: a reviewed Worker image can bind an asynchronous runtime factory in code.
+      Runtime startup precedes polling, shutdown drains the Worker before closing runtime
+      resources, and startup failures cannot claim jobs. The default image keeps an empty registry.
+    - Test plan: verify explicit binding, lifecycle and signal ordering, startup failure, and
+      default Worker behavior. Run focused process, worker and Compose tests plus static checks.
+    - Result: the trusted factory remains open through drain and closes on process failure.
+      Startup failure or a stop requested during startup skips polling. Ninety focused tests
+      cover the Worker module at 100% statement/branch coverage. Ruff, strict mypy, and
+      architecture checks pass.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

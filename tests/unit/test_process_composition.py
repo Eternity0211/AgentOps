@@ -7,7 +7,8 @@ import inspect
 import json
 import logging
 import signal
-from collections.abc import Coroutine
+from collections.abc import AsyncIterator, Coroutine
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, cast
 
@@ -753,6 +754,85 @@ def test_worker_main_owns_async_lifecycle(monkeypatch: pytest.MonkeyPatch) -> No
     assert len(received) == 1
     with pytest.raises(SystemExit, match="accepts no arguments"):
         worker.main(("unexpected",))
+
+
+@pytest.mark.parametrize("failure", [None, "startup", "serve", "stop-during-startup"])
+def test_worker_main_manages_deployment_runtime(
+    monkeypatch: pytest.MonkeyPatch, failure: str | None
+) -> None:
+    lifecycle: list[str] = []
+    handlers: dict[int, object] = {}
+    monkeypatch.setattr(
+        "agentops_incident_commander.apps.worker.os.environ",
+        {"AGENTOPS_DATABASE_URL": DATABASE_URL, "AGENTOPS_WORKER_ID": "worker-1"},
+    )
+    monkeypatch.setattr(
+        "agentops_incident_commander.apps.worker.signal.getsignal", lambda _: signal.SIG_DFL
+    )
+    monkeypatch.setattr(
+        "agentops_incident_commander.apps.worker.signal.signal", handlers.__setitem__
+    )
+
+    class Runtime:
+        async def run(
+            self,
+            request: InvestigationRunRequest,
+            *,
+            cancellation_requested: CancellationProbe,
+            observer: ControlPlaneObserver,
+        ) -> None:
+            raise AssertionError("process test does not dispatch jobs")
+
+    runtime = Runtime()
+
+    @asynccontextmanager
+    async def factory(settings: config.WorkerSettings) -> AsyncIterator[Runtime]:
+        assert settings.worker_id == "worker-1"
+        assert callable(handlers[signal.SIGTERM])
+        lifecycle.append("open")
+        try:
+            if failure == "startup":
+                raise RuntimeError("startup failed")
+            if failure == "stop-during-startup":
+                terminate = handlers[signal.SIGTERM]
+                assert callable(terminate)
+                terminate(signal.SIGTERM, None)
+                await asyncio.sleep(0)
+            yield runtime
+        finally:
+            lifecycle.append("close")
+
+    async def fake_serve(
+        _: config.WorkerSettings,
+        stop: asyncio.Event,
+        *,
+        investigation_runtime: object,
+        **__: object,
+    ) -> None:
+        lifecycle.append("serve")
+        assert investigation_runtime is runtime
+        if failure == "serve":
+            raise RuntimeError("serve failed")
+        terminate = handlers[signal.SIGTERM]
+        assert callable(terminate)
+        terminate(signal.SIGTERM, None)
+        await asyncio.wait_for(stop.wait(), timeout=1)
+        lifecycle.append("drained")
+
+    monkeypatch.setattr(worker, "serve", fake_serve)
+    if failure is None:
+        assert worker.main(investigation_runtime_factory=factory) == 0
+        assert lifecycle == ["open", "serve", "drained", "close"]
+    elif failure == "stop-during-startup":
+        assert worker.main(investigation_runtime_factory=factory) == 0
+        assert lifecycle == ["open", "close"]
+    else:
+        with pytest.raises(RuntimeError, match=f"{failure} failed"):
+            worker.main(investigation_runtime_factory=factory)
+        assert lifecycle == (
+            ["open", "serve", "close"] if failure == "serve" else ["open", "close"]
+        )
+    assert handlers == {signal.SIGINT: signal.SIG_DFL, signal.SIGTERM: signal.SIG_DFL}
 
 
 def test_worker_main_handles_keyboard_interrupt(monkeypatch: pytest.MonkeyPatch) -> None:

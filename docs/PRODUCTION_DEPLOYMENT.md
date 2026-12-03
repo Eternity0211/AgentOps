@@ -105,12 +105,27 @@ composition, so it stays healthy but does not claim unsupported investigation jo
 must supply that separately through a reviewed trusted composition before claiming end-to-end live
 diagnosis. Recovery mutation remains hard-disabled in this Compose model.
 
-The deployment-specific Worker entry point supplies an `InvestigationJobRuntime` to
-`agentops_incident_commander.apps.worker.serve`. Use the checkpointed adapter to bind the
-tenant, incident, workflow, correlation, and causation from the leased Job. Configure the
-model and the allowlisted read-only sources through the deployment's reviewed configuration
-and secrets. The Worker must prove one successful Job and a restart/resume with that exact
-composition before it is relied on for live diagnosis.
+Package the Worker entry point in a reviewed, digest-pinned deployment image. Bind a
+code-owned async context manager factory to the standard process entry point:
+
+```python
+from agentops_incident_commander.apps.worker import main
+from your_deployment.runtime import open_investigation_runtime
+
+raise SystemExit(main(investigation_runtime_factory=open_investigation_runtime))
+```
+
+The factory receives `WorkerSettings` and yields an `InvestigationJobRuntime`. Its startup
+finishes before polling, and its resources stay open until the Worker drains on shutdown.
+The default `agentops-worker` command registers nothing. Runtime selection is an image build
+decision. In a reviewed deployment override, replace only the Worker image and command and
+scope its secrets and network access to the approved provider and read-only telemetry sources.
+Keep provider response bodies and credentials out of startup errors and logs.
+
+Use the checkpointed adapter to bind the tenant, incident, workflow, correlation, and causation
+from the leased Job. Before relying on live diagnosis, verify one successful Job and a restart
+and resume with the exact deployed composition. The standard database health check confirms
+database connectivity. Provider availability and Job progression require separate observation.
 
 The PostgreSQL integration case `test_api_investigation_job_completes_through_worker_service`
 exercises the FastAPI command with a test Operator principal, the committed queue record, and

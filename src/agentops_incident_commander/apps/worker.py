@@ -6,6 +6,7 @@ import asyncio
 import os
 import signal
 from collections.abc import Awaitable, Callable, Mapping, Sequence
+from contextlib import AbstractAsyncContextManager, nullcontext
 from dataclasses import dataclass
 from typing import Protocol
 
@@ -42,11 +43,17 @@ class WorkItem:
 class WorkItemContract(Protocol):
     """Structural work item accepted from deterministic queue adapters."""
 
-    cancellation_requested: CancellationProbe
-    execute: WorkHandler
+    @property
+    def cancellation_requested(self) -> CancellationProbe: ...
+
+    @property
+    def execute(self) -> WorkHandler: ...
 
 
 WorkSource = Callable[[int], Awaitable[Sequence[WorkItemContract]]]
+InvestigationRuntimeFactory = Callable[
+    [WorkerSettings], AbstractAsyncContextManager[InvestigationJobRuntime]
+]
 
 
 class WorkerService:
@@ -147,7 +154,10 @@ async def serve(
             await engine.dispose()
 
 
-async def _run_process(settings: WorkerSettings) -> None:
+async def _run_process(
+    settings: WorkerSettings,
+    investigation_runtime_factory: InvestigationRuntimeFactory | None = None,
+) -> None:
     """Translate process termination signals into cooperative worker shutdown."""
     stop = asyncio.Event()
     loop = asyncio.get_running_loop()
@@ -160,19 +170,35 @@ async def _run_process(settings: WorkerSettings) -> None:
     try:
         for item in signals:
             signal.signal(item, request_stop)
-        await serve(settings, stop, telemetry_environment=os.environ)
+        runtime_context = (
+            nullcontext(None)
+            if investigation_runtime_factory is None
+            else investigation_runtime_factory(settings)
+        )
+        async with runtime_context as runtime:
+            if not stop.is_set():
+                await serve(
+                    settings,
+                    stop,
+                    telemetry_environment=os.environ,
+                    investigation_runtime=runtime,
+                )
     finally:
         for item, handler in previous.items():
             signal.signal(item, handler)
 
 
-def main(argv: Sequence[str] | None = None) -> int:
-    """Load worker-only settings and run without exposing an HTTP server."""
+def main(
+    argv: Sequence[str] | None = None,
+    *,
+    investigation_runtime_factory: InvestigationRuntimeFactory | None = None,
+) -> int:
+    """Run a worker with an optional runtime factory bound by trusted startup code."""
     if argv:
         raise SystemExit("agentops-worker accepts no arguments")
     settings = WorkerSettings.load(os.environ)
     try:
-        asyncio.run(_run_process(settings))
+        asyncio.run(_run_process(settings, investigation_runtime_factory))
     except KeyboardInterrupt:
         return 0
     return 0

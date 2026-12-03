@@ -2,14 +2,12 @@
 
 from __future__ import annotations
 
-import asyncio
 import json
 import math
 import re
 import ssl
 from datetime import UTC, datetime, timedelta
 from decimal import Decimal
-from urllib.parse import urlsplit
 
 import httpx
 from pydantic import SecretStr
@@ -17,6 +15,7 @@ from pydantic import SecretStr
 from agentops_incident_commander.domain import InvalidDomainValueError, TenantId, as_utc
 
 from .collectors import MAX_COLLECTOR_RECORDS, MetricSample
+from .telemetry_http import TelemetryReadEndpoint, TelemetryReadError, unique_json_object
 from .tool_adapters import (
     MAX_METRIC_QUERY_WINDOW,
     MetricBackendResult,
@@ -47,22 +46,6 @@ class PrometheusMetricBackend:
         ssl_context: ssl.SSLContext | None = None,
         transport: httpx.AsyncBaseTransport | None = None,
     ) -> None:
-        try:
-            parsed = urlsplit(origin)
-            port = parsed.port
-        except ValueError:
-            raise InvalidDomainValueError("Prometheus requires an HTTPS origin") from None
-        if (
-            parsed.scheme != "https"
-            or not parsed.hostname
-            or parsed.username is not None
-            or parsed.path not in ("", "/")
-            or parsed.query
-            or parsed.fragment
-            or re.search(r"[\s\\]", origin)
-            or (port is not None and port == 0)
-        ):
-            raise InvalidDomainValueError("Prometheus requires an HTTPS origin")
         if (
             not isinstance(tenant_id, TenantId)
             or not 1 <= len(scopes) <= 256
@@ -72,24 +55,18 @@ class PrometheusMetricBackend:
             )
         ):
             raise InvalidDomainValueError("Prometheus deployment scope is invalid")
-        if not 0.1 <= timeout_seconds <= 10:
-            raise InvalidDomainValueError("Prometheus timeout is outside bounds")
-        if ssl_context is not None and (
-            not ssl_context.check_hostname or ssl_context.verify_mode != ssl.CERT_REQUIRED
-        ):
-            raise InvalidDomainValueError("Prometheus TLS verification is mandatory")
-        if (
-            bearer_token is not None
-            and re.fullmatch(r"[!-~]{1,4096}", bearer_token.get_secret_value()) is None
-        ):
-            raise InvalidDomainValueError("Prometheus bearer token format is invalid")
-        self._url = origin.rstrip("/") + "/api/v1/query_range"
+        self._endpoint = TelemetryReadEndpoint(
+            origin,
+            "/api/v1/query_range",
+            max_reply_bytes=_MAX_REPLY_BYTES,
+            bearer_token=bearer_token,
+            timeout_seconds=timeout_seconds,
+            ssl_context=ssl_context,
+            transport=transport,
+        )
         self._tenant = tenant_id
         self._scopes = frozenset(scopes)
-        self._token = bearer_token
         self._timeout = timeout_seconds
-        self._ssl = ssl_context
-        self._transport = transport
 
     def tool_adapter(self) -> QueryMetricsAdapter:
         """Bind the typed Tool Gateway invocation context to this source's tenant."""
@@ -116,40 +93,11 @@ class PrometheusMetricBackend:
             "timeout": f"{max(1, int(self._timeout * 1000))}ms",
             "limit": "2",
         }
-        body = await self._read(params)
-        return _decode(body, query.metric, labels, start, end, query.step_seconds, expected)
-
-    async def _read(self, params: dict[str, str]) -> bytes:
-        headers = {"Accept": "application/json", "Accept-Encoding": "identity"}
-        if self._token is not None:
-            headers["Authorization"] = f"Bearer {self._token.get_secret_value()}"
         try:
-            async with (
-                asyncio.timeout(self._timeout),
-                httpx.AsyncClient(
-                    timeout=self._timeout,
-                    verify=self._ssl or True,
-                    transport=self._transport,
-                    follow_redirects=False,
-                    trust_env=False,
-                ) as client,
-                client.stream("GET", self._url, params=params, headers=headers) as response,
-            ):
-                if (
-                    response.status_code != 200
-                    or response.headers.get("content-encoding", "identity").lower() != "identity"
-                ):
-                    raise PrometheusQueryFailure("PROMETHEUS_RESPONSE_REJECTED")
-                body = bytearray()
-                async for chunk in response.aiter_bytes():
-                    if len(body) + len(chunk) > _MAX_REPLY_BYTES:
-                        raise PrometheusQueryFailure("PROMETHEUS_RESPONSE_LIMIT")
-                    body.extend(chunk)
-                return bytes(body)
-        except (TimeoutError, httpx.TimeoutException):
-            raise PrometheusQueryFailure("PROMETHEUS_TIMEOUT") from None
-        except httpx.HTTPError:
-            raise PrometheusQueryFailure("PROMETHEUS_UNAVAILABLE") from None
+            body = await self._endpoint.read(params)
+        except TelemetryReadError as exc:
+            raise PrometheusQueryFailure(f"PROMETHEUS_{exc}") from None
+        return _decode(body, query.metric, labels, start, end, query.step_seconds, expected)
 
 
 def _window(query: MetricQuery) -> tuple[datetime, datetime, int]:
@@ -173,13 +121,6 @@ def _window(query: MetricQuery) -> tuple[datetime, datetime, int]:
         raise InvalidDomainValueError("Prometheus query time or sample budget is invalid") from None
 
 
-def _unique_object(items: list[tuple[str, object]]) -> dict[str, object]:
-    result = dict(items)
-    if len(result) != len(items):
-        raise ValueError("duplicate Prometheus JSON fields")
-    return result
-
-
 def _decode(
     body: bytes,
     metric: MetricName,
@@ -190,7 +131,7 @@ def _decode(
     expected: int,
 ) -> MetricBackendResult:
     try:
-        envelope = json.loads(body, object_pairs_hook=_unique_object, parse_float=Decimal)
+        envelope = json.loads(body, object_pairs_hook=unique_json_object, parse_float=Decimal)
         if envelope["status"] != "success" or envelope["data"]["resultType"] != "matrix":
             raise ValueError
         warnings = envelope.get("warnings", [])

@@ -287,6 +287,16 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
     - Result: ten focused unit cases and one live Prometheus container case passed. The live case
       uses HTTPS with an ephemeral CA and verifies distinct recording-rule samples for two tenants.
       Production Worker composition and operator data-source verification remain open.
+  - [x] P14C5l: add a production Loki backend for the versioned read-only logs tool.
+    - Acceptance: bind a trusted HTTPS read gateway and a single Loki organization to the AgentOps
+      tenant. Use exact service and environment selectors, fixed severity labels and escaped
+      literal matches. Bound response bytes, records and time. Verify returned scope and time,
+      label partial results, and preserve the existing log redaction and quarantine boundary.
+    - Test plan: prove tenant denial before I/O, escaped filtering, bounded and malformed responses,
+      timeouts and cancellation. Verify a native multi-tenant Loki fixture over HTTPS.
+    - Result: 22 focused Loki and Prometheus tests pass, including both pinned containers over
+      HTTPS. The Loki fixture seeds identical stream labels in two organizations and only returns
+      the bound organization's log. Production Worker composition remains open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

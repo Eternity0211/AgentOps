@@ -181,6 +181,17 @@ provider annotations mark the window incomplete. The returned tool payload omits
 label and provider annotations. Full Worker wiring remains separate.
 See the [Prometheus range-query protocol](https://prometheus.io/docs/prometheus/latest/querying/api/#range-queries).
 
+`LokiLogBackend` implements the data port for `query_logs` v1. Configure its HTTPS read gateway,
+AgentOps tenant, Loki organization, approved service/environment pairs, and optional gateway
+credential in trusted Worker startup. The authenticating gateway must bind its credentials to the
+Loki organization and grant read-only access to the range endpoint. Enable Loki multi-tenancy.
+At ingestion, set exact `tenant`, `service`, `environment`, and uppercase `severity` stream labels.
+The backend checks the response labels and timestamps and requests one extra matching line to
+detect truncation. The dropped count is the observed lower bound. Provider metadata and extra
+stream labels are discarded. Raw log messages follow the existing Evidence redaction and
+quarantine path before use in model context. See the [Loki range API](https://grafana.com/docs/loki/latest/reference/loki-http-api/#query-logs-within-a-range-of-time)
+and [gateway authentication requirements](https://grafana.com/docs/loki/latest/operations/authentication/).
+
 Configure `DeepSeekRateCard` from reviewed deployment pricing. The version and integer USD
 prices bind the workflow budget policy. The invoker estimates input tokens from exact prepared
 request bytes plus framing and reserves that estimate with the approved output cap. Provider

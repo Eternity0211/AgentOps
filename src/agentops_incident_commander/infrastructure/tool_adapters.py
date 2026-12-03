@@ -517,13 +517,15 @@ def query_metrics_definition() -> ToolDefinition:
 
 
 class QueryMetricsAdapter:
-    def __init__(self, backend: MetricsBackend) -> None:
+    def __init__(self, backend: MetricsBackend, *, tenant_id: TenantId | None = None) -> None:
         self._backend = backend
+        self._tenant_id = tenant_id
 
     async def invoke(
         self, context: ToolAdapterContext, arguments: Mapping[str, Any]
     ) -> Mapping[str, Any]:
-        del context
+        if self._tenant_id is not None and context.tenant_id != self._tenant_id:
+            raise InvalidDomainValueError("metric tool is outside the deployment tenant scope")
         try:
             start = as_utc(datetime.fromisoformat(str(arguments["start"])))
             end = as_utc(datetime.fromisoformat(str(arguments["end"])))

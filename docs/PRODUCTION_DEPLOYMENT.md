@@ -171,6 +171,16 @@ outside the request. Log and trace sources require recorded redaction and lineag
 metadata-only Prompt versions must be re-reviewed before using the new input schema. The trusted
 runtime must still supply the remaining evidence and tool ports.
 
+The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
+`tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
+approved service/environment pairs, and optional bearer credential in trusted Worker startup.
+Deploy recording rules whose metric names match the tool's `MetricName` values and whose
+labels are exactly `tenant`, `service`, and `environment`. The backend accepts one series with
+those exact labels and verifies its timestamps against the requested grid. Missing samples and
+provider annotations mark the window incomplete. The returned tool payload omits the tenant
+label and provider annotations. Full Worker wiring remains separate.
+See the [Prometheus range-query protocol](https://prometheus.io/docs/prometheus/latest/querying/api/#range-queries).
+
 Configure `DeepSeekRateCard` from reviewed deployment pricing. The version and integer USD
 prices bind the workflow budget policy. The invoker estimates input tokens from exact prepared
 request bytes plus framing and reserves that estimate with the approved output cap. Provider

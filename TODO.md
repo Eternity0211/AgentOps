@@ -278,6 +278,15 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       the provider call, and refuses the old metadata-only Prompt schema. Fifty-nine unit tests,
       fourteen PostgreSQL cases, and the full Compose/Chromium/Worker rehearsal passed.
       Production tool providers and their Worker wiring remain open.
+  - [x] P14C5k: add a production Prometheus backend for the versioned read-only metrics tool.
+    - Acceptance: use a deployment-owned HTTPS origin, scope every request by tenant, service and
+      environment, and accept only exact known recording rules and one aligned result series.
+      Bound time, bytes and samples, and show incomplete windows without returning provider text.
+    - Test plan: exercise the actual adapter and gateway contract, scope denial, malformed and
+      incomplete responses, redirects, timeout, and cancellation with controlled transport.
+    - Result: ten focused unit cases and one live Prometheus container case passed. The live case
+      uses HTTPS with an ephemeral CA and verifies distinct recording-rule samples for two tenants.
+      Production Worker composition and operator data-source verification remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

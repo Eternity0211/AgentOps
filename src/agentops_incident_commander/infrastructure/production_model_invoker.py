@@ -13,7 +13,11 @@ from uuid import uuid4
 from pydantic import BaseModel
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker
 
-from agentops_incident_commander.application import ControlPlaneObserver, ModelCallTraceManager
+from agentops_incident_commander.application import (
+    ControlPlaneObserver,
+    ModelCallTraceManager,
+    ToolGateway,
+)
 from agentops_incident_commander.application.diagnosis_prompts import (
     ApprovedDiagnosisPromptResolver,
 )
@@ -59,9 +63,10 @@ from .production_model import (
     ModelFailureCode,
     ProductionModelFailure,
 )
+from .production_planning_context import ProductionInvestigationScope, ProductionPlanningContext
 
 _MILLION = 1_000_000
-_INPUT_SCHEMA = SemanticVersion("1.1.0")
+_INPUT_SCHEMA = SemanticVersion("1.2.0")
 _ACTOR = ActorId("agentops-diagnosis-worker")
 
 
@@ -127,6 +132,8 @@ class ProductionDiagnosisModelInvoker:
         observer: ControlPlaneObserver,
         *,
         artifact_storage: ArtifactStorage,
+        gateway: ToolGateway,
+        investigation_scope: ProductionInvestigationScope,
     ) -> None:
         self._sessions = sessions
         self._prompts = ApprovedDiagnosisPromptResolver(PostgresWorkflowPromptStore(sessions))
@@ -135,6 +142,7 @@ class ProductionDiagnosisModelInvoker:
         self._rates = rates
         self._observer = observer
         self._artifacts = artifact_storage
+        self._planning_context = ProductionPlanningContext(sessions, gateway, investigation_scope)
 
     async def invoke[T: BaseModel](
         self,
@@ -265,6 +273,7 @@ class ProductionDiagnosisModelInvoker:
             raise InvalidDomainValueError("Diagnosis context exceeds the evidence limit")
         tenant = TenantId(state.tenant_id)
         incident = IncidentId(state.incident_id)
+        scope = await self._planning_context.project(state, planning=node == "plan")
         reader = Principal(_ACTOR, tenant, frozenset({Role.VIEWER}))
         observations = []
         now = datetime.now(UTC)
@@ -308,6 +317,7 @@ class ProductionDiagnosisModelInvoker:
                 "version": _INPUT_SCHEMA.value,
                 "incident_id": incident.value,
                 "node": node,
+                **scope,
                 "observations": observations,
             },
             separators=(",", ":"),

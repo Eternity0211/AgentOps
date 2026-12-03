@@ -15,7 +15,7 @@ from itertools import count, pairwise
 from pathlib import Path
 from time import perf_counter_ns
 from types import SimpleNamespace
-from typing import Any, cast
+from typing import Any, Literal, cast
 from uuid import uuid4
 
 import pytest
@@ -9049,6 +9049,14 @@ async def test_production_model_reservations_hold_across_worker_replacement(
         "quarantined",
         "unredacted",
         "legacy_prompt",
+        "older_summary_prompt",
+        "initial_plan",
+        "hypothesis",
+        "foreign_incident",
+        "foreign_runtime",
+        "unknown_service",
+        "empty_catalog",
+        "exhausted_steps",
     ],
 )
 async def test_production_model_invocation_commits_before_dispatch(
@@ -9058,6 +9066,7 @@ async def test_production_model_invocation_commits_before_dispatch(
     from httpx import Request as ProviderRequest
     from pydantic import BaseModel, ConfigDict, SecretStr
 
+    from agentops_incident_commander.domain.tools import ToolVersionRange
     from agentops_incident_commander.infrastructure.persistence.models import (
         ModelCallBudgetReservationRow,
     )
@@ -9070,6 +9079,16 @@ async def test_production_model_invocation_commits_before_dispatch(
         DeepSeekRateCard,
         ProductionDiagnosisModelInvoker,
     )
+    from agentops_incident_commander.infrastructure.production_planning_context import (
+        ProductionInvestigationScope,
+    )
+    from agentops_incident_commander.infrastructure.tool_adapters import (
+        get_service_topology_definition,
+        query_deployments_definition,
+        query_logs_definition,
+        query_metrics_definition,
+        query_traces_definition,
+    )
     from agentops_incident_commander.workflows import node_operation_id
 
     class Proposal(BaseModel):
@@ -9078,12 +9097,22 @@ async def test_production_model_invocation_commits_before_dispatch(
 
     incident_id = f"production-model-{scenario}"
     sessions = async_sessionmaker(engine, expire_on_commit=False)
-    await add_incident(engine, incident_id, tenant="tenant-1")
+    await add_incident(
+        engine,
+        incident_id,
+        tenant="tenant-1",
+        service="unknown" if scenario == "unknown_service" else "orders",
+    )
+    if scenario == "foreign_incident":
+        await add_incident(engine, "foreign-planning-incident", tenant="foreign-tenant")
+    input_version = {"legacy_prompt": "1.0.0", "older_summary_prompt": "1.1.0"}.get(
+        scenario, "1.2.0"
+    )
     definition = replace(
         prompt_definition("2.0.0", "Return only a JSON object with target."),
         model_parameters=PromptModelParameters("deepseek", "deepseek-flash", 0, 10_000, 32),
         schema_compatibility=PromptSchemaCompatibility(
-            SemanticVersion("1.0.0" if scenario == "legacy_prompt" else "1.1.0"),
+            SemanticVersion(input_version),
             SemanticVersion("1.0.0"),
         ),
     )
@@ -9132,12 +9161,19 @@ async def test_production_model_invocation_commits_before_dispatch(
     )
     async with sessions.begin() as session:
         await EvidenceRepository(session).add(evidence, artifact)
-    state = diagnosis_state(run=incident_id)
+    node: Literal["plan", "hypothesis"] = "hypothesis" if scenario == "hypothesis" else "plan"
+    state = diagnosis_state(
+        run=incident_id,
+        phase=GraphPhase.HYPOTHESIS if node == "hypothesis" else GraphPhase.PLANNING,
+        used_steps=4 if scenario == "exhausted_steps" else 0,
+    )
     state = state.model_copy(
         update={
             "tenant_id": "tenant-1",
-            "incident_id": incident_id,
-            "evidence_ids": (evidence.id.value,),
+            "incident_id": "foreign-planning-incident"
+            if scenario == "foreign_incident"
+            else incident_id,
+            "evidence_ids": () if scenario == "initial_plan" else (evidence.id.value,),
             "prompt": GraphPromptReference(
                 prompt_id=prompt.prompt_id.value,
                 version=prompt.version.value,
@@ -9153,9 +9189,53 @@ async def test_production_model_invocation_commits_before_dispatch(
             ),
         }
     )
-    operation = node_operation_id(state, "plan")
+    operation = node_operation_id(state, node)
     call_id = f"model-{operation}"
     sent = 0
+
+    log_tool = query_logs_definition()
+    tools = (
+        log_tool,
+        query_traces_definition(),  # Disabled by the registry.
+        replace(query_metrics_definition(), risk=ToolRisk.MEDIUM),
+        replace(
+            query_deployments_definition(),
+            access_class=ToolAccessClass.WRITE,
+            idempotency=ToolIdempotency.REQUIRED_RESULT_REPLAY,
+        ),
+        replace(get_service_topology_definition(), required_permission=Permission.INCIDENT_READ),
+    )
+    registry = ToolRegistry(
+        tools,
+        enabled_ranges={
+            tool.name: ToolVersionRange(tool.semantic_version, tool.semantic_version)
+            for tool in tools
+            if tool.name != "query_traces"
+            and not (tool == log_tool and scenario == "empty_catalog")
+        },
+    )
+
+    class Undispatched:
+        async def invoke(
+            self, context: ToolAdapterContext, arguments: Mapping[str, Any]
+        ) -> Mapping[str, Any]:
+            pytest.fail("model input construction must not dispatch tools")
+
+        async def append(self, event: AuditEvent) -> object:
+            pytest.fail("model input construction must not create tool audit events")
+
+    unused = Undispatched()
+    gateway = ToolGateway(
+        registry,
+        {tool.identity: unused for tool in registry.catalog()},
+        unused,
+        audit_id_factory=lambda: "unused-tool-audit",
+    )
+    scope = ProductionInvestigationScope(
+        TenantId("foreign-tenant" if scenario == "foreign_runtime" else "tenant-1"),
+        "production",
+        frozenset({"payments", "orders"}),
+    )
 
     async def receive(request: ProviderRequest) -> Response:
         nonlocal sent
@@ -9178,18 +9258,43 @@ async def test_production_model_invocation_commits_before_dispatch(
         payload = json.loads(request.content)
         assert payload["messages"][0]["content"] == prompt.content
         context = json.loads(payload["messages"][1]["content"])
-        assert (
-            context["incident_id"] == incident_id
-            and context["observations"][0]["id"] == evidence.id.value
-        )
+        assert context["incident_id"] == incident_id and context["node"] == node
+        end = NOW.replace(microsecond=0)
+        assert context["incident_scope"] == {
+            "service": "orders",
+            "severity": "SEV2",
+            "environment": "production",
+            "allowed_services": ["orders", "payments"],
+            "start": (end - timedelta(minutes=15)).isoformat(),
+            "end": end.isoformat(),
+        }
+        if node == "plan":
+            assert context["planning"] == {
+                "tools": [
+                    {
+                        "name": log_tool.name,
+                        "version": log_tool.semantic_version.value,
+                        "source": "LOG",
+                        "input_schema": log_tool.input_schema.as_dict(),
+                    }
+                ],
+                "max_steps": 4,
+                "replans_remaining": 1,
+            }
+        else:
+            assert "planning" not in context
         assert "artifact" not in payload["messages"][1]["content"] and "tools" not in payload
         assert "private fixture message" not in payload["messages"][1]["content"]
-        assert context["version"] == "1.1.0"
-        assert context["observations"][0]["summary"] == {
-            "severity_counts": {"ERROR": 1},
-            "complete_window": True,
-            "records_dropped": 0,
-        }
+        assert context["version"] == "1.2.0"
+        if scenario == "initial_plan":
+            assert context["observations"] == []
+        else:
+            assert context["observations"][0]["id"] == evidence.id.value
+            assert context["observations"][0]["summary"] == {
+                "severity_counts": {"ERROR": 1},
+                "complete_window": True,
+                "records_dropped": 0,
+            }
         if scenario == "cancel":
             raise asyncio.CancelledError
         tokens = reservation.max_input_tokens + 1 if scenario == "overrun" else 20
@@ -9217,13 +9322,19 @@ async def test_production_model_invocation_commits_before_dispatch(
     )
     rates = DeepSeekRateCard(SemanticVersion("1.0.0"), 1_000_000, 500_000, 2_000_000)
     invoker = ProductionDiagnosisModelInvoker(
-        sessions, transport, rates, RecordingControlPlaneObserver(), artifact_storage=storage
+        sessions,
+        transport,
+        rates,
+        RecordingControlPlaneObserver(),
+        artifact_storage=storage,
+        gateway=gateway,
+        investigation_scope=scope,
     )
 
     async def invoke() -> AuditedProposal[Proposal]:
         return await invoker.invoke(
             state,
-            node="plan",
+            node=node,
             operation_id=operation,
             output_schema=Proposal,
             output_version=SemanticVersion("1.0.0"),
@@ -9237,8 +9348,22 @@ async def test_production_model_invocation_commits_before_dispatch(
         "quarantined",
         "unredacted",
         "legacy_prompt",
+        "older_summary_prompt",
+        "foreign_incident",
+        "foreign_runtime",
+        "unknown_service",
+        "empty_catalog",
+        "exhausted_steps",
     ):
-        with pytest.raises(InvalidDomainValueError):
+        refusal_reason = {
+            "older_summary_prompt": "Prompt does not match",
+            "foreign_incident": "outside the deployment scope",
+            "foreign_runtime": "outside the deployment tenant",
+            "unknown_service": "outside the deployment scope",
+            "empty_catalog": "no enabled production read tools",
+            "exhausted_steps": "no remaining tool steps",
+        }.get(scenario)
+        with pytest.raises(InvalidDomainValueError, match=refusal_reason):
             await invoke()
         assert sent == 0
     elif scenario in ("refusal", "overrun"):
@@ -9274,13 +9399,15 @@ async def test_production_model_invocation_commits_before_dispatch(
             replace(rates, output=3_000_000),
             RecordingControlPlaneObserver(),
             artifact_storage=storage,
+            gateway=gateway,
+            investigation_scope=scope,
         )
         replanning_state = state.model_copy(update={"checkpoint_sequence": 8})
         with pytest.raises(InvalidDomainValueError, match="policy does not match"):
             await replacement.invoke(
                 replanning_state,
-                node="plan",
-                operation_id=node_operation_id(replanning_state, "plan"),
+                node=node,
+                operation_id=node_operation_id(replanning_state, node),
                 output_schema=Proposal,
                 output_version=SemanticVersion("1.0.0"),
             )
@@ -9291,7 +9418,13 @@ async def test_production_model_invocation_commits_before_dispatch(
             assert row is None
         else:
             assert sent == 1 and row is not None
-            expected = {"success": "SUCCEEDED", "refusal": "REFUSED", "audit": "STARTED"}
+            expected = {
+                "success": "SUCCEEDED",
+                "initial_plan": "SUCCEEDED",
+                "hypothesis": "SUCCEEDED",
+                "refusal": "REFUSED",
+                "audit": "STARTED",
+            }
             assert row.status == expected.get(scenario, "FAILED")
             finished = await session.scalar(
                 select(AuditEventRow).where(

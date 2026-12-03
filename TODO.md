@@ -308,6 +308,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       with identical resource scope in two organizations and verifies the isolated search and
       detail results against both. The existing traces tool, Prometheus and Loki tests also pass.
       Production Worker composition remains open.
+  - [x] P14C5n: bind model planning input to the persisted Incident and deployed read catalog.
+    - Acceptance: resolve the Incident under the workflow tenant, project its approved service,
+      fixed environment and deterministic time window, and advertise only supported low-risk tools
+      enabled in the exact production Tool Gateway. Include remaining plan budgets, keep the
+      catalog out of Hypothesis input, and reject missing or out-of-scope data before model dispatch.
+    - Test plan: assert the exact request after a committed reservation against PostgreSQL. Exercise
+      initial planning without Evidence, cross-tenant and unapproved scope, disabled or non-read
+      tools, exhausted planning budget, and the Prompt input-version transition.
+    - Result: input `1.2.0` provides a stable Incident scope and a Planning-only tool catalog.
+      Twenty-two PostgreSQL integration cases and 95 unit cases pass. Typed proposal compilation,
+      durable tool-call storage and the production Worker workflow composition remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

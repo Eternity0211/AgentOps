@@ -162,14 +162,24 @@ reservations. Migration administration retains authority to mutate the table.
 `ProductionDiagnosisModelInvoker` binds these pieces for the Planning and Hypothesis graph
 nodes. The trusted runtime supplies an `ArtifactStorage` port. The invoker resolves the exact
 active, tenant-owned Prompt, then re-reads Evidence references for that tenant and incident.
-Input schema `1.1.0` includes Evidence IDs, observation windows, and fixed numeric and enum
+Input schema `1.2.0` includes Evidence IDs, observation windows, and fixed numeric and enum
 summaries from the verified normalized Artifacts. Metric extrema, log severity counts, trace
 status counts and longest spans, deployment counts and latest change times, and topology counts
 come from the versioned Tool Gateway payloads. Coverage and dropped-record counts are retained
 where the tool provides them. Raw Artifacts, free text, labels, locators, and evaluation data stay
-outside the request. Log and trace sources require recorded redaction and lineage. Existing
-metadata-only Prompt versions must be re-reviewed before using the new input schema. The trusted
-runtime must still supply the remaining evidence and tool ports.
+outside the request. Log and trace sources require recorded redaction and lineage. Prior Prompt
+versions must be re-reviewed for the new input schema. The trusted runtime must still supply the
+remaining evidence and tool ports.
+
+Bind `ProductionInvestigationScope` to the deployment tenant, environment and approved service
+names. The invoker reads the Incident under that tenant and projects its service, severity and
+opening-time query window into both model requests. The lookback defaults to 15 minutes and is
+bounded at one hour. The window is stable across retries and replans. Planning also receives the
+remaining step and replan budgets and the exact typed catalog derived from the Worker Tool
+Gateway. Only supported, enabled, low-risk Evidence reads appear. Hypothesis has no tool catalog.
+The catalog is request context for proposing typed plans. Dispatch still requires deterministic
+plan compilation and Tool Gateway validation. A missing Incident, unapproved service, exhausted
+step budget or empty Planning catalog fails before model reservation and provider dispatch.
 
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,

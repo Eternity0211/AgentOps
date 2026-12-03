@@ -341,6 +341,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       gateway and an injected fixture sink that commits owned Evidence and fixture Artifacts. It
       proves ordered waves, single dispatch, receipt replay and refusal when calls or Evidence cross
       scope. The real production Evidence sink and complete Worker composition remain open.
+  - [x] P14C5q: normalize and commit production read Evidence through the Artifact port.
+    - Acceptance: bind each v1 result to its exact Tool Gateway call and query. Retain bounded,
+      scoped observations from all five sources, redact credentials and quarantine suspected
+      injection before any writes. Verify the stored Artifact before atomically committing Evidence
+      metadata and audit. Exclude quarantined Evidence from model input while preserving its receipt.
+    - Test plan: cover the five source shapes, seeded secrets and injection, hash or scope mismatch,
+      missing Artifact bytes, and full PostgreSQL read-to-Evidence replay using an isolated store.
+    - Result: 40 focused PostgreSQL cases and 94 unit cases pass. The read pipeline uses the real
+      writer with disposable local Artifact storage. It verifies redaction, missing-object refusal,
+      mixed and all-quarantined results, and receipt replay. The production object backend and
+      complete Worker composition remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

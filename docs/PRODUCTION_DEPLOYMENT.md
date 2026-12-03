@@ -200,6 +200,21 @@ hash after completion. Replay rechecks that receipt and reuses the prior Evidenc
 no verified receipt is uncertain and cannot redispatch. The adapter does not record raw tool
 results in the audit ledger.
 
+`ProductionDiagnosisEvidenceWriter` supplies that sink. It binds each v1 payload to its exact
+Gateway call, result digest and query. It preserves a bounded source-specific observation and
+keeps log search text out of the normalized query, retaining a keyed digest for provenance.
+Log messages and span names pass telemetry screening and redaction before storage. Suspected
+injection produces a quarantine Artifact containing reason codes and counts. Those receipts stay
+auditable while the graph excludes their Evidence IDs from model input. All-quarantined reads
+stop before Hypothesis.
+
+Bind the writer to the deployed `ArtifactStorage`, its locator and encryption policy, and a
+deployment-owned redaction key. The writer creates the immutable object, reads it back to verify
+ownership, metadata, bytes and expiry, then commits Evidence metadata and hash-only audit in one
+PostgreSQL transaction. A write interrupted before that transaction may leave an unreferenced
+Artifact. The read claim blocks another source request. Local filesystem tests use the real sink
+with disposable storage. Deployment still needs a production object backend.
+
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
 approved service/environment pairs, and optional bearer credential in trusted Worker startup.

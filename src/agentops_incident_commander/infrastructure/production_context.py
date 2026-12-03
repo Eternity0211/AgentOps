@@ -22,10 +22,10 @@ from agentops_incident_commander.domain import (
 
 from .tool_adapters import LogSeverity, MetricName, TopologyRelation, TraceStatus
 
-_MAX_ARTIFACT_BYTES = 512 * 1024
+MAX_PRODUCTION_EVIDENCE_BYTES = 512 * 1024
 _MAX_ROWS = 4096
 _MILLISECOND = timedelta(milliseconds=1)
-_TOOL_SOURCES = {
+PRODUCTION_EVIDENCE_SOURCES = {
     EvidenceSourceType.METRIC: ("query_metrics", "prometheus"),
     EvidenceSourceType.LOG: ("query_logs", "loki"),
     EvidenceSourceType.TRACE: ("query_traces", "tempo"),
@@ -130,7 +130,7 @@ def summarize_evidence_artifact(
 ) -> dict[str, object]:
     artifact = artifact_content.artifact
     if (
-        len(artifact_content.content) > _MAX_ARTIFACT_BYTES
+        len(artifact_content.content) > MAX_PRODUCTION_EVIDENCE_BYTES
         or artifact.media_type != "application/json"
         or artifact.content_schema_version != NORMALIZED_PAYLOAD_SCHEMA_VERSION
         or (
@@ -148,7 +148,7 @@ def summarize_evidence_artifact(
 
     try:
         payload = json.loads(artifact_content.content, object_pairs_hook=_unique_object)
-        tool, source = _TOOL_SOURCES[evidence.source_type]
+        tool, source = PRODUCTION_EVIDENCE_SOURCES[evidence.source_type]
         if (
             not isinstance(payload, dict)
             or evidence.tool_name != tool

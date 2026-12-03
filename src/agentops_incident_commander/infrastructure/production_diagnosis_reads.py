@@ -16,6 +16,7 @@ from agentops_incident_commander.domain import (
     IncidentId,
     InvalidDomainValueError,
     Principal,
+    PromptInjectionStatus,
     Role,
     TenantId,
     ToolCallId,
@@ -77,7 +78,11 @@ class ProductionDiagnosisReads:
         evidence_ids = []
         for wave in _waves(state, plan):
             for call in wave:
-                evidence_ids.append((await self._effects.evidence(call)).value)
+                evidence = await self._effects.evidence(call)
+                if evidence.prompt_injection_status is PromptInjectionStatus.NONE:
+                    evidence_ids.append(evidence.id.value)
+        if not evidence_ids:
+            raise InvalidDomainValueError("Diagnosis reads produced no model-eligible Evidence")
         return EvidencePersistenceResult(tuple(evidence_ids))
 
     async def _execute(self, call: ToolCallRequest) -> None:

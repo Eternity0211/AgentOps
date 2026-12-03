@@ -44,7 +44,7 @@ class PostgresDiagnosisReadEffects:
             receipt = await self._get(session, call, _COMPLETED)
             claim = await self._get(session, call, _CLAIMED)
             if receipt is not None:
-                return await self._receipt(session, call, claim, receipt)
+                return (await self._receipt(session, call, claim, receipt)).id
             if claim is not None:
                 raise InvalidDomainValueError("Diagnosis read outcome is uncertain")
             await AuditRepository(session).append(
@@ -70,7 +70,7 @@ class PostgresDiagnosisReadEffects:
                 )
             )
 
-    async def evidence(self, call: ToolCallRequest) -> EvidenceId:
+    async def evidence(self, call: ToolCallRequest) -> Evidence:
         async with self._sessions() as session:
             claim = await self._get(session, call, _CLAIMED)
             receipt = await self._get(session, call, _COMPLETED)
@@ -104,14 +104,14 @@ class PostgresDiagnosisReadEffects:
         call: ToolCallRequest,
         claim: AuditEvent | None,
         receipt: AuditEvent,
-    ) -> EvidenceId:
+    ) -> Evidence:
         _require_claim(call, claim)
         if receipt.target.type != "evidence.record":
             raise InvalidDomainValueError("Diagnosis read receipt target is invalid")
         evidence = await _require_evidence(session, call, EvidenceId(receipt.target.id.value))
         if receipt.result_hash != evidence.content_hash:
             raise InvalidDomainValueError("Diagnosis read receipt content hash does not match")
-        return evidence.id
+        return evidence
 
 
 def _require_claim(call: ToolCallRequest, claim: AuditEvent | None) -> None:

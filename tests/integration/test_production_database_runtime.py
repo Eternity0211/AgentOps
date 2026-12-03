@@ -8,6 +8,7 @@ from pathlib import Path
 from uuid import uuid4
 
 import pytest
+from langgraph.checkpoint.base import empty_checkpoint
 from sqlalchemy import text
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import DBAPIError
@@ -20,6 +21,10 @@ from agentops_incident_commander.apps.database_runtime import (
     check_database_connection,
     migrate_control_plane,
     probe_database,
+)
+from agentops_incident_commander.infrastructure.checkpoints import (
+    checkpoint_connection_url,
+    postgres_diagnosis_checkpointer,
 )
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -64,12 +69,14 @@ async def _assert_runtime_authority(owner_url: str, runtime_url: str) -> None:
                         "has_table_privilege(:role, 'audit_events', 'UPDATE'), "
                         "has_table_privilege(:role, 'audit_events', 'DELETE'), "
                         "has_table_privilege(:role, 'audit_tenant_sequences', 'UPDATE'), "
+                        "has_table_privilege(:role, 'checkpoint_migrations', 'SELECT'), "
+                        "has_table_privilege(:role, 'checkpoint_migrations', 'UPDATE'), "
                         "has_schema_privilege(:role, 'public', 'CREATE')"
                     ),
                     {"role": RUNTIME_ROLE},
                 )
             ).one()
-            assert tuple(privileges) == (True, True, True, False, False, False, False)
+            assert tuple(privileges) == (True, True, True, False, False, False, True, False, False)
 
         async with runtime.connect() as connection:
             assert await connection.scalar(text("SELECT 1")) == 1
@@ -80,11 +87,29 @@ async def _assert_runtime_authority(owner_url: str, runtime_url: str) -> None:
         await owner.dispose()
 
 
+async def _assert_checkpoint_restores_as_runtime(runtime_url: str) -> None:
+    connection_url = checkpoint_connection_url(runtime_url)
+    checkpoint = empty_checkpoint()
+    async with postgres_diagnosis_checkpointer(connection_url, initialize_schema=False) as saver:
+        stored = await saver.aput(
+            {"configurable": {"thread_id": "production-runtime-restore", "checkpoint_ns": ""}},
+            checkpoint,
+            {"source": "input", "step": -1, "parents": {}},
+            {},
+        )
+
+    async with postgres_diagnosis_checkpointer(connection_url, initialize_schema=False) as saver:
+        restored = await saver.aget_tuple(stored)
+    assert restored is not None
+    assert restored.checkpoint["id"] == checkpoint["id"]
+
+
 def test_production_migration_and_runtime_readiness(postgres_url: str) -> None:
     """The one-shot owner path leaves only the reviewed runtime database authority."""
     runtime_password = f"runtime-{uuid4().hex}"
     asyncio.run(_create_runtime_role(postgres_url, runtime_password))
 
+    migrate_control_plane(DatabaseSettings(postgres_url), repository_root=ROOT)
     migrate_control_plane(DatabaseSettings(postgres_url), repository_root=ROOT)
 
     runtime_url = (
@@ -96,5 +121,7 @@ def test_production_migration_and_runtime_readiness(postgres_url: str) -> None:
         .render_as_string(hide_password=False)
     )
     asyncio.run(_assert_runtime_authority(postgres_url, runtime_url))
+    with asyncio.Runner(loop_factory=asyncio.SelectorEventLoop) as runner:
+        runner.run(_assert_checkpoint_restores_as_runtime(runtime_url))
     asyncio.run(check_database_connection(runtime_url, timeout_seconds=15))
     assert asyncio.run(probe_database(runtime_url, timeout_seconds=15)) is True

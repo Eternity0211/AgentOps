@@ -16,6 +16,16 @@ REVOKE ALL ON ALL FUNCTIONS IN SCHEMA public FROM PUBLIC, agentops_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE ON audit_events FROM agentops_runtime;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON audit_tenant_sequences FROM agentops_runtime;
 
+-- The runtime can read schema versions, but only the owner can record a migration.
+-- Local databases that apply this grants script without a saver have no checkpoint ledger.
+DO $$
+BEGIN
+    IF to_regclass('public.checkpoint_migrations') IS NOT NULL THEN
+        REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON public.checkpoint_migrations FROM agentops_runtime;
+    END IF;
+END
+$$;
+
 -- Keep grants correct for later migrations executed by this same object owner.
 ALTER DEFAULT PRIVILEGES IN SCHEMA public
     GRANT SELECT, INSERT, UPDATE, DELETE ON TABLES TO agentops_runtime;

@@ -208,6 +208,18 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       Startup failure or a stop requested during startup skips polling. Ninety focused tests
       cover the Worker module at 100% statement/branch coverage. Ruff, strict mypy, and
       architecture checks pass.
+  - [x] P14C5e: provision LangGraph checkpoints with the migration owner and resume without DDL.
+    - Acceptance: the production migrator installs the locked checkpoint schema before grants.
+      The worker opens an already provisioned saver using its restricted role, persists a checkpoint,
+      and restores it through a fresh connection without schema ownership or migration permissions.
+    - Test plan: prove migration order and refusal, run a clean PostgreSQL production migration,
+      test real restricted-login write/restore and denied DDL, then verify the production Compose
+      startup and existing checkpoint callers.
+    - Result: the migrator prepares the LangGraph schema before applying access grants. A real
+      restricted login wrote and restored a checkpoint across connections, while schema creation
+      and changes to the checkpoint migration ledger remained forbidden. Seventy-two focused
+      tests, eleven graph restoration tests, and the full rebuilt production Compose/Chromium
+      rehearsal passed. Live-provider execution under the deployed Worker remains open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

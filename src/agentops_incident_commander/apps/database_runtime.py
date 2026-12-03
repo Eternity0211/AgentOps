@@ -24,6 +24,7 @@ DEFAULT_TIMEOUT_SECONDS = 3.0
 DatabaseProbe = Callable[[], Coroutine[object, object, bool]]
 EngineFactory = Callable[[str], AsyncEngine]
 MigrationRunner = Callable[[str, Path], None]
+CheckpointSetup = Callable[[str], Coroutine[object, object, None]]
 GrantRunner = Callable[[str, Path], Coroutine[object, object, None]]
 
 
@@ -137,21 +138,35 @@ def run_alembic_upgrade(database_url: str, repository_root: Path) -> None:
     command.upgrade(configuration, "head")
 
 
+async def _provision_checkpoints(database_url: str) -> None:
+    # Readiness loads this module too. Only the migration process needs LangGraph.
+    from agentops_incident_commander.infrastructure.checkpoints import provision_checkpoint_schema
+
+    await provision_checkpoint_schema(database_url)
+
+
 def migrate_control_plane(
     settings: DatabaseSettings,
     *,
     repository_root: Path,
     migration_runner: MigrationRunner = run_alembic_upgrade,
+    checkpoint_setup: CheckpointSetup = _provision_checkpoints,
     grant_runner: GrantRunner = apply_runtime_grants,
 ) -> None:
     """Run schema upgrade and post-migration runtime grants in strict order."""
     migration_runner(settings.database_url, repository_root)
-    asyncio.run(
-        grant_runner(
+
+    async def migrate_runtime_schema() -> None:
+        await checkpoint_setup(settings.database_url)
+        await grant_runner(
             settings.database_url,
             repository_root / "config" / "postgres" / "control-plane-runtime-grants.sql",
         )
-    )
+
+    # psycopg async connections require a Selector event loop on Windows.
+    loop_factory = asyncio.SelectorEventLoop if sys.platform == "win32" else None
+    with asyncio.Runner(loop_factory=loop_factory) as runner:
+        runner.run(migrate_runtime_schema())
 
 
 def readiness_main(

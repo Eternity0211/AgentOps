@@ -30,6 +30,7 @@ from agentops_incident_commander.infrastructure import (
     diagnosis_checkpoint_serializer,
     postgres_diagnosis_checkpointer,
 )
+from agentops_incident_commander.infrastructure.checkpoints import checkpoint_connection_url
 from agentops_incident_commander.workflows import (
     DiagnosisGraphState,
     GraphBudgetState,
@@ -45,6 +46,29 @@ class RecordingObserver:
 
     def record(self, observation: ControlPlaneObservation) -> None:
         self.observations.append(observation)
+
+
+def test_checkpoint_connection_url_preserves_encoded_credentials_and_tls() -> None:
+    assert (
+        checkpoint_connection_url(
+            "postgresql+asyncpg://runtime:test%40fixture@localhost:5432/db"
+            "?prepared_statement_cache_size=0&ssl=verify-full"
+        )
+        == "postgresql://runtime:test%40fixture@localhost:5432/db?sslmode=verify-full"
+    )
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "sqlite:///fixture.db",
+        "postgresql+asyncpg://localhost/db?ssl=prefer&ssl=require",
+        "postgresql+asyncpg://localhost/db?ssl=require&sslmode=disable",
+    ],
+)
+def test_checkpoint_connection_url_refuses_ambiguous_settings(url: str) -> None:
+    with pytest.raises(InvalidDomainValueError, match="checkpoint connection"):
+        checkpoint_connection_url(url)
 
 
 class FailingMemorySaver(InMemorySaver):

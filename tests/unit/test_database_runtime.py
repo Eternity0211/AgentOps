@@ -337,6 +337,10 @@ def test_migrate_control_plane_orders_schema_before_grants() -> None:
         assert root == Path("/app")
         calls.append("migration")
 
+    async def checkpoints(database_url: str) -> None:
+        assert database_url == DATABASE_URL
+        calls.append("checkpoints")
+
     async def grants(database_url: str, path: Path) -> None:
         assert database_url == DATABASE_URL
         assert path == Path("/app/config/postgres/control-plane-runtime-grants.sql")
@@ -346,10 +350,31 @@ def test_migrate_control_plane_orders_schema_before_grants() -> None:
         DatabaseSettings(DATABASE_URL),
         repository_root=Path("/app"),
         migration_runner=migrate,
+        checkpoint_setup=checkpoints,
         grant_runner=grants,
     )
 
-    assert calls == ["migration", "grants"]
+    assert calls == ["migration", "checkpoints", "grants"]
+
+
+def test_failed_checkpoint_migration_does_not_apply_runtime_grants() -> None:
+    def migrate(_: str, __: Path) -> None:
+        pass
+
+    async def checkpoints(_: str) -> None:
+        raise RuntimeError("checkpoint setup failed")
+
+    async def grants(_: str, __: Path) -> None:
+        pytest.fail("runtime grants must follow successful checkpoint setup")
+
+    with pytest.raises(RuntimeError, match="checkpoint setup failed"):
+        database_runtime.migrate_control_plane(
+            DatabaseSettings(DATABASE_URL),
+            repository_root=Path("/app"),
+            migration_runner=migrate,
+            checkpoint_setup=checkpoints,
+            grant_runner=grants,
+        )
 
 
 def test_readiness_cli_is_content_free(

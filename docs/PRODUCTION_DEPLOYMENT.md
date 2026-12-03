@@ -92,7 +92,9 @@ docker compose --env-file <production.env> --file compose.production.yaml up --d
 ```
 
 Named volumes persist across `stop` and `down`. Never add `--volumes` for a production teardown.
-The migrator is idempotent at the current Alembic head and runs before API or worker on every start.
+The migrator applies the current Alembic head, initializes the locked LangGraph checkpoint schema,
+then applies runtime grants. It is safe to rerun after a completed migration and runs before the API
+or Worker on startup. Run only one migration task for a given database at a time.
 Back up and restore PostgreSQL and the observability volumes using operator-approved procedures;
 this Compose file does not claim to provide a backup system, multi-host high availability, managed
 TLS, secret rotation, or an external identity service.
@@ -123,9 +125,12 @@ scope its secrets and network access to the approved provider and read-only tele
 Keep provider response bodies and credentials out of startup errors and logs.
 
 Use the checkpointed adapter to bind the tenant, incident, workflow, correlation, and causation
-from the leased Job. Before relying on live diagnosis, verify one successful Job and a restart
-and resume with the exact deployed composition. The standard database health check confirms
-database connectivity. Provider availability and Job progression require separate observation.
+from the leased Job. Open `postgres_diagnosis_checkpointer` with `initialize_schema=False` and use
+`checkpoint_connection_url(settings.database_url)` for the restricted runtime connection. The
+migration-owner credential stays with the migration task. Before relying on live diagnosis, verify
+one successful Job and restart/resume with the exact deployed composition. The standard database
+health check confirms database connectivity. Provider availability and Job progression require
+separate observation.
 
 The PostgreSQL integration case `test_api_investigation_job_completes_through_worker_service`
 exercises the FastAPI command with a test Operator principal, the committed queue record, and

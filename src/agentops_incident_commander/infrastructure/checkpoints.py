@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import logging
 import re
@@ -22,6 +23,7 @@ from langgraph.checkpoint.base import (
 )
 from langgraph.checkpoint.postgres.aio import AsyncPostgresSaver
 from langgraph.checkpoint.serde.jsonplus import JsonPlusSerializer
+from sqlalchemy.engine import make_url
 
 from agentops_incident_commander.application import (
     NOOP_CONTROL_PLANE_OBSERVER,
@@ -393,8 +395,9 @@ async def postgres_diagnosis_checkpointer(
     connection_url: str,
     *,
     observer: ControlPlaneObserver = NOOP_CONTROL_PLANE_OBSERVER,
+    initialize_schema: bool = True,
 ) -> AsyncIterator[BaseCheckpointSaver[Any]]:
-    """Open, migrate, and close the production async PostgreSQL checkpointer."""
+    """Open a Diagnosis saver. Restricted deployments use the owner-provisioned schema."""
     if not isinstance(connection_url, str) or not connection_url.startswith(
         ("postgresql://", "postgres://")
     ):
@@ -403,8 +406,34 @@ async def postgres_diagnosis_checkpointer(
         connection_url,
         serde=diagnosis_checkpoint_serializer(),
     ) as saver:
-        await saver.setup()
+        if initialize_schema:
+            await saver.setup()
         yield ObservedCheckpointSaver(saver, observer)
+
+
+async def provision_checkpoint_schema(owner_database_url: str) -> None:
+    """Run the locked LangGraph setup once from the production migration process."""
+    connection_url = checkpoint_connection_url(owner_database_url)
+    async with asyncio.timeout(60):
+        async with postgres_diagnosis_checkpointer(connection_url):
+            pass
+
+
+def checkpoint_connection_url(database_url: str) -> str:
+    """Adapt the SQLAlchemy deployment URL for the locked checkpoint driver."""
+    if not database_url.startswith("postgresql+asyncpg://"):
+        raise InvalidDomainValueError("checkpoint connection requires a PostgreSQL asyncpg URL")
+    url = make_url(database_url)
+    ssl = url.query.get("ssl")
+    if ssl is not None:
+        if ssl not in ("disable", "allow", "prefer", "require", "verify-ca", "verify-full"):
+            raise InvalidDomainValueError("checkpoint connection has an ambiguous TLS mode")
+        if "sslmode" in url.query:
+            raise InvalidDomainValueError("checkpoint connection has conflicting TLS modes")
+        url = url.difference_update_query(("ssl",)).update_query_dict({"sslmode": ssl})
+    # The prepared-statement cache option belongs to SQLAlchemy's asyncpg adapter.
+    url = url.difference_update_query(("prepared_statement_cache_size",))
+    return url.set(drivername="postgresql").render_as_string(hide_password=False)
 
 
 @asynccontextmanager
@@ -412,6 +441,7 @@ async def postgres_approval_checkpointer(
     connection_url: str,
     *,
     observer: ControlPlaneObserver = NOOP_CONTROL_PLANE_OBSERVER,
+    initialize_schema: bool = True,
 ) -> AsyncIterator[BaseCheckpointSaver[Any]]:
     if not isinstance(connection_url, str) or not connection_url.startswith(
         ("postgresql://", "postgres://")
@@ -421,5 +451,6 @@ async def postgres_approval_checkpointer(
         connection_url,
         serde=diagnosis_checkpoint_serializer(),
     ) as saver:
-        await saver.setup()
+        if initialize_schema:
+            await saver.setup()
         yield ObservedCheckpointSaver(saver, observer)

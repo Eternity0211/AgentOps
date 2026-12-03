@@ -352,6 +352,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       writer with disposable local Artifact storage. It verifies redaction, missing-object refusal,
       mixed and all-quarantined results, and receipt replay. The production object backend and
       complete Worker composition remain open.
+  - [x] P14C5r: provide an encrypted, create-only Artifact store for production deployment.
+    - Acceptance: use the existing PostgreSQL deployment with bounded encrypted objects, exact
+      tenant and Incident ownership, authenticated metadata, create-only identities and expiry.
+      Support a deployment-managed key ring. Keep the development store and existing Artifact IDs
+      compatible. The runtime database role cannot replace or delete committed objects.
+    - Test plan: use real PostgreSQL for round trips, replacement instances, duplicate and concurrent
+      create, ownership, expiry, key rotation, tamper refusal and runtime grants.
+    - Result: migration `20261203_0028`, 41 PostgreSQL cases and 71 unit cases pass. The production
+      writer and API Artifact route read the same encrypted object through independent pools.
+      Creation races, key rotation, tampering, scope and restricted role permissions are verified.
+      Standard production process configuration and Worker composition remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

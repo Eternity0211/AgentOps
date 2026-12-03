@@ -212,8 +212,14 @@ Bind the writer to the deployed `ArtifactStorage`, its locator and encryption po
 deployment-owned redaction key. The writer creates the immutable object, reads it back to verify
 ownership, metadata, bytes and expiry, then commits Evidence metadata and hash-only audit in one
 PostgreSQL transaction. A write interrupted before that transaction may leave an unreferenced
-Artifact. The read claim blocks another source request. Local filesystem tests use the real sink
-with disposable storage. Deployment still needs a production object backend.
+Artifact. The read claim blocks another source request.
+
+`open_postgres_artifact_storage` provides the encrypted production Artifact port. Migration
+`20261203_0028` installs the create-only object table. Configure identical key rings on Worker and
+API, bind the writer to the PostgreSQL locator and encryption setting, and keep the key material
+outside the database and image. Worker and API may open independent pools. The API retrieves
+verified Artifact bytes through its existing same-tenant Evidence route, with unavailable storage
+mapped to HTTP 503. The standard deployment still needs to bind this port at process startup.
 
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,

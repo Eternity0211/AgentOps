@@ -17,6 +17,7 @@ REVOKE UPDATE, DELETE, TRUNCATE ON audit_events FROM agentops_runtime;
 REVOKE INSERT, UPDATE, DELETE, TRUNCATE ON audit_tenant_sequences FROM agentops_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE ON model_call_budget_reservations FROM agentops_runtime;
 REVOKE UPDATE, DELETE, TRUNCATE ON diagnosis_plan_effects FROM agentops_runtime;
+REVOKE UPDATE, DELETE, TRUNCATE ON artifact_objects FROM agentops_runtime;
 
 -- The runtime can read schema versions, but only the owner can record a migration.
 -- Local databases that apply this grants script without a saver have no checkpoint ledger.

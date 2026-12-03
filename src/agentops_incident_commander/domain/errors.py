@@ -67,6 +67,10 @@ class ArtifactIntegrityError(ArtifactError):
     """Stored Artifact bytes or metadata do not match their immutable digest."""
 
 
+class ArtifactUnavailableError(ArtifactError):
+    """An Artifact backend could not perform a bounded operation."""
+
+
 class ToolRegistryError(DomainError):
     """A versioned ToolDefinition could not be resolved safely."""
 

@@ -1540,6 +1540,97 @@ async def test_evidence_api_resolves_authorized_artifacts_without_tenant_disclos
 
 
 @pytest.mark.anyio
+async def test_evidence_api_resolves_shared_encrypted_artifact(engine: AsyncEngine) -> None:
+    from agentops_incident_commander.application.tool_gateway import ToolCallResult
+    from agentops_incident_commander.infrastructure.postgres_artifacts import (
+        open_postgres_artifact_storage,
+    )
+    from agentops_incident_commander.infrastructure.production_diagnosis_evidence import (
+        ProductionDiagnosisEvidenceWriter,
+    )
+
+    incident_id = IncidentId("incident-encrypted-evidence-api")
+    await add_incident(engine, incident_id.value, tenant="tenant-1")
+    viewer = principal(tenant="tenant-1", roles=frozenset({Role.VIEWER}))
+    end = NOW + timedelta(seconds=30)
+    observed = NOW + timedelta(minutes=1)
+    version = SemanticVersion("1.0.0")
+    call = ToolCallRequest.from_mapping(
+        call_id=ToolCallId("encrypted-evidence-api-call"),
+        tool_name="query_logs",
+        tool_version=version,
+        incident_id=incident_id,
+        workflow_run_id=WorkflowRunId("encrypted-evidence-api-run"),
+        principal=viewer,
+        correlation_id=CorrelationId("encrypted-evidence-api-correlation"),
+        causation_id=CausationId("encrypted-evidence-api-cause"),
+        arguments={
+            "service": "orders",
+            "environment": "production",
+            "start": NOW.isoformat(),
+            "end": end.isoformat(),
+            "contains": "checkout",
+            "minimum_severity": "ERROR",
+            "limit": 1,
+        },
+    )
+    payload = json.dumps(
+        {
+            "schema_version": "1.0.0",
+            "source": "loki",
+            "query": call.arguments(),
+            "complete_window": True,
+            "records_dropped": 0,
+            "records": [
+                {"message": "checkout failed", "severity": "ERROR", "observed_at": NOW.isoformat()}
+            ],
+        },
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+    result = ToolCallResult(
+        call.call_id,
+        call.tool_name,
+        version,
+        1,
+        payload,
+        Sha256Digest(hashlib.sha256(payload.encode()).hexdigest()),
+    )
+    database_url = engine.url.render_as_string(hide_password=False)
+    write_key = OpaqueIdentifier("artifact-write-key")
+    keys = {write_key: b"a" * 32}
+    with open_postgres_artifact_storage(database_url, keys=keys, write_key=write_key) as storage:
+        writer = ProductionDiagnosisEvidenceWriter(
+            async_sessionmaker(engine),
+            storage,
+            artifact_locator=storage.locator,
+            encrypted=True,
+            lineage_key=b"l" * 32,
+            clock=lambda: observed,
+        )
+        evidence_id = await writer(call, result)
+
+    path = f"/api/v1/incidents/{incident_id.value}/evidence/{evidence_id.value}/artifact"
+    with open_postgres_artifact_storage(database_url, keys=keys, write_key=write_key) as storage:
+        app = api_app(engine, viewer, now=observed, artifact_storage=storage)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            response = await client.get(path)
+        assert response.status_code == 200
+        assert response.json()["records"][0]["message"] == "checkout failed"
+        assert response.headers["x-content-sha256"] == hashlib.sha256(response.content).hexdigest()
+
+    new_key = OpaqueIdentifier("artifact-new-key")
+    with open_postgres_artifact_storage(
+        database_url, keys={new_key: b"b" * 32}, write_key=new_key
+    ) as storage:
+        app = api_app(engine, viewer, now=observed, artifact_storage=storage)
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as client:
+            unavailable = await client.get(path)
+        assert unavailable.status_code == 503
+        assert unavailable.json()["code"] == "ARTIFACT_STORAGE_UNAVAILABLE"
+
+
+@pytest.mark.anyio
 async def test_tool_gateway_persists_and_asserts_complete_retried_success_path(
     engine: AsyncEngine,
 ) -> None:

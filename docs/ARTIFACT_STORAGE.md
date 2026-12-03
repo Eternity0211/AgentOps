@@ -28,10 +28,22 @@ supply a path. The configured root, internal directories, and object paths are c
 and symbolic-link objects are rejected.
 
 The local backend is for development and tests. It does not claim encryption at rest; that fact is
-recorded as `encrypted=false`. A production object-store adapter must implement the same port,
-retain server-side authorization, use create-only writes/version locking, and report its actual
-encryption and retention controls. Ground Truth paths and evaluator credentials are never valid
+recorded as `encrypted=false`. Ground Truth paths and evaluator credentials are never valid
 Artifact roots or runtime inputs.
+
+## Encrypted PostgreSQL objects
+
+The production adapter uses the same port with a `postgres-artifact:v1` locator. It encrypts the
+payload before sending it to PostgreSQL and authenticates the metadata and key ID with the payload.
+An atomic create-only insert rejects duplicate IDs, including across processes. Retrieval requires
+the owning tenant and Incident, checks retention expiry, and verifies the content hash and size.
+The default payload limit is 512 KiB. Deployments can configure up to 16 MiB per Artifact.
+
+Keep the 32-byte keys in deployment secrets. Use a fresh key ID and fresh key for new writes
+during rotation, and keep the prior keys available for surviving Artifacts. Database backups
+contain ciphertext and metadata. The runtime role can read and insert rows. The migration owner
+retains purge authority. The expiry policy applies on read and does not schedule tiering or purges.
+See [ADR 0013](ADR/0013-encrypted-artifact-objects.md) for the deployment decision.
 
 ## Current boundary
 

@@ -3,12 +3,11 @@
 from __future__ import annotations
 
 import hashlib
-import json
 import os
 import tempfile
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Final
+from typing import Final
 
 from agentops_incident_commander.domain import (
     Artifact,
@@ -22,12 +21,12 @@ from agentops_incident_commander.domain import (
     InvalidDomainValueError,
     Permission,
     Principal,
-    RedactionStatus,
-    RetentionClass,
     Sha256Digest,
-    TenantId,
     require_permission,
 )
+from agentops_incident_commander.domain.artifacts import LOCAL_ARTIFACT_LOCATOR_PREFIX
+
+from .artifact_metadata import decode_artifact_metadata, encode_artifact_metadata
 
 DEFAULT_MAX_ARTIFACT_BYTES: Final = 16 * 1024 * 1024
 
@@ -52,10 +51,12 @@ class LocalArtifactStorage:
     @staticmethod
     def locator(artifact_id: ArtifactId) -> str:
         """Generate an opaque locator; callers never supply filesystem paths."""
-        return f"local-artifact:v1:{artifact_id.value}"
+        return LOCAL_ARTIFACT_LOCATOR_PREFIX + artifact_id.value
 
     def store(self, artifact: Artifact, content: bytes) -> Artifact:
         """Create an Artifact once; the same identity can never be overwritten."""
+        if artifact.locator != self.locator(artifact.id) or artifact.encrypted:
+            raise InvalidDomainValueError("artifact metadata does not describe the local store")
         if not isinstance(content, bytes):
             raise InvalidDomainValueError("artifact content must be bytes")
         if len(content) > self._max_artifact_bytes:
@@ -68,7 +69,7 @@ class LocalArtifactStorage:
             raise ArtifactAlreadyExistsError("artifact identity already exists")
         self._write_blob_once(self._blob_path(actual_hash), content)
         try:
-            self._write_once(metadata_path, self._encode_metadata(artifact))
+            self._write_once(metadata_path, encode_artifact_metadata(artifact))
         except FileExistsError as error:
             raise ArtifactAlreadyExistsError("artifact identity already exists") from error
         return artifact
@@ -164,56 +165,13 @@ class LocalArtifactStorage:
         finally:
             temporary.unlink(missing_ok=True)
 
-    @staticmethod
-    def _encode_metadata(artifact: Artifact) -> bytes:
-        document = {
-            "content_hash": artifact.content_hash.value,
-            "content_schema_version": artifact.content_schema_version,
-            "created_at": artifact.created_at.isoformat(),
-            "encrypted": artifact.encrypted,
-            "expires_at": artifact.expires_at.isoformat() if artifact.expires_at else None,
-            "id": artifact.id.value,
-            "incident_id": artifact.incident_id.value,
-            "locator": artifact.locator,
-            "media_type": artifact.media_type,
-            "metadata_schema_version": artifact.metadata_schema_version,
-            "redaction_status": artifact.redaction_status.value,
-            "retention_class": artifact.retention_class.value,
-            "size_bytes": artifact.size_bytes,
-            "tenant_id": artifact.tenant_id.value,
-        }
-        return json.dumps(document, sort_keys=True, separators=(",", ":")).encode("utf-8")
-
     def _load_metadata(self, artifact_id: ArtifactId) -> Artifact:
         path = self._metadata_path(artifact_id)
         try:
-            raw: Any = json.loads(path.read_bytes())
-            if not isinstance(raw, dict):
-                raise TypeError
-            artifact = Artifact(
-                id=ArtifactId(raw["id"]),
-                tenant_id=TenantId(raw["tenant_id"]),
-                incident_id=IncidentId(raw["incident_id"]),
-                locator=raw["locator"],
-                media_type=raw["media_type"],
-                content_schema_version=raw["content_schema_version"],
-                content_hash=Sha256Digest(raw["content_hash"]),
-                size_bytes=raw["size_bytes"],
-                retention_class=RetentionClass(raw["retention_class"]),
-                created_at=datetime.fromisoformat(raw["created_at"]),
-                expires_at=(
-                    datetime.fromisoformat(raw["expires_at"])
-                    if raw["expires_at"] is not None
-                    else None
-                ),
-                redaction_status=RedactionStatus(raw["redaction_status"]),
-                encrypted=raw["encrypted"],
-                metadata_schema_version=raw["metadata_schema_version"],
-            )
+            document = path.read_bytes()
         except FileNotFoundError as error:
             raise ArtifactNotFoundError("artifact does not exist") from error
-        except (KeyError, TypeError, UnicodeError, ValueError, json.JSONDecodeError) as error:
-            raise ArtifactIntegrityError("artifact metadata failed validation") from error
-        if artifact.id != artifact_id:
+        artifact = decode_artifact_metadata(document)
+        if artifact.id != artifact_id or artifact.locator != self.locator(artifact_id):
             raise ArtifactIntegrityError("artifact metadata identity does not match its locator")
         return artifact

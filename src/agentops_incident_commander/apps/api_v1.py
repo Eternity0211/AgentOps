@@ -1,5 +1,6 @@
 """Versioned tenant-scoped HTTP contracts for incidents and audit history."""
 
+import asyncio
 import base64
 import hashlib
 import json
@@ -39,6 +40,7 @@ from agentops_incident_commander.domain import (
     ArtifactIntegrityError,
     ArtifactNotFoundError,
     ArtifactStorage,
+    ArtifactUnavailableError,
     AuditEvent,
     AuditEventId,
     AuditTarget,
@@ -2161,12 +2163,20 @@ def build_api_v1_router(
                 "artifact content retrieval is not configured",
             )
         try:
-            content = artifact_storage.retrieve(
+            content = await asyncio.to_thread(
+                artifact_storage.retrieve,
                 ArtifactId(row.artifact_id),
                 incident_id=IncidentId(incident_id),
                 principal=principal,
                 at=now,
             )
+        except ArtifactUnavailableError as exc:
+            raise problem(
+                status.HTTP_503_SERVICE_UNAVAILABLE,
+                "ARTIFACT_STORAGE_UNAVAILABLE",
+                "Artifact storage unavailable",
+                "artifact content could not be retrieved",
+            ) from exc
         except ArtifactNotFoundError as exc:
             raise HTTPException(status.HTTP_404_NOT_FOUND, "artifact not found") from exc
         except ArtifactExpiredError as exc:

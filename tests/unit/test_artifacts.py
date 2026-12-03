@@ -32,6 +32,7 @@ from agentops_incident_commander.domain import (
     Sha256Digest,
     TenantId,
 )
+from agentops_incident_commander.infrastructure.artifact_metadata import encode_artifact_metadata
 from agentops_incident_commander.infrastructure.artifacts import LocalArtifactStorage
 
 NOW = datetime(2026, 10, 3, 8, tzinfo=UTC)
@@ -251,7 +252,7 @@ def test_invalid_metadata_is_never_used_for_authorization(tmp_path: Path, docume
 def test_metadata_identity_substitution_is_detected(tmp_path: Path) -> None:
     store = LocalArtifactStorage(tmp_path)
     value = artifact(artifact_id="artifact-other")
-    metadata = json.loads(store._encode_metadata(value))
+    metadata = json.loads(encode_artifact_metadata(value))
     (tmp_path / "metadata" / "artifact-1.json").write_text(json.dumps(metadata))
 
     with pytest.raises(ArtifactIntegrityError, match="identity does not match"):

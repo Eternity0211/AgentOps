@@ -13,9 +13,10 @@ from .errors import InvalidDomainValueError
 from .values import ArtifactId, IncidentId, Sha256Digest, TenantId, as_utc
 
 ARTIFACT_METADATA_SCHEMA_VERSION = "1.0.0"
+LOCAL_ARTIFACT_LOCATOR_PREFIX = "local-artifact:v1:"
+POSTGRES_ARTIFACT_LOCATOR_PREFIX = "postgres-artifact:v1:"
 _MEDIA_TYPE = re.compile(r"^[a-z0-9!#$&^_.+-]+/[a-z0-9!#$&^_.+-]+$")
 _VERSION = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._+-]{0,63}$")
-_LOCATOR = re.compile(r"^local-artifact:v1:[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
 
 class RetentionClass(StrEnum):
@@ -60,9 +61,9 @@ class Artifact:
             raise InvalidDomainValueError("artifact content schema version is invalid")
         if self.metadata_schema_version != ARTIFACT_METADATA_SCHEMA_VERSION:
             raise InvalidDomainValueError("artifact metadata schema version is unsupported")
-        if (
-            _LOCATOR.fullmatch(self.locator) is None
-            or self.locator != f"local-artifact:v1:{self.id.value}"
+        if self.locator not in (
+            LOCAL_ARTIFACT_LOCATOR_PREFIX + self.id.value,
+            POSTGRES_ARTIFACT_LOCATOR_PREFIX + self.id.value,
         ):
             raise InvalidDomainValueError(
                 "artifact locator must be server-generated for its identity"

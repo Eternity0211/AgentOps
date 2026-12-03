@@ -231,6 +231,11 @@ Worker image can use `main(artifact_investigation_runtime_factory=open_runtime)`
 factory receives `WorkerSettings` and the managed `PostgresArtifactStorage`. The standard Worker
 command validates its configured secrets and leases only registered workflow types.
 
+Set `AGENTOPS_WORKER_INVESTIGATION_TENANT` on a tenant-bound Worker to the same tenant
+used by its tool adapters. PostgreSQL applies that boundary when claiming jobs and when
+routing exhausted final leases. Each tenant-bound Worker deployment needs its own ID and
+approved telemetry scope.
+
 `ProductionDiagnosisReview` commits a typed Hypothesis report with its successful model
 trace and both audit records in one PostgreSQL transaction. A report that cites Evidence
 outside the checkpoint is rejected with a metered, content-free model failure. For each

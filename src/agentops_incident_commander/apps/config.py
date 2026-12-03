@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from agentops_incident_commander.domain import OpaqueIdentifier
+from agentops_incident_commander.domain import OpaqueIdentifier, TenantId
 
 
 class ConfigurationError(ValueError):
@@ -284,9 +284,15 @@ class WorkerSettings:
     recovery_mutation_enabled: bool = False
     recovery_dispatch_timeout_seconds: float = 30.0
     artifacts: ArtifactSettings | None = None
+    investigation_tenant: TenantId | None = None
 
     @classmethod
     def load(cls, environment: Mapping[str, str]) -> WorkerSettings:
+        setting = "AGENTOPS_WORKER_INVESTIGATION_TENANT"
+        try:
+            tenant = TenantId(_required(environment, setting)) if setting in environment else None
+        except ValueError:
+            raise ConfigurationError(f"{setting} must contain a valid tenant ID") from None
         return cls(
             database_url=DatabaseSettings.load(environment).database_url,
             worker_id=_required(environment, "AGENTOPS_WORKER_ID"),
@@ -309,4 +315,5 @@ class WorkerSettings:
                 300,
             ),
             artifacts=ArtifactSettings.load_optional(environment),
+            investigation_tenant=tenant,
         )

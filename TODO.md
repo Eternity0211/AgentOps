@@ -383,6 +383,15 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       The six new cases prove independent-source pass, single-source replan, declared gaps,
       manual handoff, foreign-reference rejection with metering, and atomic report/trace failure.
       Replacement review reuses the committed report and route without a second provider request.
+  - [x] P14C5u: scope production Worker claims to the deployment tenant.
+    - Acceptance: a tenant-bound Worker can only lease and route stale jobs for its configured
+      tenant and registered schemas. Existing unscoped callers keep their default behavior.
+      Empty or invalid deployment tenant configuration fails before polling.
+    - Test plan: exercise Worker configuration, lease-source forwarding, and real PostgreSQL
+      claims for eligible jobs, a higher-priority foreign job, and foreign expired final leases.
+    - Result: 75 process and lease-source unit cases and seven PostgreSQL integration cases pass.
+      The scoped Worker leases its own pending job and routes its own expired final lease without
+      changing a foreign tenant's queued or leased records or another job schema's final lease.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

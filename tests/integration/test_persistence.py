@@ -2849,6 +2849,72 @@ async def test_job_claim_exact_schema_allowlist_and_cancellation_probe(
 
 
 @pytest.mark.anyio
+async def test_tenant_worker_claim_scopes_ready_and_exhausted_jobs(engine: AsyncEngine) -> None:
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    local_tenant = TenantId("tenant-1")
+    foreign_tenant = TenantId("tenant-other")
+    foreign_incident = IncidentId("incident-other")
+    await add_incident(engine, foreign_incident.value, tenant=foreign_tenant.value)
+    workflow_schema = ("workflow.investigate", "workflow/v1")
+    other_schema = ("postmortem.generate", "postmortem/v1")
+    expired_local = job("expired-local", priority=90, max_attempts=1)
+    expired_other_schema = replace(
+        job("expired-other-schema", priority=90, max_attempts=1),
+        type=other_schema[0],
+        schema_version=other_schema[1],
+    )
+    expired_foreign = replace(
+        job("expired-foreign", priority=90, max_attempts=1),
+        tenant_id=foreign_tenant,
+        incident_id=foreign_incident,
+    )
+    local = job("pending-local", priority=10)
+    foreign = replace(
+        job("pending-foreign", priority=80),
+        tenant_id=foreign_tenant,
+        incident_id=foreign_incident,
+    )
+    lease_duration = timedelta(minutes=1)
+    async with sessions.begin() as session:
+        await add_job_incident(session)
+        repository = JobRepository(session)
+        for item in (expired_local, expired_other_schema, expired_foreign, local, foreign):
+            await repository.enqueue(item)
+        original = await repository.claim(
+            OpaqueIdentifier("worker-before-crash"),
+            now=NOW,
+            lease_duration=lease_duration,
+            limit=3,
+        )
+        assert {lease.job.id for lease in original} == {
+            expired_local.id,
+            expired_other_schema.id,
+            expired_foreign.id,
+        }
+
+    async with sessions.begin() as session:
+        leases = await JobRepository(session).claim(
+            OpaqueIdentifier("worker-tenant-1"),
+            now=NOW + lease_duration,
+            lease_duration=lease_duration,
+            limit=4,
+            schemas=(workflow_schema,),
+            tenant_id=local_tenant,
+        )
+        assert [lease.job.id for lease in leases] == [local.id]
+
+    async with sessions() as session:
+        rows = (await session.scalars(select(JobRow))).all()
+        assert {row.id: (row.status, row.attempt_count) for row in rows} == {
+            expired_local.id.value: (JobStatus.DEAD_LETTER.value, 1),
+            expired_other_schema.id.value: (JobStatus.LEASED.value, 1),
+            expired_foreign.id.value: (JobStatus.LEASED.value, 1),
+            local.id.value: (JobStatus.LEASED.value, 1),
+            foreign.id.value: (JobStatus.PENDING.value, 0),
+        }
+
+
+@pytest.mark.anyio
 async def test_production_leased_source_completes_or_retries_with_stable_error(
     engine: AsyncEngine,
 ) -> None:

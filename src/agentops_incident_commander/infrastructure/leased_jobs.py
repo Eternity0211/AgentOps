@@ -13,7 +13,7 @@ from agentops_incident_commander.application.job_worker import (
     CancellationProbe,
     JobHandlerRegistry,
 )
-from agentops_incident_commander.domain import JobLease, OpaqueIdentifier
+from agentops_incident_commander.domain import JobLease, OpaqueIdentifier, TenantId
 from agentops_incident_commander.infrastructure.persistence.repositories import JobRepository
 
 WorkHandler = Callable[[CancellationProbe, ControlPlaneObserver], Awaitable[None]]
@@ -39,6 +39,7 @@ class PostgresLeasedWorkSource:
         observer: ControlPlaneObserver,
         lease_seconds: float = 30,
         clock: Callable[[], datetime] | None = None,
+        tenant_id: TenantId | None = None,
     ) -> None:
         if not 3 <= lease_seconds <= 300:
             raise ValueError("lease duration must be between 3 and 300 seconds")
@@ -49,6 +50,7 @@ class PostgresLeasedWorkSource:
         self._duration = timedelta(seconds=lease_seconds)
         self._heartbeat_interval = lease_seconds / 3
         self._clock = clock or (lambda: datetime.now(UTC))
+        self._tenant_id = tenant_id
 
     async def __call__(self, capacity: int) -> Sequence[LeasedWorkItem]:
         """Commit claims before returning executable work to the process scheduler."""
@@ -61,23 +63,20 @@ class PostgresLeasedWorkSource:
                 lease_duration=self._duration,
                 limit=capacity,
                 schemas=self._registry.schemas,
+                tenant_id=self._tenant_id,
             )
         return tuple(self._work_item(lease) for lease in leases)
 
     def _work_item(self, lease: JobLease) -> LeasedWorkItem:
         async def cancellation_requested() -> bool:
             async with self._sessions.begin() as session:
-                return await JobRepository(
-                    session, observer=self._observer
-                ).cancellation_requested(
+                return await JobRepository(session, observer=self._observer).cancellation_requested(
                     lease.job.id,
                     self._worker_id,
                     now=self._clock(),
                 )
 
-        async def execute(
-            probe: CancellationProbe, observer: ControlPlaneObserver
-        ) -> None:
+        async def execute(probe: CancellationProbe, observer: ControlPlaneObserver) -> None:
             await self._execute(lease, probe, observer)
 
         return LeasedWorkItem(cancellation_requested, execute)

@@ -25,6 +25,7 @@ from agentops_incident_commander.apps.correlation import (
     IncidentCorrelationRuntime,
     compose_incident_correlation_runtime,
 )
+from agentops_incident_commander.domain import TenantId
 from agentops_incident_commander.infrastructure.persistence import PostgresCorrelationLinkStore
 from agentops_incident_commander.workflows import IncidentCorrelationWorkflow
 
@@ -262,6 +263,7 @@ def test_worker_settings_load_typed_values() -> None:
             "AGENTOPS_WORKER_ID": "worker-1",
             "AGENTOPS_WORKER_POLL_SECONDS": "0.25",
             "AGENTOPS_WORKER_LEASE_SECONDS": "45",
+            "AGENTOPS_WORKER_INVESTIGATION_TENANT": "tenant-orders",
             "AGENTOPS_RECOVERY_MUTATION_ENABLED": "true",
             "AGENTOPS_RECOVERY_DISPATCH_TIMEOUT_SECONDS": "12.5",
         }
@@ -272,6 +274,7 @@ def test_worker_settings_load_typed_values() -> None:
     assert settings.max_concurrency == 4
     assert settings.shutdown_grace_seconds == 30
     assert settings.lease_seconds == 45
+    assert settings.investigation_tenant == TenantId("tenant-orders")
     assert settings.recovery_mutation_enabled is True
     assert settings.recovery_dispatch_timeout_seconds == 12.5
 
@@ -291,6 +294,19 @@ def test_worker_recovery_mutation_defaults_disabled() -> None:
     assert settings.recovery_mutation_enabled is False
     assert explicit.recovery_mutation_enabled is False
     assert settings.recovery_dispatch_timeout_seconds == 30
+    assert settings.investigation_tenant is None
+
+
+@pytest.mark.parametrize("value", ["", "  ", "tenant,other", "a" * 129])
+def test_worker_settings_reject_invalid_investigation_scope(value: str) -> None:
+    with pytest.raises(config.ConfigurationError, match="WORKER_INVESTIGATION_TENANT"):
+        config.WorkerSettings.load(
+            {
+                "AGENTOPS_DATABASE_URL": DATABASE_URL,
+                "AGENTOPS_WORKER_ID": "worker-1",
+                "AGENTOPS_WORKER_INVESTIGATION_TENANT": value,
+            }
+        )
 
 
 @pytest.mark.parametrize(
@@ -540,7 +556,8 @@ async def test_worker_default_poller_and_pre_stopped_service_exit() -> None:
 async def test_worker_registers_investigation_schema_only_with_injected_runtime(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
-    settings = config.WorkerSettings(DATABASE_URL, "worker-1", 0.05)
+    tenant = TenantId("tenant-orders")
+    settings = config.WorkerSettings(DATABASE_URL, "worker-1", 0.05, investigation_tenant=tenant)
     observer = ManagedObserver()
     registries: list[JobHandlerRegistry] = []
 
@@ -557,8 +574,15 @@ async def test_worker_registers_investigation_schema_only_with_injected_runtime(
 
     class Source:
         def __init__(
-            self, _: object, __: object, registry: JobHandlerRegistry, **___: object
+            self,
+            _: object,
+            __: object,
+            registry: JobHandlerRegistry,
+            *,
+            tenant_id: TenantId | None,
+            **___: object,
         ) -> None:
+            assert tenant_id == tenant
             registries.append(registry)
 
         async def __call__(self, _: int) -> tuple[object, ...]:

@@ -152,6 +152,7 @@ async def serve(
             registry,
             observer=observer,
             lease_seconds=settings.lease_seconds,
+            tenant_id=settings.investigation_tenant,
         )
     try:
         await WorkerService(settings, selected_source, observer).run(shutdown)

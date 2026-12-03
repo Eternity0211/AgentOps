@@ -123,16 +123,20 @@ def fake_repository(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(leased_jobs, "JobRepository", FakeRepository)
 
 
-def source(handler: Any, sessions: Sessions | None = None) -> leased_jobs.PostgresLeasedWorkSource:
+def source(
+    handler: Any,
+    sessions: Sessions | None = None,
+    *,
+    tenant_id: TenantId | None = None,
+) -> leased_jobs.PostgresLeasedWorkSource:
     return leased_jobs.PostgresLeasedWorkSource(
         sessions or Sessions(),  # type: ignore[arg-type]
         OpaqueIdentifier("worker-1"),
-        JobHandlerRegistry(
-            (RegisteredJobHandler("workflow.investigate", "workflow/v1", handler),)
-        ),
+        JobHandlerRegistry((RegisteredJobHandler("workflow.investigate", "workflow/v1", handler),)),
         observer=NOOP_CONTROL_PLANE_OBSERVER,
         lease_seconds=30,
         clock=lambda: NOW,
+        tenant_id=tenant_id,
     )
 
 
@@ -170,7 +174,7 @@ async def test_claim_probe_and_successful_completion_are_transaction_owned() -> 
 
     FakeRepository.leases = (lease(),)
     FakeRepository.cancelled = True
-    items = await source(handle)(1)
+    items = await source(handle, tenant_id=TenantId("tenant-1"))(1)
 
     assert len(items) == 1
     assert await items[0].cancellation_requested() is True
@@ -178,6 +182,7 @@ async def test_claim_probe_and_successful_completion_are_transaction_owned() -> 
     await items[0].execute(items[0].cancellation_requested, NOOP_CONTROL_PLANE_OBSERVER)
 
     assert FakeRepository.claims[0]["schemas"] == (("workflow.investigate", "workflow/v1"),)
+    assert FakeRepository.claims[0]["tenant_id"] == TenantId("tenant-1")
     assert received == [(lease(), False, NOOP_CONTROL_PLANE_OBSERVER)]
     assert FakeRepository.completions == 1
     assert FakeRepository.failures == []

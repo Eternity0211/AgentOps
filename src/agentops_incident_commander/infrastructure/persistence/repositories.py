@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from math import isclose
 from typing import Any, cast
 
-from sqlalchemy import CursorResult, and_, delete, or_, select, text, update
+from sqlalchemy import ColumnElement, CursorResult, and_, delete, or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from agentops_incident_commander.application import (
@@ -350,6 +350,7 @@ class JobRepository:
         lease_duration: timedelta,
         limit: int,
         schemas: tuple[tuple[str, str], ...] | None = None,
+        tenant_id: TenantId | None = None,
     ) -> tuple[JobLease, ...]:
         started_ns = time.monotonic_ns()
         current = as_utc(now)
@@ -368,7 +369,6 @@ class JobRepository:
                 for job_type, schema_version in schemas
             ):
                 raise InvalidDomainValueError("job claim schemas must be bounded non-empty pairs")
-        await self._route_exhausted_stale_leases(current)
         schema_filter = (
             ()
             if schemas is None
@@ -381,6 +381,11 @@ class JobRepository:
                 ),
             )
         )
+        tenant_filter = () if tenant_id is None else (JobRow.tenant_id == tenant_id.value,)
+        scope_filters = (*schema_filter, *tenant_filter)
+        await self._route_exhausted_stale_leases(
+            current, *(scope_filters if tenant_id is not None else ())
+        )
         rows = (
             await self._session.scalars(
                 select(JobRow)
@@ -392,7 +397,7 @@ class JobRepository:
                         (JobRow.status == JobStatus.LEASED.value)
                         & (JobRow.lease_expires_at <= current),
                     ),
-                    *schema_filter,
+                    *scope_filters,
                 )
                 .order_by(JobRow.priority.desc(), JobRow.sequence)
                 .limit(limit)
@@ -577,7 +582,9 @@ class JobRepository:
         )
         return status
 
-    async def _route_exhausted_stale_leases(self, current: datetime) -> None:
+    async def _route_exhausted_stale_leases(
+        self, current: datetime, *scope_filters: ColumnElement[bool]
+    ) -> None:
         for route in JobFailureRoute:
             started_ns = time.monotonic_ns()
             result = await self._session.execute(
@@ -587,6 +594,7 @@ class JobRepository:
                     JobRow.lease_expires_at <= current,
                     JobRow.attempt_count >= JobRow.max_attempts,
                     JobRow.failure_route == route.value,
+                    *scope_filters,
                 )
                 .values(
                     status=route.value,

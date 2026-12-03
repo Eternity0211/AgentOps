@@ -50,9 +50,14 @@ class ModelMeteringUnavailableReason(StrEnum):
 class WorkflowModelBudget:
     max_tokens: int
     max_cost_nanounits: int
+    pricing_fingerprint: Sha256Digest | None = None
 
     def __post_init__(self) -> None:
         _require_reservation_bounds(self.max_tokens, self.max_cost_nanounits)
+        if self.pricing_fingerprint is not None and not isinstance(
+            self.pricing_fingerprint, Sha256Digest
+        ):
+            raise InvalidDomainValueError("model budget pricing fingerprint is invalid")
 
 
 @dataclass(frozen=True, slots=True)

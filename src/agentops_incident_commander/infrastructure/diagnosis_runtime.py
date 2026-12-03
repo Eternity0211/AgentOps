@@ -119,6 +119,9 @@ class DiagnosisWorkflowRunner:
             None if resumed else initial_state,
             config,
             context=runtime,
+            # The next node may dispatch an external effect or the process may be lost.
+            # Its input checkpoint must already be committed in either case.
+            durability="sync",
         )
         final_state = DiagnosisGraphState.model_validate(result)
         identity.require_matches(final_state)

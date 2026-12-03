@@ -99,6 +99,8 @@ class PostgresWorkflowModelTraceStore:
                 f"model-budget/v1:{max_calls_per_workflow}:"
                 f"{budget.max_tokens}:{budget.max_cost_nanounits}"
             )
+            if budget.pricing_fingerprint is not None:
+                policy += f":{budget.pricing_fingerprint.value}"
             self._policy_fingerprint = hashlib.sha256(policy.encode()).hexdigest()
 
     async def start(self, trace: ModelCallTrace, audit_event: AuditEvent) -> None:
@@ -107,6 +109,11 @@ class PostgresWorkflowModelTraceStore:
             key = int.from_bytes(hashlib.sha256(scope.encode()).digest()[:8], signed=True)
             await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": key})
             reservation_row = await self._reserve(session, trace)
+            if (
+                reservation_row is not None
+                and await session.get(ModelCallTraceRow, trace.id.value) is not None
+            ):
+                raise InvalidDomainValueError("production model operation was already attempted")
             await ModelCallTraceRepository(session).start(trace, audit_event)
             if reservation_row is not None:
                 session.add(reservation_row)
@@ -131,6 +138,7 @@ class PostgresWorkflowModelTraceStore:
                             row.input_tokens > reserve.max_input_tokens,
                             row.output_tokens > row.max_output_tokens,
                             row.cost_nanounits > reserve.max_cost_nanounits,
+                            row.currency != "USD",
                         )
                     ),
                 )

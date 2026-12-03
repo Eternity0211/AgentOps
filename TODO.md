@@ -254,6 +254,19 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       overrun refusal, and rollback of trace plus audit if the reservation fails. Eight focused
       integration cases, 104 unit tests, and full production Compose/Chromium/Worker rehearsal pass.
       The production invoker still needs to bind the approved rate card and context before dispatch.
+  - [x] P14C5i: compose the registered Diagnosis model invocation and its audit boundary.
+    - Acceptance: resolve the active tenant Prompt and scoped Evidence, hash the exact prepared
+      request, reserve estimated input/output tokens and USD cost before dispatch, and durably
+      settle the trace before exposing a proposal. Use approved rate inputs and fixed errors.
+    - Test plan: verify scope and prompt failures, reservation refusal, exact wire hash, metering,
+      cancellation, and terminal audit failure with a controlled provider and PostgreSQL.
+    - Result: the invoker commits exact request hash and reservation before dispatch, settles USD
+      metering before returning a typed proposal, and fences repeat dispatch by graph operation ID.
+      It excludes cross-tenant, expired, and quarantined Evidence. Sixteen PostgreSQL cases and
+      126 focused unit tests pass. The full Compose rehearsal exposed asynchronous checkpoint
+      ordering during an abrupt stop. Explicit synchronous checkpointing passed 42 graph/runtime
+      tests and the repeated full image/Chromium/Worker rehearsal. Live provider, trusted telemetry
+      summaries, and dispatch from the full production graph remain open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

@@ -144,9 +144,10 @@ class ModelCallTraceManager:
         actor_id: ActorId,
         correlation_id: CorrelationId,
         causation_id: CausationId,
+        call_id: ModelCallId | None = None,
     ) -> ModelCallTrace:
         trace = ModelCallTrace.start(
-            call_id=ModelCallId(self._id_factory()),
+            call_id=call_id if call_id is not None else ModelCallId(self._id_factory()),
             tenant_id=tenant_id,
             incident_id=incident_id,
             workflow_run_id=workflow_run_id,

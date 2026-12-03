@@ -4,14 +4,19 @@ from __future__ import annotations
 
 import asyncio
 import json
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import StrEnum
+from hashlib import sha256
 from typing import Never
 
 import httpx
 from pydantic import BaseModel, SecretStr, ValidationError
 
-from agentops_incident_commander.domain import InvalidDomainValueError, ModelTokenUsage
+from agentops_incident_commander.domain import (
+    InvalidDomainValueError,
+    ModelTokenUsage,
+    Sha256Digest,
+)
 
 _ENDPOINT = "https://api.deepseek.com/chat/completions"
 MODEL_NAME = "deepseek-flash"
@@ -30,6 +35,8 @@ class ModelFailureCode(StrEnum):
     INCOMPLETE_OUTPUT = "INCOMPLETE_OUTPUT"
     INVALID_OUTPUT = "INVALID_OUTPUT"
     INVALID_USAGE = "INVALID_USAGE"
+    BUDGET_OVERRUN = "BUDGET_OVERRUN"
+    INVOCATION_FAILED = "INVOCATION_FAILED"
 
 
 class ProductionModelFailure(RuntimeError):
@@ -45,6 +52,23 @@ class ProductionModelFailure(RuntimeError):
 class ModelCompletion[T: BaseModel]:
     proposal: T
     usage: ModelTokenUsage
+
+
+@dataclass(frozen=True, slots=True)
+class PreparedModelRequest:
+    instructions: str = field(repr=False)
+    context: str = field(repr=False)
+    max_output_tokens: int
+    body: bytes = field(init=False, repr=False)
+
+    def __post_init__(self) -> None:
+        object.__setattr__(
+            self, "body", _encode_request(self.instructions, self.context, self.max_output_tokens)
+        )
+
+    @property
+    def fingerprint(self) -> Sha256Digest:
+        return Sha256Digest(sha256(self.body).hexdigest())
 
 
 def _unique_object(pairs: list[tuple[str, object]]) -> dict[str, object]:
@@ -113,32 +137,18 @@ class DeepSeekDiagnosisTransport:
         output_schema: type[T],
         max_output_tokens: int,
     ) -> ModelCompletion[T]:
-        if (
-            type(max_output_tokens) is not int
-            or not 1 <= max_output_tokens <= _MAX_OUTPUT_TOKENS
-            or not 1 <= len(instructions) <= _MAX_REQUEST_BYTES
-            or not 1 <= len(context) <= _MAX_REQUEST_BYTES
-        ):
-            raise ProductionModelFailure(ModelFailureCode.REQUEST_LIMIT)
-        payload = json.dumps(
-            {
-                "model": MODEL_NAME,
-                "thinking": {"type": "disabled"},
-                "temperature": 0,
-                "max_tokens": max_output_tokens,
-                "response_format": {"type": "json_object"},
-                "messages": [
-                    {"role": "system", "content": instructions},
-                    {"role": "user", "content": context},
-                ],
-            },
-            ensure_ascii=True,
-            separators=(",", ":"),
-        ).encode("ascii")
-        if len(payload) > _MAX_REQUEST_BYTES:
-            raise ProductionModelFailure(ModelFailureCode.REQUEST_LIMIT)
-        body = await self._request(payload)
-        return _decode(body, output_schema, max_output_tokens)
+        request = self.prepare(instructions, context, max_output_tokens=max_output_tokens)
+        return await self.send(request, output_schema)
+
+    @staticmethod
+    def prepare(instructions: str, context: str, *, max_output_tokens: int) -> PreparedModelRequest:
+        return PreparedModelRequest(instructions, context, max_output_tokens)
+
+    async def send[T: BaseModel](
+        self, request: PreparedModelRequest, output_schema: type[T]
+    ) -> ModelCompletion[T]:
+        body = await self._request(request.body)
+        return _decode(body, output_schema, request.max_output_tokens)
 
     async def _request(self, payload: bytes) -> bytes:
         try:
@@ -180,6 +190,35 @@ class DeepSeekDiagnosisTransport:
             raise ProductionModelFailure(ModelFailureCode.TIMEOUT) from None
         except httpx.HTTPError:
             raise ProductionModelFailure(ModelFailureCode.PROVIDER_UNAVAILABLE) from None
+
+
+def _encode_request(instructions: str, context: str, max_output_tokens: int) -> bytes:
+    if (
+        type(max_output_tokens) is not int
+        or not 1 <= max_output_tokens <= _MAX_OUTPUT_TOKENS
+        or not 1 <= len(instructions) <= _MAX_REQUEST_BYTES
+        or not 1 <= len(context) <= _MAX_REQUEST_BYTES
+    ):
+        raise ProductionModelFailure(ModelFailureCode.REQUEST_LIMIT)
+    payload = json.dumps(
+        {
+            "model": MODEL_NAME,
+            "thinking": {"type": "disabled"},
+            "temperature": 0,
+            "top_p": 1,
+            "max_tokens": max_output_tokens,
+            "response_format": {"type": "json_object"},
+            "messages": [
+                {"role": "system", "content": instructions},
+                {"role": "user", "content": context},
+            ],
+        },
+        ensure_ascii=True,
+        separators=(",", ":"),
+    ).encode("ascii")
+    if len(payload) > _MAX_REQUEST_BYTES:
+        raise ProductionModelFailure(ModelFailureCode.REQUEST_LIMIT)
+    return payload
 
 
 def _decode[T: BaseModel](

@@ -9035,6 +9035,228 @@ async def test_production_model_reservations_hold_across_worker_replacement(
 
 @pytest.mark.anyio
 @pytest.mark.parametrize(
+    "scenario",
+    [
+        "success",
+        "scope",
+        "prompt",
+        "budget",
+        "overrun",
+        "refusal",
+        "cancel",
+        "audit",
+        "expired",
+        "quarantined",
+    ],
+)
+async def test_production_model_invocation_commits_before_dispatch(
+    engine: AsyncEngine, scenario: str
+) -> None:
+    from httpx import MockTransport, Response
+    from httpx import Request as ProviderRequest
+    from pydantic import BaseModel, ConfigDict, SecretStr
+
+    from agentops_incident_commander.infrastructure.persistence.models import (
+        ModelCallBudgetReservationRow,
+    )
+    from agentops_incident_commander.infrastructure.production_model import (
+        DeepSeekDiagnosisTransport,
+        ProductionModelFailure,
+    )
+    from agentops_incident_commander.infrastructure.production_model_invoker import (
+        AuditedProposal,
+        DeepSeekRateCard,
+        ProductionDiagnosisModelInvoker,
+    )
+    from agentops_incident_commander.workflows import node_operation_id
+
+    class Proposal(BaseModel):
+        model_config = ConfigDict(extra="forbid", strict=True)
+        target: str
+
+    incident_id = f"production-model-{scenario}"
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    await add_incident(engine, incident_id, tenant="tenant-1")
+    definition = replace(
+        prompt_definition("2.0.0", "Return only a JSON object with target."),
+        model_parameters=PromptModelParameters("deepseek", "deepseek-flash", 0, 10_000, 32),
+        schema_compatibility=PromptSchemaCompatibility(
+            SemanticVersion("1.0.0"), SemanticVersion("1.0.0")
+        ),
+    )
+    prompt = await activate_prompt_for_model_call(
+        sessions, audit_prefix=incident_id, definition=definition
+    )
+    evidence_tenant, evidence_incident = "tenant-1", incident_id
+    if scenario == "scope":
+        evidence_tenant, evidence_incident = "foreign-tenant", "foreign-evidence-incident"
+        await add_incident(engine, evidence_incident, tenant=evidence_tenant)
+    evidence = replace(
+        evidence_record(tenant=evidence_tenant, incident=evidence_incident),
+        expires_at=NOW + timedelta(days=1)
+        if scenario == "expired"
+        else datetime.now(UTC) + timedelta(hours=1),
+        prompt_injection_status=PromptInjectionStatus.QUARANTINED
+        if scenario == "quarantined"
+        else PromptInjectionStatus.NONE,
+    )
+    async with sessions.begin() as session:
+        await EvidenceRepository(session).add(
+            evidence, evidence_artifact(tenant=evidence_tenant, incident=evidence_incident)
+        )
+    state = diagnosis_state(run=incident_id)
+    state = state.model_copy(
+        update={
+            "tenant_id": "tenant-1",
+            "incident_id": incident_id,
+            "evidence_ids": (evidence.id.value,),
+            "prompt": GraphPromptReference(
+                prompt_id=prompt.prompt_id.value,
+                version=prompt.version.value,
+                content_fingerprint="0" * 64
+                if scenario == "prompt"
+                else prompt.content_fingerprint.value,
+            ),
+            "budgets": state.budgets.model_copy(
+                update={
+                    "max_tokens": 20 if scenario == "budget" else 8_000,
+                    "max_cost_nanounits": 8_000,
+                }
+            ),
+        }
+    )
+    operation = node_operation_id(state, "plan")
+    call_id = f"model-{operation}"
+    sent = 0
+
+    async def receive(request: ProviderRequest) -> Response:
+        nonlocal sent
+        sent += 1
+        async with sessions() as session:
+            trace = await session.get(ModelCallTraceRow, call_id)
+            reservation = await session.get(ModelCallBudgetReservationRow, call_id)
+            assert trace is not None and trace.status == ModelCallStatus.STARTED.value
+            assert (
+                reservation is not None
+                and trace.request_hash == hashlib.sha256(request.content).hexdigest()
+            )
+            event = await session.scalar(
+                select(AuditEventRow).where(
+                    AuditEventRow.target_id == call_id,
+                    AuditEventRow.event_type == "model.call_started",
+                )
+            )
+            assert event is not None
+        payload = json.loads(request.content)
+        assert payload["messages"][0]["content"] == prompt.content
+        context = json.loads(payload["messages"][1]["content"])
+        assert (
+            context["incident_id"] == incident_id
+            and context["observations"][0]["id"] == evidence.id.value
+        )
+        assert "artifact" not in payload["messages"][1]["content"] and "tools" not in payload
+        if scenario == "cancel":
+            raise asyncio.CancelledError
+        tokens = reservation.max_input_tokens + 1 if scenario == "overrun" else 20
+        return Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [
+                    {
+                        "finish_reason": "content_filter" if scenario == "refusal" else "stop",
+                        "message": {"role": "assistant", "content": '{"target":"orders"}'},
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": tokens,
+                    "prompt_cache_hit_tokens": 4,
+                    "completion_tokens": 5,
+                    "total_tokens": tokens + 5,
+                },
+            },
+        )
+
+    transport = DeepSeekDiagnosisTransport(
+        SecretStr("fixture-secret"), transport=MockTransport(receive)
+    )
+    rates = DeepSeekRateCard(SemanticVersion("1.0.0"), 1_000_000, 500_000, 2_000_000)
+    invoker = ProductionDiagnosisModelInvoker(
+        sessions, transport, rates, RecordingControlPlaneObserver()
+    )
+
+    async def invoke() -> AuditedProposal[Proposal]:
+        return await invoker.invoke(
+            state,
+            node="plan",
+            operation_id=operation,
+            output_schema=Proposal,
+            output_version=SemanticVersion("1.0.0"),
+        )
+
+    if scenario in ("scope", "prompt", "budget", "expired", "quarantined"):
+        with pytest.raises(InvalidDomainValueError):
+            await invoke()
+        assert sent == 0
+    elif scenario in ("refusal", "overrun"):
+        with pytest.raises(ProductionModelFailure, match=r"MODEL_REFUSED|BUDGET_OVERRUN"):
+            await invoke()
+    elif scenario == "cancel":
+        with pytest.raises(asyncio.CancelledError):
+            await invoke()
+    elif scenario == "audit":
+        async with engine.begin() as connection:
+            await connection.exec_driver_sql(
+                "ALTER TABLE model_call_traces ADD CONSTRAINT test_finish_guard "
+                "CHECK (status <> 'SUCCEEDED')"
+            )
+        try:
+            with pytest.raises(IntegrityError):
+                await invoke()
+        finally:
+            async with engine.begin() as connection:
+                await connection.exec_driver_sql(
+                    "ALTER TABLE model_call_traces DROP CONSTRAINT test_finish_guard"
+                )
+    else:
+        result = await invoke()
+        assert result.proposal.target == "orders"
+        assert result.trace.metering is not None and result.trace.metering.cost is not None
+        assert result.trace.metering.cost.amount_nanounits == 28
+        with pytest.raises(InvalidDomainValueError, match="already attempted"):
+            await invoke()
+        replacement = ProductionDiagnosisModelInvoker(
+            sessions, transport, replace(rates, output=3_000_000), RecordingControlPlaneObserver()
+        )
+        replanning_state = state.model_copy(update={"checkpoint_sequence": 8})
+        with pytest.raises(InvalidDomainValueError, match="policy does not match"):
+            await replacement.invoke(
+                replanning_state,
+                node="plan",
+                operation_id=node_operation_id(replanning_state, "plan"),
+                output_schema=Proposal,
+                output_version=SemanticVersion("1.0.0"),
+            )
+
+    async with sessions() as session:
+        row = await session.get(ModelCallTraceRow, call_id)
+        if sent == 0:
+            assert row is None
+        else:
+            assert sent == 1 and row is not None
+            expected = {"success": "SUCCEEDED", "refusal": "REFUSED", "audit": "STARTED"}
+            assert row.status == expected.get(scenario, "FAILED")
+            finished = await session.scalar(
+                select(AuditEventRow).where(
+                    AuditEventRow.target_id == call_id,
+                    AuditEventRow.event_type == "model.call_finished",
+                )
+            )
+            assert (finished is None) == (scenario == "audit")
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
     "anyio_backend", [("asyncio", {"loop_factory": asyncio.SelectorEventLoop})], indirect=True
 )
 @pytest.mark.parametrize(

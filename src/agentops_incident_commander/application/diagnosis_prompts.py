@@ -33,6 +33,11 @@ class ApprovedDiagnosisPromptResolver:
     async def require_approved(
         self, state: DiagnosisGraphState, *, node_name: str, operation_id: str
     ) -> None:
+        await self.resolve_approved(state, node_name=node_name, operation_id=operation_id)
+
+    async def resolve_approved(
+        self, state: DiagnosisGraphState, *, node_name: str, operation_id: str
+    ) -> PromptDefinition:
         if not isinstance(state, DiagnosisGraphState):
             raise InvalidDomainValueError("Diagnosis Prompt resolution requires graph state")
         if node_name not in DIAGNOSIS_NODE_NAMES:
@@ -57,3 +62,4 @@ class ApprovedDiagnosisPromptResolver:
             raise InvalidDomainValueError("Diagnosis Prompt purpose is not DIAGNOSIS")
         if definition.content_fingerprint.value != reference.content_fingerprint:
             raise InvalidDomainValueError("Diagnosis Prompt fingerprint does not match graph state")
+        return definition

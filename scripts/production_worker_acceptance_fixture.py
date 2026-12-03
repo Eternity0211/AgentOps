@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import os
 import signal
 from collections.abc import AsyncIterator
@@ -42,6 +43,11 @@ from agentops_incident_commander.workflows import (
 )
 
 CRASH_EXIT = 75
+
+
+async def _stop_on_deadline() -> None:
+    await asyncio.sleep(60)
+    signal.raise_signal(signal.SIGTERM)
 
 
 def _initial(request: InvestigationRunRequest) -> DiagnosisGraphState:
@@ -148,6 +154,7 @@ async def open_runtime(settings: WorkerSettings) -> AsyncIterator[CheckpointedIn
     if mode not in ("crash", "resume") or settings.recovery_mutation_enabled:
         raise RuntimeError("invalid acceptance worker mode")
     crash = mode == "crash"
+    deadline = asyncio.create_task(_stop_on_deadline())
     engine = create_async_engine(settings.database_url)
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     initial: DiagnosisGraphState | None = None
@@ -183,6 +190,8 @@ async def open_runtime(settings: WorkerSettings) -> AsyncIterator[CheckpointedIn
                 ):
                     raise RuntimeError("acceptance worker did not persist the handoff checkpoint")
     finally:
+        deadline.cancel()
+        await asyncio.gather(deadline, return_exceptions=True)
         await engine.dispose()
 
 

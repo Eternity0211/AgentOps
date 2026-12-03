@@ -159,6 +159,24 @@ the same workflow ceilings and cannot mix reserved and legacy calls in a workflo
 usage exceeds a reservation, later starts fail closed. The runtime role can insert and read
 reservations. Migration administration retains authority to mutate the table.
 
+`ProductionDiagnosisModelInvoker` binds these pieces for the Planning and Hypothesis graph
+nodes. It resolves the exact active, tenant-owned Prompt, then re-reads Evidence references for
+that tenant and incident. Its current request context carries Evidence IDs, source types, and
+observation windows. Raw Artifacts, telemetry summaries, and evaluation data are excluded from
+this transport. The trusted runtime must still supply the remaining evidence and tool ports.
+
+Configure `DeepSeekRateCard` from reviewed deployment pricing. The version and integer USD
+prices bind the workflow budget policy. The invoker estimates input tokens from exact prepared
+request bytes plus framing and reserves that estimate with the approved output cap. Provider
+usage replaces the estimate in terminal metering. It is checked against the reservation before a
+proposal can be used. Usage overrun keeps actual metering and stops later starts for the workflow.
+The trace stores the exact request hash and a typed response hash. A deterministic operation ID
+prevents a replacement Worker from sending the same logical request again. If a crash left only
+the start record, the reservation remains spent and the operation requires workflow failure
+handling. This adapter does not reconstruct a previously returned proposal from a hash.
+Diagnosis runs use synchronous checkpoint durability so each node starts only after the prior
+checkpoint is committed. This protects the resume boundary before a new provider call.
+
 ## Reproducible local browser acceptance
 
 After installing the locked Python and console dependencies plus Chromium, run:

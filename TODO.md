@@ -392,6 +392,18 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
     - Result: 75 process and lease-source unit cases and seven PostgreSQL integration cases pass.
       The scoped Worker leases its own pending job and routes its own expired final lease without
       changing a foreign tenant's queued or leased records or another job schema's final lease.
+  - [x] P14C5v: compose the production Diagnosis graph services and initial leased state.
+    - Acceptance: bind all graph effects to the production planner, read gateway, Evidence writer,
+      report review, Prompt Registry, and diagnosis progress. Initialize solely from the leased
+      scope, deployed limits, and active Diagnosis Prompt. Persist an exact, replayable handoff
+      audit before the graph acknowledges a human handoff.
+    - Test plan: run the real graph over PostgreSQL with controlled provider and telemetry adapters.
+      Verify terminal routes, same-lease replay, approved Prompt denial, and foreign-scope denial.
+    - Result: 46 focused PostgreSQL integration cases and 133 unit cases pass. The composed graph
+      persists log and metric Evidence, reaches both the Gate pass and manual handoff checkpoints,
+      and replays without another model or tool call. An altered handoff with the same operation
+      ID fails the audit binding check. The new services module has 100% statement and branch
+      coverage from the real PostgreSQL graph and handoff contention tests.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

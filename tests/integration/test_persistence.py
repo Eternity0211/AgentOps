@@ -11440,7 +11440,7 @@ async def test_production_diagnosis_review(
     now = datetime.now(UTC)
     expiry = now + timedelta(minutes=30)
     checkpoint_ids = ("review-log", "review-metric")
-    observations = (
+    observations: tuple[tuple[EvidenceSourceType, str, str, dict[str, object]], ...] = (
         (
             EvidenceSourceType.LOG,
             "query_logs",
@@ -11662,3 +11662,309 @@ async def test_production_diagnosis_review(
             "missing": [],
             "refused": [],
         }[scenario]
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "anyio_backend", [("asyncio", {"loop_factory": asyncio.SelectorEventLoop})], indirect=True
+)
+@pytest.mark.parametrize("handoff", [False, True], ids=["pass", "handoff"])
+async def test_production_diagnosis_services_run_and_resume_graph(
+    engine: AsyncEngine, tmp_path: Path, handoff: bool
+) -> None:
+    from httpx import MockTransport, Response
+    from httpx import Request as ProviderRequest
+    from pydantic import SecretStr
+
+    from agentops_incident_commander.application.investigation_job import InvestigationRunRequest
+    from agentops_incident_commander.infrastructure.checkpoints import (
+        DiagnosisCheckpointIdentity,
+        checkpoint_connection_url,
+        postgres_diagnosis_checkpointer,
+    )
+    from agentops_incident_commander.infrastructure.diagnosis_runtime import DiagnosisWorkflowRunner
+    from agentops_incident_commander.infrastructure.production_diagnosis_evidence import (
+        ProductionDiagnosisEvidenceWriter,
+    )
+    from agentops_incident_commander.infrastructure.production_diagnosis_services import (
+        ProductionDiagnosisServices,
+    )
+    from agentops_incident_commander.infrastructure.production_model import (
+        DeepSeekDiagnosisTransport,
+    )
+    from agentops_incident_commander.infrastructure.production_model_invoker import (
+        DeepSeekRateCard,
+        ProductionDiagnosisModelInvoker,
+    )
+    from agentops_incident_commander.infrastructure.production_planning_context import (
+        ProductionInvestigationScope,
+    )
+    from agentops_incident_commander.infrastructure.tool_adapters import (
+        query_logs_definition,
+        query_metrics_definition,
+    )
+    from agentops_incident_commander.workflows import build_diagnosis_graph, node_operation_id
+
+    sessions = async_sessionmaker(engine, expire_on_commit=False)
+    now = datetime.now(UTC).replace(microsecond=0)
+    tenant = TenantId("tenant-1")
+    case_id = "production-graph-handoff" if handoff else "production-graph-pass"
+    incident = await add_incident(engine, case_id, tenant=tenant.value, opened_at=now)
+    prompt = await activate_prompt_for_model_call(
+        sessions,
+        audit_prefix=case_id,
+        definition=replace(
+            prompt_definition("2.0.0", "Return structured plan and diagnosis JSON."),
+            model_parameters=PromptModelParameters("deepseek", "deepseek-flash", 0, 10_000, 32),
+            schema_compatibility=PromptSchemaCompatibility(
+                SemanticVersion("1.2.0"), SemanticVersion("1.0.0")
+            ),
+        ),
+    )
+    query = {
+        "service": "orders",
+        "environment": "production",
+        "start": (now - timedelta(minutes=5)).isoformat(),
+        "end": now.isoformat(),
+        "minimum_severity": "ERROR",
+        "contains": "timeout",
+        "limit": 10,
+    }
+    nodes: list[str] = []
+    calls: list[ToolCallId] = []
+    metric_query = {
+        "service": query["service"],
+        "environment": query["environment"],
+        "start": query["start"],
+        "end": query["end"],
+        "metric": "http_request_error_rate",
+        "step_seconds": 60,
+    }
+
+    def respond(request: ProviderRequest) -> Response:
+        context = json.loads(json.loads(request.content)["messages"][1]["content"])
+        node = context["node"]
+        nodes.append(node)
+        if node == "plan":
+            assert context["observations"] == []
+            proposal = {
+                "plan": {
+                    "schema_version": "1.0.0",
+                    "plan_id": "production-graph-plan",
+                    "summary": "Check Orders timeouts.",
+                    "steps": [
+                        {
+                            "step_id": "read-errors",
+                            "objective": "Check error logs for timeouts.",
+                            "expected_source": "LOG",
+                            "parallel_group": 0,
+                        },
+                        {
+                            "step_id": "read-error-rate",
+                            "objective": "Check the error rate over the same window.",
+                            "expected_source": "METRIC",
+                            "parallel_group": 0,
+                        },
+                    ],
+                },
+                "tool_calls": [
+                    {
+                        "step_id": "read-errors",
+                        "tool_name": "query_logs",
+                        "tool_version": "1.0.0",
+                        "arguments": query,
+                    },
+                    {
+                        "step_id": "read-error-rate",
+                        "tool_name": "query_metrics",
+                        "tool_version": "1.0.0",
+                        "arguments": metric_query,
+                    },
+                ],
+            }
+        else:
+            assert node == "hypothesis"
+            observations = context["observations"]
+            assert len(observations) == 2
+            assert {"ERROR": 1} in [
+                observation["summary"].get("severity_counts") for observation in observations
+            ]
+            proposal = {
+                "schema_version": "1.0.0",
+                "incident_id": incident.id.value,
+                "disposition": "REFUSED" if handoff else "CANDIDATES",
+                "explanation": "Reviewed the order telemetry for the incident window.",
+                "candidates": []
+                if handoff
+                else [
+                    {
+                        "candidate_id": "timeout-candidate",
+                        "rank": 1,
+                        "statement": "Orders timeouts coincide with elevated error rates.",
+                        "supporting_evidence_ids": [entry["id"] for entry in observations],
+                        "counter_evidence_treatment": "NOT_APPLICABLE",
+                        "uncertainty": "The specific dependency is unknown.",
+                        "confidence_basis_points": 9000,
+                    }
+                ],
+            }
+        return Response(
+            200,
+            json={
+                "model": "deepseek-flash",
+                "choices": [
+                    {
+                        "finish_reason": "stop",
+                        "message": {"role": "assistant", "content": json.dumps(proposal)},
+                    }
+                ],
+                "usage": {
+                    "prompt_tokens": 20,
+                    "prompt_cache_hit_tokens": 4,
+                    "completion_tokens": 5,
+                    "total_tokens": 25,
+                },
+            },
+        )
+
+    class FixtureTelemetry:
+        async def invoke(
+            self, context: ToolAdapterContext, arguments: Mapping[str, Any]
+        ) -> Mapping[str, Any]:
+            assert context.tenant_id == tenant and context.incident_id == incident.id
+            calls.append(context.call_id)
+            if "metric" in arguments:
+                return {
+                    "schema_version": "1.0.0",
+                    "source": "prometheus",
+                    "query": dict(arguments),
+                    "complete_window": True,
+                    "records_dropped": 0,
+                    "samples": [
+                        {
+                            "observed_at": arguments["start"],
+                            "value": 0.25,
+                            "labels": {"service": "orders", "environment": "production"},
+                        }
+                    ],
+                }
+            return {
+                "schema_version": "1.0.0",
+                "source": "loki",
+                "query": dict(arguments),
+                "complete_window": True,
+                "records_dropped": 0,
+                "records": [
+                    {
+                        "observed_at": arguments["start"],
+                        "severity": "ERROR",
+                        "message": "Orders timed out",
+                        "labels": {"service": "orders", "environment": "production"},
+                    }
+                ],
+            }
+
+        async def append(self, event: AuditEvent) -> object:
+            async with sessions.begin() as session:
+                return await AuditRepository(session).append(event)
+
+    storage = LocalArtifactStorage(tmp_path / "artifacts")
+    tools = (query_logs_definition(), query_metrics_definition())
+    fixture_telemetry = FixtureTelemetry()
+    audit_ids = count(1)
+    gateway = ToolGateway(
+        ToolRegistry(tools),
+        {tool.identity: fixture_telemetry for tool in tools},
+        fixture_telemetry,
+        audit_id_factory=lambda: f"{case_id}-tool-{next(audit_ids)}",
+    )
+    scope = ProductionInvestigationScope(tenant, "production", frozenset({"orders"}))
+    invoker = ProductionDiagnosisModelInvoker(
+        sessions,
+        DeepSeekDiagnosisTransport(SecretStr("fixture-secret"), transport=MockTransport(respond)),
+        DeepSeekRateCard(SemanticVersion("1.0.0"), 1_000_000, 500_000, 2_000_000),
+        RecordingControlPlaneObserver(),
+        artifact_storage=storage,
+        gateway=gateway,
+        investigation_scope=scope,
+    )
+    writer = ProductionDiagnosisEvidenceWriter(
+        sessions, storage, artifact_locator=storage.locator, encrypted=False, lineage_key=b"l" * 32
+    )
+    services = ProductionDiagnosisServices(sessions, invoker, storage, writer)
+    request = InvestigationRunRequest(
+        JobId(f"{case_id}-job"),
+        tenant,
+        incident.id,
+        WorkflowRunId(f"{case_id}-run"),
+        CorrelationId(f"{case_id}-correlation"),
+        CausationId(f"{case_id}-command"),
+        attempt=1,
+    )
+    budgets = diagnosis_state().budgets.model_copy(
+        update={"max_tokens": 8_000, "max_cost_nanounits": 8_000}
+    )
+    with pytest.raises(InvalidDomainValueError, match="outside the deployment scope"):
+        await services.initial_state(
+            replace(request, tenant_id=TenantId("foreign")),
+            prompt_id=prompt.prompt_id,
+            budgets=budgets,
+        )
+    with pytest.raises(InvalidDomainValueError, match="Prompt is unavailable"):
+        await services.initial_state(request, prompt_id=PromptId("unregistered"), budgets=budgets)
+    initial = await services.initial_state(request, prompt_id=prompt.prompt_id, budgets=budgets)
+    assert initial.phase is GraphPhase.CONTEXT_LOADING and initial.checkpoint_sequence == 0
+    with pytest.raises(InvalidDomainValueError, match="operation does not match"):
+        await services.load_context(initial, operation_id="wrong-operation")
+    with pytest.raises(InvalidDomainValueError, match="operation does not match"):
+        await services.record_handoff(
+            initial, operation_id=node_operation_id(initial, "human_handoff")
+        )
+    connection_url = checkpoint_connection_url(engine.url.render_as_string(hide_password=False))
+    async with postgres_diagnosis_checkpointer(connection_url) as saver:
+        graph = build_diagnosis_graph(checkpointer=saver)
+        runner = DiagnosisWorkflowRunner(graph)
+        result = await runner.run_or_resume(initial, services.context())
+        assert result.state.phase is (GraphPhase.HUMAN_HANDOFF if handoff else GraphPhase.COMPLETE)
+        assert len(result.state.evidence_ids) == 2
+        replacement_services = ProductionDiagnosisServices(sessions, invoker, storage, writer)
+        replay = await runner.run_or_resume(initial, replacement_services.context())
+        assert replay.resumed and replay.state == result.state
+        if handoff:
+            history = [
+                snapshot
+                async for snapshot in graph.aget_state_history(
+                    DiagnosisCheckpointIdentity.from_state(initial).config(), limit=2
+                )
+            ]
+            preceding = next(
+                snapshot for snapshot in history if snapshot.next == ("human_handoff",)
+            )
+            before_handoff = DiagnosisGraphState.model_validate(preceding.values)
+            handoff_operation = node_operation_id(before_handoff, "human_handoff")
+            lock = int.from_bytes(
+                hashlib.sha256(f"diagnosis-handoff-{handoff_operation}".encode()).digest()[:8],
+                "big",
+                signed=True,
+            )
+            async with sessions.begin() as session:
+                await session.execute(text("SELECT pg_advisory_xact_lock(:key)"), {"key": lock})
+                with pytest.raises(InvalidDomainValueError, match="handoff commit is busy"):
+                    await replacement_services.record_handoff(
+                        before_handoff, operation_id=handoff_operation
+                    )
+            await replacement_services.record_handoff(
+                before_handoff, operation_id=handoff_operation
+            )
+            changed_handoff = before_handoff.model_copy(update={"error_code": "REPLACEMENT_CAUSE"})
+            with pytest.raises(InvalidDomainValueError, match="audit binding"):
+                await replacement_services.record_handoff(
+                    changed_handoff, operation_id=handoff_operation
+                )
+    assert nodes == ["plan", "hypothesis"] and len(calls) == 2
+    async with sessions() as session:
+        events = await AuditRepository(session).by_correlation(request.correlation_id)
+        handoffs = [item.event for item in events if item.event.type == "diagnosis.handed_off"]
+        assert [event.target.id.value for event in handoffs] == (
+            [incident.id.value] if handoff else []
+        )

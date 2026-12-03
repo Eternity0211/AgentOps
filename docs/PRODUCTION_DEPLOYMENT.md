@@ -247,6 +247,13 @@ reservation and is never dispatched again automatically. A replayed route record
 historical evaluation, and any downstream write authority must validate its own current
 requirements.
 
+`ProductionDiagnosisServices` binds these components to the checkpointed graph. The initial
+state includes the leased Job's immutable scope, configured budget limits, and the exact active
+tenant Prompt reference. Context loading verifies the Incident belongs to the configured tenant
+and service allowlist. The graph uses PostgreSQL for its progress projection and commits a
+hash-bound audit event for a manual handoff before acknowledging that graph step. This service
+composition is read-only toward the diagnosed system.
+
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
 approved service/environment pairs, and optional bearer credential in trusted Worker startup.

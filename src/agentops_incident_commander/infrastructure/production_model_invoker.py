@@ -144,6 +144,10 @@ class ProductionDiagnosisModelInvoker:
         self._artifacts = artifact_storage
         self._planning_context = ProductionPlanningContext(sessions, gateway, investigation_scope)
 
+    @property
+    def planning_context(self) -> ProductionPlanningContext:
+        return self._planning_context
+
     async def invoke[T: BaseModel](
         self,
         state: DiagnosisGraphState,

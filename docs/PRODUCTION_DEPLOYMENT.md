@@ -181,6 +181,15 @@ The catalog is request context for proposing typed plans. Dispatch still require
 plan compilation and Tool Gateway validation. A missing Incident, unapproved service, exhausted
 step budget or empty Planning catalog fails before model reservation and provider dispatch.
 
+`ProductionDiagnosisPlanner` validates versioned model proposals against the exact advertised
+catalog, the Incident's approved service and window scope, and remaining budgets. It normalizes UTC
+window arguments before checking query fingerprints. Migration `20261203_0027` adds the
+`diagnosis_plan_effects` table. A committed row binds the vetted typed proposal to the successful
+model call and to a separate hash-only audit event. A replacement planner at the same operation
+verifies both bindings and recompiles before returning the same tool call references. If the model
+call already completed and the plan transaction never committed, the existing reservation blocks
+another provider request. The migration owner applies the runtime grants after migration.
+
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
 approved service/environment pairs, and optional bearer credential in trusted Worker startup.

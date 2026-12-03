@@ -17,6 +17,7 @@ from sqlalchemy import (
     Index,
     Integer,
     String,
+    Text,
     UniqueConstraint,
 )
 from sqlalchemy import (
@@ -1336,6 +1337,24 @@ class ModelCallBudgetReservationRow(Base):
     max_input_tokens: Mapped[int] = mapped_column(BigInteger, nullable=False)
     max_cost_nanounits: Mapped[int] = mapped_column(BigInteger, nullable=False)
     policy_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
+
+
+class DiagnosisPlanEffectRow(Base):
+    """Committed typed Planning output guarded by a separate hash-only AuditEvent."""
+
+    __tablename__ = "diagnosis_plan_effects"
+    __table_args__ = (
+        CheckConstraint(
+            "octet_length(proposal_json) BETWEEN 1 AND 131072", name="ck_plan_effect_payload_size"
+        ),
+        CheckConstraint(
+            "compiled_fingerprint ~ '^[0-9a-f]{64}$'", name="ck_plan_effect_fingerprint"
+        ),
+    )
+
+    call_id: Mapped[str] = mapped_column(ForeignKey("model_call_traces.id"), primary_key=True)
+    proposal_json: Mapped[str] = mapped_column(Text, nullable=False)
+    compiled_fingerprint: Mapped[str] = mapped_column(String(64), nullable=False)
 
 
 class DiagnosisProgressRow(Base):

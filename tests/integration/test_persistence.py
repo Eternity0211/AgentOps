@@ -9057,6 +9057,15 @@ async def test_production_model_reservations_hold_across_worker_replacement(
         "unknown_service",
         "empty_catalog",
         "exhausted_steps",
+        "durable_plan",
+        "changed_plan",
+        "changed_fingerprint",
+        "missing_effect",
+        "plan_transaction",
+        "bad_source",
+        "bad_service",
+        "bad_window",
+        "repeated_read",
     ],
 )
 async def test_production_model_invocation_commits_before_dispatch(
@@ -9066,9 +9075,17 @@ async def test_production_model_invocation_commits_before_dispatch(
     from httpx import Request as ProviderRequest
     from pydantic import BaseModel, ConfigDict, SecretStr
 
+    from agentops_incident_commander.application.planning import (
+        ProposedToolCall,
+        tool_query_fingerprint,
+    )
     from agentops_incident_commander.domain.tools import ToolVersionRange
     from agentops_incident_commander.infrastructure.persistence.models import (
+        DiagnosisPlanEffectRow,
         ModelCallBudgetReservationRow,
+    )
+    from agentops_incident_commander.infrastructure.production_diagnosis_planner import (
+        ProductionDiagnosisPlanner,
     )
     from agentops_incident_commander.infrastructure.production_model import (
         DeepSeekDiagnosisTransport,
@@ -9193,6 +9210,59 @@ async def test_production_model_invocation_commits_before_dispatch(
     call_id = f"model-{operation}"
     sent = 0
 
+    plan_scenarios = {
+        "durable_plan",
+        "changed_plan",
+        "changed_fingerprint",
+        "missing_effect",
+        "plan_transaction",
+        "bad_source",
+        "bad_service",
+        "bad_window",
+        "repeated_read",
+    }
+    end = NOW.replace(microsecond=0)
+    arguments: dict[str, object] = {
+        "service": "unknown" if scenario == "bad_service" else "orders",
+        "environment": "production",
+        "start": (end - timedelta(minutes=16 if scenario == "bad_window" else 5)).isoformat(),
+        "end": end.isoformat(),
+        "minimum_severity": "ERROR",
+        "contains": "timeout",
+        "limit": 10,
+    }
+    if scenario == "repeated_read":
+        query = ProposedToolCall.from_mapping(
+            "older-step", "query_logs", SemanticVersion("1.0.0"), arguments
+        )
+        state = state.model_copy(
+            update={"tool_query_fingerprints": (tool_query_fingerprint(query),)}
+        )
+        arguments["start"] = (end - timedelta(minutes=5)).isoformat().replace("+00:00", "Z")
+    plan_payload = {
+        "plan": {
+            "schema_version": "1.0.0",
+            "plan_id": "production-plan",
+            "summary": "Check scoped errors",
+            "steps": [
+                {
+                    "step_id": "read-errors",
+                    "objective": "Check order timeouts",
+                    "expected_source": "TRACE" if scenario == "bad_source" else "LOG",
+                    "parallel_group": 0,
+                },
+            ],
+        },
+        "tool_calls": [
+            {
+                "step_id": "read-errors",
+                "tool_name": "query_logs",
+                "tool_version": "1.0.0",
+                "arguments": arguments,
+            },
+        ],
+    }
+
     log_tool = query_logs_definition()
     tools = (
         log_tool,
@@ -9305,7 +9375,12 @@ async def test_production_model_invocation_commits_before_dispatch(
                 "choices": [
                     {
                         "finish_reason": "content_filter" if scenario == "refusal" else "stop",
-                        "message": {"role": "assistant", "content": '{"target":"orders"}'},
+                        "message": {
+                            "role": "assistant",
+                            "content": json.dumps(plan_payload)
+                            if scenario in plan_scenarios
+                            else '{"target":"orders"}',
+                        },
                     }
                 ],
                 "usage": {
@@ -9340,7 +9415,88 @@ async def test_production_model_invocation_commits_before_dispatch(
             output_version=SemanticVersion("1.0.0"),
         )
 
-    if scenario in (
+    if scenario in plan_scenarios:
+        from sqlalchemy import delete, update
+
+        planner = ProductionDiagnosisPlanner(sessions, invoker)
+        compile_denials = {
+            "bad_source": "does not match the step source",
+            "bad_service": "outside the service scope",
+            "bad_window": "outside the Incident window",
+            "repeated_read": "repeats an equivalent tool query",
+        }
+        if scenario == "plan_transaction":
+            async with engine.begin() as connection:
+                await connection.exec_driver_sql(
+                    "ALTER TABLE diagnosis_plan_effects ADD CONSTRAINT test_plan_guard "
+                    "CHECK (false)"
+                )
+            try:
+                with pytest.raises(IntegrityError):
+                    await planner.plan(state, operation_id=operation)
+            finally:
+                async with engine.begin() as connection:
+                    await connection.exec_driver_sql(
+                        "ALTER TABLE diagnosis_plan_effects DROP CONSTRAINT test_plan_guard"
+                    )
+            async with sessions() as session:
+                assert await session.get(DiagnosisPlanEffectRow, call_id) is None
+                audit = await session.scalar(
+                    select(AuditEventRow).where(
+                        AuditEventRow.event_type == "diagnosis.plan_compiled",
+                        AuditEventRow.target_id == call_id,
+                    )
+                )
+                assert audit is None
+        elif scenario in compile_denials:
+            with pytest.raises(InvalidDomainValueError, match=compile_denials[scenario]):
+                await planner.plan(state, operation_id=operation)
+            async with sessions() as session:
+                assert await session.get(DiagnosisPlanEffectRow, call_id) is None
+        else:
+            planned = await planner.plan(state, operation_id=operation)
+            assert planned.model_call_id == call_id and planned.used_steps == 1
+            assert planned.model_tokens == 25 and planned.cost_nanounits == 28
+            assert planned.calls[0].tool_name == "query_logs"
+            async with sessions.begin() as session:
+                effect = await session.get(DiagnosisPlanEffectRow, call_id)
+                assert effect is not None
+                audit = await session.scalar(
+                    select(AuditEventRow).where(
+                        AuditEventRow.event_type == "diagnosis.plan_compiled",
+                        AuditEventRow.target_id == call_id,
+                    )
+                )
+                assert audit is not None and audit.result_hash == effect.compiled_fingerprint
+                if scenario == "changed_plan":
+                    effect.proposal_json = effect.proposal_json.replace(
+                        "Check scoped errors", "Changed proposal"
+                    )
+                elif scenario == "changed_fingerprint":
+                    await session.execute(
+                        update(DiagnosisPlanEffectRow)
+                        .where(DiagnosisPlanEffectRow.call_id == call_id)
+                        .values(compiled_fingerprint="a" * 64)
+                    )
+                elif scenario == "missing_effect":
+                    await session.execute(
+                        delete(DiagnosisPlanEffectRow).where(
+                            DiagnosisPlanEffectRow.call_id == call_id
+                        )
+                    )
+            replacement_planner = ProductionDiagnosisPlanner(async_sessionmaker(engine), invoker)
+            if scenario == "durable_plan":
+                assert await replacement_planner.plan(state, operation_id=operation) == planned
+            else:
+                message = {
+                    "changed_plan": "does not match a successful model trace",
+                    "changed_fingerprint": "audit binding does not match",
+                    "missing_effect": "already attempted",
+                }[scenario]
+                with pytest.raises(InvalidDomainValueError, match=message):
+                    await replacement_planner.plan(state, operation_id=operation)
+        assert sent == 1
+    elif scenario in (
         "scope",
         "prompt",
         "budget",
@@ -9425,7 +9581,9 @@ async def test_production_model_invocation_commits_before_dispatch(
                 "refusal": "REFUSED",
                 "audit": "STARTED",
             }
-            assert row.status == expected.get(scenario, "FAILED")
+            assert row.status == (
+                "SUCCEEDED" if scenario in plan_scenarios else expected.get(scenario, "FAILED")
+            )
             finished = await session.scalar(
                 select(AuditEventRow).where(
                     AuditEventRow.target_id == call_id,

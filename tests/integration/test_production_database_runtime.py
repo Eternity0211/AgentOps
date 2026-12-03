@@ -73,6 +73,10 @@ async def _assert_runtime_authority(owner_url: str, runtime_url: str) -> None:
                         "has_table_privilege(:role, 'checkpoint_migrations', 'UPDATE'), "
                         "has_table_privilege(:role, 'model_call_budget_reservations', 'INSERT'), "
                         "has_table_privilege(:role, 'model_call_budget_reservations', 'UPDATE'), "
+                        "has_table_privilege(:role, 'diagnosis_plan_effects', 'SELECT'), "
+                        "has_table_privilege(:role, 'diagnosis_plan_effects', 'INSERT'), "
+                        "has_table_privilege(:role, 'diagnosis_plan_effects', 'UPDATE'), "
+                        "has_table_privilege(:role, 'diagnosis_plan_effects', 'DELETE'), "
                         "has_schema_privilege(:role, 'public', 'CREATE')"
                     ),
                     {"role": RUNTIME_ROLE},
@@ -88,6 +92,10 @@ async def _assert_runtime_authority(owner_url: str, runtime_url: str) -> None:
                 True,
                 False,
                 True,
+                False,
+                True,
+                True,
+                False,
                 False,
                 False,
             )

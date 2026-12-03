@@ -73,6 +73,16 @@ class ProposedToolCall:
         value: dict[str, object] = json.loads(self.arguments_json)
         return value
 
+    @classmethod
+    def from_mapping(
+        cls,
+        step_id: str,
+        tool_name: str,
+        tool_version: SemanticVersion,
+        arguments: dict[str, object],
+    ) -> ProposedToolCall:
+        return cls(step_id, tool_name, tool_version, _canonical(arguments))
+
 
 @dataclass(frozen=True, slots=True)
 class CompiledToolCall:

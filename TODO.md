@@ -319,6 +319,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
     - Result: input `1.2.0` provides a stable Incident scope and a Planning-only tool catalog.
       Twenty-two PostgreSQL integration cases and 95 unit cases pass. Typed proposal compilation,
       durable tool-call storage and the production Worker workflow composition remain open.
+  - [x] P14C5o: compile and durably commit production Diagnosis plans before publishing references.
+    - Acceptance: compile strict proposals against the same advertised read catalog, incident time
+      and service scope, and remaining deterministic budgets. Commit the vetted plan and hash-only
+      audit together. A replacement can recompile and verify a committed effect without another
+      provider request. Missing or altered effects cannot authorize tool dispatch.
+    - Test plan: test exact plan replay, model and audit binding, refusal of out-of-scope, repeated
+      and altered proposals, and runtime table privileges against real PostgreSQL.
+    - Result: migration `20261203_0027` commits plans with hash-only audit and enables exact replay
+      before the Planning checkpoint. Thirty-two PostgreSQL cases and 132 unit cases pass. Tests
+      cover normalized repeats, transaction rollback, tampering, missing effects, and owner/runtime
+      privileges. Production tool execution and Evidence persistence still require composition.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

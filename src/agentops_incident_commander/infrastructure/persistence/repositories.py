@@ -865,6 +865,16 @@ class AuditRepository:
     def __init__(self, session: AsyncSession) -> None:
         self._session = session
 
+    async def get_for_tenant(
+        self, audit_id: AuditEventId, tenant_id: TenantId
+    ) -> StoredAuditEvent | None:
+        row = await self._session.scalar(
+            select(AuditEventRow).where(
+                AuditEventRow.id == audit_id.value, AuditEventRow.tenant_id == tenant_id.value
+            )
+        )
+        return _audit_from_row(row) if row is not None else None
+
     async def append(self, event: AuditEvent) -> StoredAuditEvent:
         """Append one fingerprinted event and return its database-owned sequences."""
         row = AuditEventRow(

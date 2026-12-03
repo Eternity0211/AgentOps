@@ -63,7 +63,18 @@ class TelemetryReadEndpoint:
         self._ssl = ssl_context
         self._transport = transport
 
-    async def read(self, params: Mapping[str, str], *, organization: str | None = None) -> bytes:
+    async def read(
+        self,
+        params: Mapping[str, str],
+        *,
+        organization: str | None = None,
+        object_id: str | None = None,
+    ) -> bytes:
+        url = self._url
+        if object_id is not None:
+            if not re.fullmatch(r"[0-9a-f]{32}", object_id):
+                raise InvalidDomainValueError("telemetry object identity is invalid")
+            url += "/" + object_id
         headers = {"Accept": "application/json", "Accept-Encoding": "identity"}
         if organization is not None:
             headers["X-Scope-OrgID"] = organization
@@ -79,7 +90,7 @@ class TelemetryReadEndpoint:
                     follow_redirects=False,
                     trust_env=False,
                 ) as client,
-                client.stream("GET", self._url, params=params, headers=headers) as response,
+                client.stream("GET", url, params=params, headers=headers) as response,
             ):
                 if (
                     response.status_code != 200

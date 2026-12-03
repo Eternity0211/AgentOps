@@ -297,6 +297,17 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
     - Result: 22 focused Loki and Prometheus tests pass, including both pinned containers over
       HTTPS. The Loki fixture seeds identical stream labels in two organizations and only returns
       the bound organization's log. Production Worker composition remains open.
+  - [x] P14C5m: add a production Tempo backend for the versioned read-only traces tool.
+    - Acceptance: bind a trusted HTTPS gateway and one Tempo organization to the AgentOps tenant.
+      Compile scoped TraceQL from the typed query and load only validated trace IDs. Bound total
+      time, reply bytes, traces and spans. Validate detail ownership and omit partial or out-of-window
+      traces as whole records while leaving the existing Tool Gateway validation in place.
+    - Test plan: prove denial before I/O, safe ID normalization, detail and resource scope validation,
+      truncation, cancellation and timeout. Exercise search and detail on pinned Tempo over TLS.
+    - Result: 15 Tempo unit cases and a pinned-container HTTPS case pass. The latter ingests spans
+      with identical resource scope in two organizations and verifies the isolated search and
+      detail results against both. The existing traces tool, Prometheus and Loki tests also pass.
+      Production Worker composition remains open.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

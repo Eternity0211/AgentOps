@@ -192,6 +192,16 @@ stream labels are discarded. Raw log messages follow the existing Evidence redac
 quarantine path before use in model context. See the [Loki range API](https://grafana.com/docs/loki/latest/reference/loki-http-api/#query-logs-within-a-range-of-time)
 and [gateway authentication requirements](https://grafana.com/docs/loki/latest/operations/authentication/).
 
+`TempoTraceBackend` implements the data port for `query_traces` v1. Configure a tenant-bound,
+read-only HTTPS gateway and enable Tempo multi-tenancy. Bind the approved services to the exact
+`service.name`, `deployment.environment`, and `agentops.tenant` resource attributes emitted by
+the instrumentation. The backend searches through scoped TraceQL, then reads details only by
+validated trace ID from the same organization. It checks every returned resource and span
+identity and uses a single wall-clock budget across both endpoints. It discards partial traces
+and traces outside the exact requested window as whole records. The gateway's typed trace tool
+also checks hierarchy and span ordering before Evidence persistence. See the
+[Tempo HTTP API](https://grafana.com/docs/tempo/latest/api_docs/).
+
 Configure `DeepSeekRateCard` from reviewed deployment pricing. The version and integer USD
 prices bind the workflow budget policy. The invoker estimates input tokens from exact prepared
 request bytes plus framing and reserves that estimate with the approved output cap. Provider

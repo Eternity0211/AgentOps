@@ -39,6 +39,10 @@ EXPECTED_NETWORKS = {
 }
 INTERNAL_NETWORKS = {"web", "data", "telemetry-ingest", "observability"}
 EXTERNAL_NETWORKS = {"edge", "identity-egress", "observability-edge"}
+DIAGNOSIS_NETWORK = "diagnosis-egress"
+DIAGNOSIS_SECRET = "worker_diagnosis"
+DIAGNOSIS_FILE_SETTING = "AGENTOPS_WORKER_DIAGNOSIS_FILE"
+DIAGNOSIS_TENANT_SETTING = "AGENTOPS_WORKER_INVESTIGATION_TENANT"
 EXPECTED_VOLUMES = {
     "postgres_data",
     "prometheus_data",
@@ -185,6 +189,8 @@ def repository_root() -> Path:
 def render_production_compose_config(
     root: Path,
     source_environment: Mapping[str, str] | None = None,
+    *,
+    diagnosis_enabled: bool = False,
 ) -> dict[str, Any]:
     """Render production Compose with sentinel paths, never usable credentials."""
     environment = dict(os.environ)
@@ -206,6 +212,14 @@ def render_production_compose_config(
             ("GRAFANA_ADMIN_PASSWORD_FILE", "grafana-password.txt"),
         )
     }
+    if diagnosis_enabled:
+        secret_paths[DIAGNOSIS_FILE_SETTING] = contract_secrets / "worker-diagnosis.json"
+        environment.update(
+            {
+                DIAGNOSIS_TENANT_SETTING: "tenant-production",
+                "AGENTOPS_WORKER_DIAGNOSIS_EGRESS_NETWORK": "agentops-diagnosis-approved-egress",
+            }
+        )
     for path in secret_paths.values():
         path.write_text("production-compose-contract-sentinel\n", encoding="utf-8")
     environment.update(
@@ -232,6 +246,7 @@ def render_production_compose_config(
         "compose",
         "--file",
         "compose.production.yaml",
+        *(("--file", "compose.production.diagnosis.yaml") if diagnosis_enabled else ()),
         "config",
         "--format",
         "json",
@@ -281,7 +296,9 @@ def _service(services: Mapping[str, Any], name: str) -> Mapping[str, Any]:
     return value if isinstance(value, dict) else {}
 
 
-def validate_production_compose_config(config: Mapping[str, Any]) -> tuple[str, ...]:
+def validate_production_compose_config(
+    config: Mapping[str, Any], *, diagnosis_enabled: bool = False
+) -> tuple[str, ...]:
     """Return every deterministic production-topology contract violation."""
     violations: list[str] = []
     services = config.get("services", {})
@@ -326,14 +343,23 @@ def validate_production_compose_config(config: Mapping[str, Any]) -> tuple[str, 
             and tuple(service.get("command", ())) != EXPECTED_COMMANDS[name]
         ):
             violations.append(f"service {name} command must match its process role")
-        if set(service.get("networks", {})) != EXPECTED_SERVICE_NETWORKS.get(name, set()):
+        expected_networks = EXPECTED_SERVICE_NETWORKS.get(name, set())
+        expected_secrets = EXPECTED_SERVICE_SECRETS.get(name, ())
+        if diagnosis_enabled and name == "worker":
+            expected_networks = expected_networks | {DIAGNOSIS_NETWORK}
+            expected_secrets = (*expected_secrets, DIAGNOSIS_SECRET)
+        if set(service.get("networks", {})) != expected_networks:
             violations.append(f"service {name} networks must match its least-privilege paths")
         secrets = tuple(item.get("source") for item in service.get("secrets", ()))
-        if secrets != EXPECTED_SERVICE_SECRETS.get(name, ()):
+        if secrets != expected_secrets:
             violations.append(f"service {name} secrets must match its authority allowlist")
         for item in service.get("secrets", ()):
             if not str(item.get("target", "")).startswith("/run/secrets/"):
                 violations.append(f"service {name} secrets must mount below /run/secrets")
+            if item.get("source") == DIAGNOSIS_SECRET and item.get("target") != (
+                f"/run/secrets/{DIAGNOSIS_SECRET}"
+            ):
+                violations.append("Worker Diagnosis settings must mount at their configured path")
         volumes = tuple(
             (item.get("source"), item.get("target")) for item in service.get("volumes", ())
         )
@@ -357,6 +383,19 @@ def validate_production_compose_config(config: Mapping[str, Any]) -> tuple[str, 
         if not isinstance(environment, dict):
             violations.append(f"service {name} environment must be an object")
             continue
+        diagnosis_settings = {DIAGNOSIS_FILE_SETTING, DIAGNOSIS_TENANT_SETTING}
+        if "AGENTOPS_WORKER_DIAGNOSIS" in environment:
+            violations.append("Worker Diagnosis settings must use a file secret")
+        if diagnosis_enabled and name == "worker":
+            tenant = environment.get(DIAGNOSIS_TENANT_SETTING)
+            if (
+                environment.get(DIAGNOSIS_FILE_SETTING) != f"/run/secrets/{DIAGNOSIS_SECRET}"
+                or not isinstance(tenant, str)
+                or re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._:-]{0,127}", tenant) is None
+            ):
+                violations.append("Worker must specify a mounted Diagnosis file and valid tenant")
+        elif set(environment) & diagnosis_settings:
+            violations.append("only the configured Worker may receive Diagnosis settings")
         for key, value in environment.items():
             if ("PASSWORD" in key or "SECRET" in key) and (
                 not key.endswith("FILE") or not str(value).startswith("/run/secrets/")
@@ -431,7 +470,8 @@ def validate_production_compose_config(config: Mapping[str, Any]) -> tuple[str, 
                 violations.append(f"service {name} must not enable test/auth bypass settings")
 
     networks = config.get("networks", {})
-    if not isinstance(networks, dict) or set(networks) != EXPECTED_NETWORKS:
+    required_networks = EXPECTED_NETWORKS | ({DIAGNOSIS_NETWORK} if diagnosis_enabled else set())
+    if not isinstance(networks, dict) or set(networks) != required_networks:
         violations.append("networks must match the production topology")
     else:
         for name in INTERNAL_NETWORKS:
@@ -442,15 +482,32 @@ def validate_production_compose_config(config: Mapping[str, Any]) -> tuple[str, 
             network = networks[name]
             if not isinstance(network, dict) or network.get("internal") is True:
                 violations.append(f"network {name} must permit its explicit edge path")
+        if diagnosis_enabled:
+            diagnosis_network = networks[DIAGNOSIS_NETWORK]
+            if (
+                not isinstance(diagnosis_network, dict)
+                or diagnosis_network.get("external") is not True
+                or not isinstance(diagnosis_network.get("name"), str)
+                or not diagnosis_network["name"].strip()
+                or any(
+                    isinstance(network, dict) and network.get("name") == diagnosis_network["name"]
+                    for name, network in networks.items()
+                    if name != DIAGNOSIS_NETWORK
+                )
+            ):
+                violations.append("Diagnosis egress must use a dedicated external network")
     if set(config.get("volumes", {})) != EXPECTED_VOLUMES:
         violations.append("named volumes must match the production durable stores")
     secrets = config.get("secrets", {})
-    for name, expected_filename in EXPECTED_SECRETS.items():
+    required_secrets = dict(EXPECTED_SECRETS)
+    if diagnosis_enabled:
+        required_secrets[DIAGNOSIS_SECRET] = "worker-diagnosis.json"
+    for name, expected_filename in required_secrets.items():
         secret = secrets.get(name, {}) if isinstance(secrets, dict) else {}
         secret_file = secret.get("file") if isinstance(secret, dict) else None
         if not isinstance(secret_file, str) or Path(secret_file).name != expected_filename:
             violations.append(f"secret {name} must use local file {expected_filename}")
-    if isinstance(secrets, dict) and set(secrets) != set(EXPECTED_SECRETS):
+    if isinstance(secrets, dict) and set(secrets) != set(required_secrets):
         violations.append("secrets must match the production credential allowlist")
     configs = config.get("configs", {})
     for name, expected_filename in EXPECTED_CONFIG_FILES.items():
@@ -475,11 +532,18 @@ def main(argv: Sequence[str] | None = None) -> int:
         )
         return 2
     try:
-        config = render_production_compose_config(repository_root())
+        root = repository_root()
+        violations = tuple(
+            violation
+            for enabled in (False, True)
+            for violation in validate_production_compose_config(
+                render_production_compose_config(root, diagnosis_enabled=enabled),
+                diagnosis_enabled=enabled,
+            )
+        )
     except ProductionComposeConfigurationError as error:
         print(f"[production-compose] configuration-error reason={error}", file=sys.stderr)
         return 2
-    violations = validate_production_compose_config(config)
     if violations:
         for violation in violations:
             print(f"[production-compose] violation={violation}", file=sys.stderr)

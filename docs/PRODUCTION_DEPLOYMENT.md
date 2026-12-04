@@ -72,6 +72,8 @@ docker compose --env-file <production.env> --file compose.production.yaml ps --a
 Expected state: `migrate` exits with code zero and every other service becomes healthy. Only the
 console and Grafana publish ports, both on `127.0.0.1` by default. API and worker are internal;
 browser API and authentication requests pass through the same-origin console proxy.
+The Worker health command has a 12-second container limit for interpreter startup and cleanup.
+Its database round trip retains the separate 3-second limit.
 
 PostgreSQL drops all capabilities and then receives the exact bootstrap/shutdown set `CHOWN`,
 `DAC_OVERRIDE`, `FOWNER`, `KILL`, `SETGID`, and `SETUID`. These permit initialization of a fresh
@@ -112,10 +114,20 @@ The `agentops-worker` command accepts built-in Diagnosis configuration through
 `AGENTOPS_WORKER_DIAGNOSIS_FILE`. Set `AGENTOPS_WORKER_INVESTIGATION_TENANT`, provide the shared
 Artifact key ring, and register and activate the named Diagnosis Prompt under that tenant before
 starting the Worker. The Worker validates the deployment, checks the active Prompt, and opens
-the restricted PostgreSQL checkpointer before it polls. The base Compose file runs the Worker
-without this settings file. Enable diagnosis in a reviewed deployment override that mounts the
-file only in the Worker and gives that process controlled egress to the provider and telemetry.
-Recovery mutation remains disabled.
+the restricted PostgreSQL checkpointer before it polls. The base Compose file runs without
+the Diagnosis settings file and keeps recovery mutation disabled.
+
+Use the checked-in `compose.production.diagnosis.yaml` with the base deployment. In the
+private environment file, set `AGENTOPS_WORKER_DIAGNOSIS_FILE` to the absolute host path of the
+JSON secret, and set `AGENTOPS_WORKER_DIAGNOSIS_EGRESS_NETWORK` to the dedicated external
+network provisioned by your deployment. Apply outbound network policy there for the approved
+model and read-only telemetry endpoints. The overlay adds this network and the settings mount
+only to the Worker. Keep the external network dedicated to the approved provider path.
+
+```text
+docker compose --env-file <production.env> --file compose.production.yaml --file compose.production.diagnosis.yaml config --quiet
+docker compose --env-file <production.env> --file compose.production.yaml --file compose.production.diagnosis.yaml up --detach --wait
+```
 
 The version `1.0.0` settings JSON contains `environment`, `services`, `prompt_id`,
 `model_api_key`, `rate_card_version`, and the three integer rates

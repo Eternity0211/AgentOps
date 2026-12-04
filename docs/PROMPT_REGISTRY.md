@@ -44,8 +44,9 @@ Every accepted transition carries a hash-bound `prompt.*` audit event into the s
 operation. Request and result hashes contain Prompt fingerprints/statuses and bounded evaluation
 results, not Prompt content. `PromptLifecycleRepository` now implements that store port with row
 locks, immutable content fields, a database-enforced single-active-version index, versioned
-regression snapshots, lifecycle history, and audit append in the caller transaction. Production
-model invocation remains disabled. No inline Prompt is approved by these contracts. The
+regression snapshots, lifecycle history, and audit append in the caller transaction. The
+[configured production Worker](PRODUCTION_DEPLOYMENT.md#production-diagnosis-worker) consumes
+the active tenant registration. The
 content-free [model-call trace contract](MODEL_CALL_TRACING.md) independently resolves the active
 stored Prompt and binds every future provider attempt to its exact fingerprint, settings, and
 schemas.
@@ -57,8 +58,8 @@ definition must be `ACTIVE`, have `DIAGNOSIS` purpose, and match the state's con
 This authorization happens before pause/cancel handling and before any service effect, including on
 checkpoint resume and replay. The runtime context has no permissive default. Prompt content is
 loaded only from the Registry and is never embedded in graph state, checkpoints, interrupts, or
-content-free observations; future provider composition must consume that registered definition and
-has no supported inline production-Prompt path.
+content-free observations. The configured production provider consumes that registered definition
+and its exact schema and model settings.
 
 ## Verification
 

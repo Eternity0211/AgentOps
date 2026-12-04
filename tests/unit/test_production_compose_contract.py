@@ -52,6 +52,68 @@ def test_checked_in_production_compose_contract_is_valid(
     assert contract.validate_production_compose_config(rendered_config) == ()
 
 
+@pytest.fixture(scope="module")
+def rendered_diagnosis_config() -> dict[str, object]:
+    return contract.render_production_compose_config(
+        contract.repository_root(), diagnosis_enabled=True
+    )
+
+
+def test_diagnosis_override_preserves_the_production_boundary(
+    rendered_config: dict[str, object], rendered_diagnosis_config: dict[str, object]
+) -> None:
+    assert (
+        contract.validate_production_compose_config(
+            rendered_diagnosis_config, diagnosis_enabled=True
+        )
+        == ()
+    )
+    before, after = rendered_config["services"], rendered_diagnosis_config["services"]
+    assert isinstance(before, dict) and isinstance(after, dict)
+    assert {name: service for name, service in before.items() if name != "worker"} == {
+        name: service for name, service in after.items() if name != "worker"
+    }
+
+
+@pytest.mark.parametrize(
+    ("mutation", "reason"),
+    [
+        ("api_secret", "service api secrets"),
+        ("secret_target", "must mount at their configured path"),
+        ("inline_settings", "must use a file secret"),
+        ("foreign_environment", "only the configured Worker"),
+        ("bad_tenant", "mounted Diagnosis file and valid tenant"),
+        ("internal_egress", "dedicated external network"),
+        ("shared_egress", "dedicated external network"),
+    ],
+)
+def test_diagnosis_override_rejects_unsafe_authority_changes(
+    rendered_diagnosis_config: dict[str, object], mutation: str, reason: str
+) -> None:
+    config = copy.deepcopy(rendered_diagnosis_config)
+    services, networks = config["services"], config["networks"]
+    assert isinstance(services, dict) and isinstance(networks, dict)
+    worker, api = services["worker"], services["api"]
+    if mutation == "api_secret":
+        api["secrets"].append(worker["secrets"][-1])
+    elif mutation == "secret_target":
+        worker["secrets"][-1]["target"] = "/run/secrets/incorrect-path"
+    elif mutation == "inline_settings":
+        worker["environment"]["AGENTOPS_WORKER_DIAGNOSIS"] = "fixture-invalid"
+    elif mutation == "foreign_environment":
+        api["environment"][contract.DIAGNOSIS_TENANT_SETTING] = "unrelated-tenant"
+    elif mutation == "bad_tenant":
+        worker["environment"][contract.DIAGNOSIS_TENANT_SETTING] = "bad tenant"
+    elif mutation == "internal_egress":
+        networks[contract.DIAGNOSIS_NETWORK]["external"] = False
+    else:
+        networks[contract.DIAGNOSIS_NETWORK]["name"] = networks["web"]["name"]
+    assert any(
+        reason in violation
+        for violation in contract.validate_production_compose_config(config, diagnosis_enabled=True)
+    )
+
+
 def test_process_roles_and_database_authority_are_separate(
     rendered_config: dict[str, object],
 ) -> None:
@@ -355,15 +417,15 @@ def test_render_rejects_failed_or_invalid_output(
 
 
 def test_main_outcomes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:
-    monkeypatch.setattr(contract, "render_production_compose_config", lambda root: {})
-    monkeypatch.setattr(contract, "validate_production_compose_config", lambda config: ())
+    monkeypatch.setattr(contract, "render_production_compose_config", lambda root, **kwargs: {})
+    monkeypatch.setattr(contract, "validate_production_compose_config", lambda config, **kwargs: ())
     assert contract.main() == 0
     assert "passed services=10" in capsys.readouterr().out
 
     monkeypatch.setattr(
         contract,
         "validate_production_compose_config",
-        lambda config: ("first", "second"),
+        lambda config, *, diagnosis_enabled: ("first", "second") if diagnosis_enabled else (),
     )
     assert contract.main() == 1
     assert "failed violations=2" in capsys.readouterr().err
@@ -373,7 +435,9 @@ def test_main_outcomes(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFi
     monkeypatch.setattr(
         contract,
         "render_production_compose_config",
-        lambda root: (_ for _ in ()).throw(contract.ProductionComposeConfigurationError("bad")),
+        lambda root, **kwargs: (_ for _ in ()).throw(
+            contract.ProductionComposeConfigurationError("bad")
+        ),
     )
     assert contract.main() == 2
     assert "configuration-error" in capsys.readouterr().err

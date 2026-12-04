@@ -427,6 +427,19 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
     - Result: six PostgreSQL integration cases pass. Both production Worker routes publish the
       Incident and audit before acknowledging the Job. Exact replay preserves a later operator
       transition, a different checkpoint is rejected, and a cancelled Incident stays cancelled.
+  - [x] P14C5y: ship the production Diagnosis Worker Compose configuration.
+    - Acceptance: the versioned deployment override enables the installed Worker command
+      with a tenant ID, a Worker-only file secret, and its own operator-controlled egress
+      network. The API and console retain their current topology and credentials. Validate
+      both resolved Compose configurations and verify a production image rehearsal.
+    - Test plan: exercise the actual Compose renderer, test unsafe secret and egress changes,
+      and rerun the production local OIDC and Worker acceptance checks.
+    - Result: 46 Compose and database-readiness tests pass, with 100% statement and branch
+      coverage of the production Compose validator. Both resolved topologies pass. The rebuilt
+      control-plane and console images pass the local Chromium OIDC and tenant RBAC rehearsal,
+      plus Worker crash, replacement, handoff, and completion with the isolated fixture. The
+      Worker container health timeout is 12 seconds. Its database operation stays bounded to
+      three seconds.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

@@ -152,7 +152,7 @@ services:
     healthcheck:
       test: [CMD, agentops-database-ready]
       interval: 10s
-      timeout: 5s
+      timeout: 12s
       retries: 12
       start_period: 10s
 

@@ -1,0 +1,19 @@
+services:
+  worker:
+    environment:
+      AGENTOPS_WORKER_INVESTIGATION_TENANT: ${AGENTOPS_WORKER_INVESTIGATION_TENANT:?set AGENTOPS_WORKER_INVESTIGATION_TENANT}
+      AGENTOPS_WORKER_DIAGNOSIS_FILE: /run/secrets/worker_diagnosis
+    secrets:
+      - source: worker_diagnosis
+        target: /run/secrets/worker_diagnosis
+    networks:
+      diagnosis-egress: {}
+
+secrets:
+  worker_diagnosis:
+    file: ${AGENTOPS_WORKER_DIAGNOSIS_FILE:?set AGENTOPS_WORKER_DIAGNOSIS_FILE}
+
+networks:
+  diagnosis-egress:
+    name: ${AGENTOPS_WORKER_DIAGNOSIS_EGRESS_NETWORK:?set AGENTOPS_WORKER_DIAGNOSIS_EGRESS_NETWORK}
+    external: true

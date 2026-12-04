@@ -336,8 +336,9 @@ validated history visible and offers only a read retry.
 The deployment architecture separates `api`, `worker`, `console`, control-plane PostgreSQL,
 Prometheus/Loki/Tempo/Grafana, OTel Collector, and simulator services. The checked-in local Compose
 stack currently runs control-plane PostgreSQL, the simulator, and observability; API and worker are
-installed process entry points, and the console remains a separately verified workspace. This
-repository does not claim those three surfaces are already composed as one production deployment.
+installed process entry points. The separate production Compose topology runs the API, Worker,
+and console with pinned images. Its optional Diagnosis overlay adds a Worker-only settings
+secret and a dedicated deployment-managed egress network.
 The production identity boundary follows [ADR 0011](ADR/0011-production-identity-and-web-deployment.md):
 OIDC verifies only the external issuer/subject while active Tenant membership and Roles come from
 the control-plane database. Browser credentials remain in a same-origin HttpOnly session; the API

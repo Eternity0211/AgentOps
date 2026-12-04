@@ -265,6 +265,13 @@ and service allowlist. The graph uses PostgreSQL for its progress projection and
 hash-bound audit event for a manual handoff before acknowledging that graph step. This service
 composition is read-only toward the diagnosed system.
 
+The built-in Worker publishes its terminal checkpoint into the Incident before acknowledging the
+Job. A diagnosis that passed the Gate moves to `EVIDENCE_REVIEW`. A manual handoff moves through
+`EVIDENCE_REVIEW` to `NEEDS_HUMAN`. Publication verifies the current leased investigation,
+locks the Incident, and commits the legal transitions and a checkpoint-bound audit atomically.
+An exact replay preserves later operator changes. A cancelled Incident takes precedence over
+the diagnosis result.
+
 The `PrometheusMetricBackend` implements the data port for `query_metrics` v1. Bind its
 `tool_adapter()` to the selected deployment tenant and configure the HTTPS read origin,
 approved service/environment pairs, and optional bearer credential in trusted Worker startup.

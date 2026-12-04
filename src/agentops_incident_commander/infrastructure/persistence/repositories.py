@@ -3047,14 +3047,17 @@ class IncidentRepository:
         row = await self._session.get(IncidentRow, incident_id.value)
         return None if row is None else _incident_from_row(row)
 
-    async def get_for_tenant(self, incident_id: IncidentId, tenant_id: TenantId) -> Incident | None:
+    async def get_for_tenant(
+        self, incident_id: IncidentId, tenant_id: TenantId, *, for_update: bool = False
+    ) -> Incident | None:
         """Load one aggregate only when it belongs to the authenticated tenant."""
-        row = await self._session.scalar(
-            select(IncidentRow).where(
-                IncidentRow.id == incident_id.value,
-                IncidentRow.tenant_id == tenant_id.value,
-            )
+        statement = select(IncidentRow).where(
+            IncidentRow.id == incident_id.value,
+            IncidentRow.tenant_id == tenant_id.value,
         )
+        if for_update:
+            statement = statement.with_for_update()
+        row = await self._session.scalar(statement)
         return None if row is None else _incident_from_row(row)
 
     async def apply(self, change: IncidentChange) -> None:

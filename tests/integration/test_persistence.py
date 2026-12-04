@@ -11668,7 +11668,7 @@ async def test_production_diagnosis_review(
 @pytest.mark.parametrize(
     "anyio_backend", [("asyncio", {"loop_factory": asyncio.SelectorEventLoop})], indirect=True
 )
-@pytest.mark.parametrize("scenario", ["pass", "handoff", "worker"])
+@pytest.mark.parametrize("scenario", ["pass", "handoff", "worker-pass", "worker-handoff"])
 async def test_production_diagnosis_services_run_and_resume_graph(
     engine: AsyncEngine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scenario: str
 ) -> None:
@@ -11683,6 +11683,9 @@ async def test_production_diagnosis_services_run_and_resume_graph(
         postgres_diagnosis_checkpointer,
     )
     from agentops_incident_commander.infrastructure.diagnosis_runtime import DiagnosisWorkflowRunner
+    from agentops_incident_commander.infrastructure.production_diagnosis_completion import (
+        PublishingDiagnosisRunner,
+    )
     from agentops_incident_commander.infrastructure.production_diagnosis_evidence import (
         ProductionDiagnosisEvidenceWriter,
     )
@@ -11708,7 +11711,7 @@ async def test_production_diagnosis_services_run_and_resume_graph(
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     now = datetime.now(UTC).replace(microsecond=0)
     tenant = TenantId("tenant-1")
-    handoff = scenario == "handoff"
+    handoff = scenario.endswith("handoff")
     case_id = f"production-graph-{scenario}"
     incident = await add_incident(engine, case_id, tenant=tenant.value, opened_at=now)
     prompt = await activate_prompt_for_model_call(
@@ -11906,7 +11909,7 @@ async def test_production_diagnosis_services_run_and_resume_graph(
         update={"max_tokens": 8_000, "max_cost_nanounits": 8_000}
     )
     connection_url = checkpoint_connection_url(engine.url.render_as_string(hide_password=False))
-    if scenario == "worker":
+    if scenario.startswith("worker-"):
         import certifi
 
         from agentops_incident_commander.apps import diagnosis_runtime, worker
@@ -12029,7 +12032,15 @@ async def test_production_diagnosis_services_run_and_resume_graph(
                 assert (
                     latest is not None and latest.workflow_run_id.value == queued["workflow_run_id"]
                 )
-                ids = latest.report.candidates[0].supporting_evidence_ids
+                ids = (
+                    await session.scalars(
+                        select(EvidenceRow.id).where(
+                            EvidenceRow.tenant_id == tenant.value,
+                            EvidenceRow.incident_id == incident.id.value,
+                        )
+                    )
+                ).all()
+                assert len(ids) == 2
                 for identifier in ids:
                     item = await EvidenceRepository(session).get(
                         EvidenceId(identifier), tenant_id=tenant, incident_id=incident.id
@@ -12043,6 +12054,47 @@ async def test_production_diagnosis_services_run_and_resume_graph(
                         at=datetime.now(UTC),
                     )
                     assert content.artifact.encrypted
+        leased_request = replace(
+            request, job_id=JobId(queued["job_id"]), workflow_run_id=latest.workflow_run_id
+        )
+        initial = await services.initial_state(
+            leased_request, prompt_id=prompt.prompt_id, budgets=budgets
+        )
+        async with postgres_diagnosis_checkpointer(
+            connection_url, initialize_schema=False
+        ) as saver:
+            runner = DiagnosisWorkflowRunner(build_diagnosis_graph(checkpointer=saver))
+            outcome = await runner.run_or_resume(initial, services.context())
+            assert outcome.resumed
+            publisher = PublishingDiagnosisRunner(
+                runner, sessions, leased_request, OpaqueIdentifier(settings.worker_id)
+            )
+            async with sessions.begin() as session:
+                repo = IncidentRepository(session)
+                current = await repo.get_for_tenant(incident.id, tenant)
+                assert current is not None
+                assert current.state is (
+                    IncidentState.NEEDS_HUMAN if handoff else IncidentState.EVIDENCE_REVIEW
+                )
+                transition = current.transition(
+                    IncidentState.PLANNING_REMEDIATION,
+                    expected_version=current.version,
+                    metadata=replace(metadata(), occurred_at=datetime.now(UTC)),
+                )
+                await repo.apply(transition)
+            await publisher.publish(outcome)
+            changed_checkpoint = outcome.checkpoint.model_copy(
+                update={"checkpoint_id": "different-checkpoint"}
+            )
+            with pytest.raises(InvalidDomainValueError, match="publication binding differs"):
+                await publisher.publish(replace(outcome, checkpoint=changed_checkpoint))
+            async with sessions() as session:
+                after = await IncidentRepository(session).get_for_tenant(incident.id, tenant)
+                assert after == transition.incident
+                events = await AuditRepository(session).by_correlation(request.correlation_id)
+                assert (
+                    sum(item.event.type == "diagnosis.terminal_published" for item in events) == 1
+                )
         assert nodes == ["plan", "hypothesis"] and len(calls) == 2
         return
 
@@ -12071,6 +12123,29 @@ async def test_production_diagnosis_services_run_and_resume_graph(
         replacement_services = ProductionDiagnosisServices(sessions, invoker, storage, writer)
         replay = await runner.run_or_resume(initial, replacement_services.context())
         assert replay.resumed and replay.state == result.state
+        publisher = PublishingDiagnosisRunner(
+            runner, sessions, request, OpaqueIdentifier("unleased-worker")
+        )
+        foreign_publisher = PublishingDiagnosisRunner(
+            runner,
+            sessions,
+            replace(request, tenant_id=TenantId("foreign")),
+            OpaqueIdentifier("foreign-worker"),
+        )
+        with pytest.raises(InvalidDomainValueError, match="checkpoint identity"):
+            await foreign_publisher.publish(result)
+        with pytest.raises(InvalidDomainValueError, match="does not own the Incident"):
+            await publisher.publish(result)
+        async with sessions.begin() as session:
+            repo = IncidentRepository(session)
+            current = await repo.get_for_tenant(incident.id, tenant)
+            assert current is not None
+            cancelled = current.request_cancellation(
+                expected_version=current.version,
+                metadata=replace(metadata(), occurred_at=datetime.now(UTC)),
+            )
+            await repo.apply(cancelled)
+        await publisher.publish(result)
         if handoff:
             history = [
                 snapshot
@@ -12106,6 +12181,7 @@ async def test_production_diagnosis_services_run_and_resume_graph(
     async with sessions() as session:
         events = await AuditRepository(session).by_correlation(request.correlation_id)
         handoffs = [item.event for item in events if item.event.type == "diagnosis.handed_off"]
+        assert not any(item.event.type == "diagnosis.terminal_published" for item in events)
         assert [event.target.id.value for event in handoffs] == (
             [incident.id.value] if handoff else []
         )

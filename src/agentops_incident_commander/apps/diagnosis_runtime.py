@@ -18,7 +18,12 @@ from agentops_incident_commander.application.investigation_job import (
 )
 from agentops_incident_commander.application.job_worker import CancellationProbe
 from agentops_incident_commander.application.tool_gateway import ToolIdentity
-from agentops_incident_commander.domain import AuditEvent, PromptPurpose, ToolRegistry
+from agentops_incident_commander.domain import (
+    AuditEvent,
+    OpaqueIdentifier,
+    PromptPurpose,
+    ToolRegistry,
+)
 from agentops_incident_commander.infrastructure.checkpoints import (
     checkpoint_connection_url,
     postgres_diagnosis_checkpointer,
@@ -33,6 +38,9 @@ from agentops_incident_commander.infrastructure.persistence.repositories import 
     PromptLifecycleRepository,
 )
 from agentops_incident_commander.infrastructure.postgres_artifacts import PostgresArtifactStorage
+from agentops_incident_commander.infrastructure.production_diagnosis_completion import (
+    PublishingDiagnosisRunner,
+)
 from agentops_incident_commander.infrastructure.production_diagnosis_evidence import (
     ProductionDiagnosisEvidenceWriter,
 )
@@ -172,7 +180,10 @@ async def open_production_diagnosis_runtime(
                     async def context(_: InvestigationRunRequest) -> DiagnosisRuntimeContext:
                         return services.context()
 
-                    await CheckpointedInvestigationRuntime(runner, initial, context).run(
+                    publishing_runner = PublishingDiagnosisRunner(
+                        runner, sessions, request, OpaqueIdentifier(worker.worker_id)
+                    )
+                    await CheckpointedInvestigationRuntime(publishing_runner, initial, context).run(
                         request,
                         cancellation_requested=cancellation_requested,
                         observer=observer,

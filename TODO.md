@@ -417,6 +417,16 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       it, and the accepted report references encrypted PostgreSQL Artifacts. Provider and telemetry
       responses use controlled fixtures. The base Compose still needs the deployment settings mount
       and controlled egress for its live Worker.
+  - [x] P14C5x: project terminal Diagnosis checkpoints onto the Incident lifecycle.
+    - Acceptance: before acknowledging a completed Job, move a verified Diagnosis pass to
+      Evidence Review and a handoff to Needs Human through legal Incident transitions. Commit
+      the transition and checkpoint-bound audit together. Replay must preserve operator changes
+      made after publication, and cancellation must take precedence.
+    - Test plan: extend the production Worker integration for both terminal routes. Cover
+      exact replay, conflicting checkpoint, cancelled Incident, and tenant ownership.
+    - Result: six PostgreSQL integration cases pass. Both production Worker routes publish the
+      Incident and audit before acknowledging the Job. Exact replay preserves a later operator
+      transition, a different checkpoint is rejected, and a cancelled Incident stays cancelled.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

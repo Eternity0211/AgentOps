@@ -106,16 +106,29 @@ Back up and restore PostgreSQL and the observability volumes using operator-appr
 this Compose file does not claim to provide a backup system, multi-host high availability, managed
 TLS, secret rotation, or an external identity service.
 
-## Current worker limitation
+## Production Diagnosis Worker
 
-The worker process, durable lease source, trusted handler boundary, and checkpointed Diagnosis
-runtime adapter are implemented. The default CLI deliberately injects no live model/tool/provider
-composition, so it stays healthy but does not claim unsupported investigation jobs. A deployment
-must supply that separately through a reviewed trusted composition before claiming end-to-end live
-diagnosis. Recovery mutation remains hard-disabled in this Compose model.
+The `agentops-worker` command accepts built-in Diagnosis configuration through
+`AGENTOPS_WORKER_DIAGNOSIS_FILE`. Set `AGENTOPS_WORKER_INVESTIGATION_TENANT`, provide the shared
+Artifact key ring, and register and activate the named Diagnosis Prompt under that tenant before
+starting the Worker. The Worker validates the deployment, checks the active Prompt, and opens
+the restricted PostgreSQL checkpointer before it polls. The base Compose file runs the Worker
+without this settings file. Enable diagnosis in a reviewed deployment override that mounts the
+file only in the Worker and gives that process controlled egress to the provider and telemetry.
+Recovery mutation remains disabled.
 
-Package the Worker entry point in a reviewed, digest-pinned deployment image. Bind a
-code-owned async context manager factory to the standard process entry point:
+The version `1.0.0` settings JSON contains `environment`, `services`, `prompt_id`,
+`model_api_key`, `rate_card_version`, and the three integer rates
+`uncached_input_nanounits_per_million`, `cached_input_nanounits_per_million`, and
+`output_nanounits_per_million`. Rates are USD nanounits per million tokens. Set `budgets` using
+the [graph budget fields](GRAPH_STATE.md) and initialize all `used_*` values to zero. Supply a
+dedicated 32-byte `lineage_key_hex` and `prometheus`, `loki`, and `tempo` objects. Each source
+has a trusted HTTPS `origin` and an optional `bearer_token`. Loki and Tempo also require an
+`organization` bound to the tenant. Mount an optional CA bundle at the path specified by
+`AGENTOPS_WORKER_TELEMETRY_CA_FILE` when the telemetry gateways use a private CA.
+
+A reviewed custom image can still bind a code-owned runtime factory to the same process entry
+point when it leaves the built-in settings file unset:
 
 ```python
 from agentops_incident_commander.apps.worker import main
@@ -126,10 +139,8 @@ raise SystemExit(main(investigation_runtime_factory=open_investigation_runtime))
 
 The factory receives `WorkerSettings` and yields an `InvestigationJobRuntime`. Its startup
 finishes before polling, and its resources stay open until the Worker drains on shutdown.
-The default `agentops-worker` command registers nothing. Runtime selection is an image build
-decision. In a reviewed deployment override, replace only the Worker image and command and
-scope its secrets and network access to the approved provider and read-only telemetry sources.
-Keep provider response bodies and credentials out of startup errors and logs.
+An unconfigured Worker claims no investigation jobs. Scope the chosen deployment's secrets
+and network access to its approved provider and read-only telemetry sources.
 
 Use the checkpointed adapter to bind the tenant, incident, workflow, correlation, and causation
 from the leased Job. Open `postgres_diagnosis_checkpointer` with `initialize_schema=False` and use
@@ -152,9 +163,9 @@ typed JSON and reported token usage before returning. Provider bodies and creden
 excluded from failure messages. The [provider's JSON protocol](https://api-docs.deepseek.com/guides/json_mode/)
 requires explicit JSON instructions in the approved prompt.
 
-The adapter is not enabled by the default Worker or the acceptance fixture. A production caller
-must resolve an approved Prompt, prepare only tenant-owned redacted context, reserve the model
-call and cost budget, and durably record the trace. Provider usage is reported as tokens.
+The built-in Worker resolves an approved Prompt, prepares tenant-owned redacted context,
+reserves the model call and cost budget, and durably records the trace. Provider usage is
+reported as tokens. The browser-only acceptance fixture does not contact DeepSeek.
 The caller owns pricing and audit policy and should use an approved rate card for cost.
 
 Migration `20261203_0026` installs `model_call_budget_reservations`. Production callers pair
@@ -261,7 +272,7 @@ Deploy recording rules whose metric names match the tool's `MetricName` values a
 labels are exactly `tenant`, `service`, and `environment`. The backend accepts one series with
 those exact labels and verifies its timestamps against the requested grid. Missing samples and
 provider annotations mark the window incomplete. The returned tool payload omits the tenant
-label and provider annotations. Full Worker wiring remains separate.
+label and provider annotations. The built-in Worker registers this adapter for the configured tenant.
 See the [Prometheus range-query protocol](https://prometheus.io/docs/prometheus/latest/querying/api/#range-queries).
 
 `LokiLogBackend` implements the data port for `query_logs` v1. Configure its HTTPS read gateway,

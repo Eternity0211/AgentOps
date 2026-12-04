@@ -30,6 +30,8 @@ from agentops_incident_commander.infrastructure.postgres_artifacts import (
 )
 
 from .config import ConfigurationError, WorkerSettings
+from .diagnosis_config import WorkerDiagnosisSettings
+from .diagnosis_runtime import open_production_diagnosis_runtime
 from .observability import ProcessControlPlaneObserver, shutdown_process_observer
 
 CancellationProbe = Callable[[], Awaitable[bool]]
@@ -206,6 +208,20 @@ def main(
     if argv:
         raise SystemExit("agentops-worker accepts no arguments")
     settings = WorkerSettings.load(os.environ)
+    diagnosis = WorkerDiagnosisSettings.load_optional(os.environ, settings)
+    if diagnosis is not None:
+        if (
+            investigation_runtime_factory is not None
+            or artifact_investigation_runtime_factory is not None
+        ):
+            raise ConfigurationError("Worker Diagnosis cannot be combined with an injected runtime")
+
+        def configured_runtime(
+            selected: WorkerSettings, storage: PostgresArtifactStorage
+        ) -> AbstractAsyncContextManager[InvestigationJobRuntime]:
+            return open_production_diagnosis_runtime(selected, storage, diagnosis)
+
+        artifact_investigation_runtime_factory = configured_runtime
     try:
         if artifact_investigation_runtime_factory is None:
             asyncio.run(_run_process(settings, investigation_runtime_factory))
@@ -219,7 +235,10 @@ def main(
                 settings.database_url, keys=dict(artifacts.keys), write_key=artifacts.write_key
             ) as storage:
                 factory = artifact_investigation_runtime_factory
-                asyncio.run(_run_process(settings, lambda selected: factory(selected, storage)))
+                asyncio.run(
+                    _run_process(settings, lambda selected: factory(selected, storage)),
+                    loop_factory=asyncio.SelectorEventLoop,
+                )
     except KeyboardInterrupt:
         return 0
     return 0

@@ -404,6 +404,19 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       and replays without another model or tool call. An altered handoff with the same operation
       ID fails the audit binding check. The new services module has 100% statement and branch
       coverage from the real PostgreSQL graph and handoff contention tests.
+  - [x] P14C5w: bind the composed Diagnosis runtime to the standard Worker process.
+    - Acceptance: the installed Worker loads bounded, file-backed deployment settings, leases
+      only its configured tenant, binds an approved Prompt, registered read-only telemetry
+      adapters, model and budget policy, encrypted Artifact storage, and PostgreSQL checkpoints.
+      Invalid or partial configuration fails before polling. Existing reviewed runtime injection
+      continues to work for isolated acceptance.
+    - Test plan: verify valid and refused settings, startup selection and cleanup, and durable
+      PostgreSQL lease processing by the composed Worker with controlled external responses.
+    - Result: 98 focused cases pass and both new application modules have 100% statement and
+      branch coverage. FastAPI enqueues an investigation, the composed Worker claims and completes
+      it, and the accepted report references encrypted PostgreSQL Artifacts. Provider and telemetry
+      responses use controlled fixtures. The base Compose still needs the deployment settings mount
+      and controlled egress for its live Worker.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

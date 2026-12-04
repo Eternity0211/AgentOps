@@ -84,6 +84,8 @@ performs a bounded database round trip.
 | `AGENTOPS_DATABASE_URL` / `_FILE` | exactly one | Same restricted PostgreSQL driver/identity rule as API. |
 | `AGENTOPS_WORKER_ID` | required | Stable, non-empty lease-owner identity. |
 | `AGENTOPS_WORKER_INVESTIGATION_TENANT` | unset | Exact tenant ID for a tenant-bound Worker. Constrains both claims and expired final-lease routing to that tenant and the Worker's registered job schemas. Use separate Worker processes for different tenant-bound telemetry configurations. |
+| `AGENTOPS_WORKER_DIAGNOSIS_FILE` | unset | Absolute path to the bounded built-in Diagnosis settings JSON. Requires the Worker tenant, the Artifact key ring, and an active tenant Prompt. See [Production Diagnosis Worker](PRODUCTION_DEPLOYMENT.md#production-diagnosis-worker). |
+| `AGENTOPS_WORKER_TELEMETRY_CA_FILE` | unset | Optional absolute path to the CA bundle for the built-in Worker's HTTPS telemetry connections. |
 | `AGENTOPS_WORKER_POLL_SECONDS` | `1` | Numeric, 0.05–60 seconds. |
 | `AGENTOPS_WORKER_CONCURRENCY` | `4` | Integer, 1–64. |
 | `AGENTOPS_WORKER_SHUTDOWN_GRACE_SECONDS` | `30` | Numeric, 0.1–300 seconds. |

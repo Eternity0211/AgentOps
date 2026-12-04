@@ -403,7 +403,7 @@ Prerequisites are Git, Docker Engine/Desktop, and `uv`. The local reference path
 microservice simulator, observability stack, fixed tests, and credential-free mock evaluation.
 The separate [production deployment](docs/PRODUCTION_DEPLOYMENT.md) uses the standard OIDC
 adapter with a deployment-owned identity provider. The production Worker uses PostgreSQL leasing
-and requires a trusted investigation runtime before it will claim investigation jobs. See the
+and enables the built-in Diagnosis runtime with tenant-bound deployment settings. See the
 [browser acceptance record](docs/PRODUCTION_CONTROL_PLANE_VERIFICATION.md) for verified behavior.
 
 ```text

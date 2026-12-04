@@ -11668,9 +11668,9 @@ async def test_production_diagnosis_review(
 @pytest.mark.parametrize(
     "anyio_backend", [("asyncio", {"loop_factory": asyncio.SelectorEventLoop})], indirect=True
 )
-@pytest.mark.parametrize("handoff", [False, True], ids=["pass", "handoff"])
+@pytest.mark.parametrize("scenario", ["pass", "handoff", "worker"])
 async def test_production_diagnosis_services_run_and_resume_graph(
-    engine: AsyncEngine, tmp_path: Path, handoff: bool
+    engine: AsyncEngine, tmp_path: Path, monkeypatch: pytest.MonkeyPatch, scenario: str
 ) -> None:
     from httpx import MockTransport, Response
     from httpx import Request as ProviderRequest
@@ -11708,7 +11708,8 @@ async def test_production_diagnosis_services_run_and_resume_graph(
     sessions = async_sessionmaker(engine, expire_on_commit=False)
     now = datetime.now(UTC).replace(microsecond=0)
     tenant = TenantId("tenant-1")
-    case_id = "production-graph-handoff" if handoff else "production-graph-pass"
+    handoff = scenario == "handoff"
+    case_id = f"production-graph-{scenario}"
     incident = await add_incident(engine, case_id, tenant=tenant.value, opened_at=now)
     prompt = await activate_prompt_for_model_call(
         sessions,
@@ -11904,6 +11905,147 @@ async def test_production_diagnosis_services_run_and_resume_graph(
     budgets = diagnosis_state().budgets.model_copy(
         update={"max_tokens": 8_000, "max_cost_nanounits": 8_000}
     )
+    connection_url = checkpoint_connection_url(engine.url.render_as_string(hide_password=False))
+    if scenario == "worker":
+        import certifi
+
+        from agentops_incident_commander.apps import diagnosis_runtime, worker
+        from agentops_incident_commander.apps.config import ConfigurationError
+        from agentops_incident_commander.apps.diagnosis_config import (
+            TelemetryReadSettings,
+            TenantTelemetryReadSettings,
+            WorkerDiagnosisSettings,
+        )
+        from agentops_incident_commander.infrastructure.postgres_artifacts import (
+            open_postgres_artifact_storage,
+        )
+
+        # External responses are fixtures. The leased dispatcher, graph, Gateway, Evidence
+        # writer, encrypted Artifacts and PostgreSQL ports run through their production paths.
+        class FixtureBackend:
+            def tool_adapter(self) -> FixtureTelemetry:
+                return fixture_telemetry
+
+        for backend in ("PrometheusMetricBackend", "LokiLogBackend", "TempoTraceBackend"):
+            monkeypatch.setattr(
+                diagnosis_runtime, backend, lambda *args, **kwargs: FixtureBackend()
+            )
+        monkeypatch.setattr(
+            diagnosis_runtime,
+            "DeepSeekDiagnosisTransport",
+            lambda key: DeepSeekDiagnosisTransport(key, transport=MockTransport(respond)),
+        )
+        operator = replace(principal(), tenant_id=tenant)
+        async with AsyncClient(
+            transport=ASGITransport(
+                app=api_app(engine, operator, now=now, audit_id=f"api-{case_id}")
+            ),
+            base_url="http://test",
+        ) as client:
+            response = await client.post(
+                f"/api/v1/incidents/{incident.id.value}/controls/start-investigation",
+                headers={"Idempotency-Key": "production-diagnosis-worker"},
+                json={
+                    "expected_version": 1,
+                    "reason": "begin bounded diagnosis",
+                    "correlation_id": request.correlation_id.value,
+                    "causation_id": request.causation_id.value,
+                },
+            )
+        assert response.status_code == 200
+        queued = response.json()
+        database_url = engine.url.render_as_string(hide_password=False)
+        settings = WorkerSettings(
+            database_url, "production-graph-worker", 0.05, investigation_tenant=tenant
+        )
+        telemetry = TenantTelemetryReadSettings(
+            origin="https://telemetry.example.test", organization="orders"
+        )
+        diagnosis = WorkerDiagnosisSettings(
+            scope=scope,
+            prompt_id=prompt.prompt_id,
+            model_api_key=SecretStr("fixture-secret"),
+            rate_card=DeepSeekRateCard(SemanticVersion("1.0.0"), 1_000_000, 500_000, 2_000_000),
+            budgets=budgets,
+            lineage_key_hex=SecretStr("ab" * 32),
+            prometheus=TelemetryReadSettings(origin=telemetry.origin),
+            loki=telemetry,
+            tempo=telemetry,
+            telemetry_ca_file=None,
+        )
+        async with postgres_diagnosis_checkpointer(connection_url):
+            pass  # Production setup runs separately with the migration owner.
+        artifact_key = OpaqueIdentifier("production-worker-graph-test")
+        stop = asyncio.Event()
+        with open_postgres_artifact_storage(
+            database_url, keys={artifact_key: b"b" * 32}, write_key=artifact_key
+        ) as object_store:
+            with pytest.raises(ConfigurationError, match="lease tenant"):
+                async with diagnosis_runtime.open_production_diagnosis_runtime(
+                    replace(settings, investigation_tenant=TenantId("foreign")),
+                    object_store,
+                    diagnosis,
+                ):
+                    pytest.fail("a foreign Worker opened the investigation runtime")
+            with pytest.raises(ConfigurationError, match="requires recovery mutation"):
+                async with diagnosis_runtime.open_production_diagnosis_runtime(
+                    replace(settings, recovery_mutation_enabled=True), object_store, diagnosis
+                ):
+                    pytest.fail("a mutation-enabled Worker opened the investigation runtime")
+            with pytest.raises(ConfigurationError, match="Prompt is unavailable"):
+                async with diagnosis_runtime.open_production_diagnosis_runtime(
+                    settings, object_store, replace(diagnosis, prompt_id=PromptId("unregistered"))
+                ):
+                    pytest.fail("a Worker with no approved Prompt opened the investigation runtime")
+            async with diagnosis_runtime.open_production_diagnosis_runtime(
+                settings, object_store, replace(diagnosis, telemetry_ca_file=certifi.where())
+            ) as runtime:
+                task = asyncio.create_task(
+                    worker.serve(
+                        settings, stop, investigation_runtime=runtime, telemetry_environment={}
+                    )
+                )
+                try:
+                    async with asyncio.timeout(15):
+                        while True:
+                            if task.done():
+                                task.result()
+                                pytest.fail("Worker stopped before completing its job")
+                            async with sessions() as session:
+                                status = await session.scalar(
+                                    select(JobRow.status).where(JobRow.id == queued["job_id"])
+                                )
+                            if status == JobStatus.COMPLETED.value:
+                                break
+                            assert status in (JobStatus.PENDING.value, JobStatus.LEASED.value)
+                            await asyncio.sleep(0.05)
+                finally:
+                    stop.set()
+                    await task
+            async with sessions() as session:
+                latest = await DiagnosisReportRepository(session).latest(
+                    tenant_id=tenant, incident_id=incident.id
+                )
+                assert (
+                    latest is not None and latest.workflow_run_id.value == queued["workflow_run_id"]
+                )
+                ids = latest.report.candidates[0].supporting_evidence_ids
+                for identifier in ids:
+                    item = await EvidenceRepository(session).get(
+                        EvidenceId(identifier), tenant_id=tenant, incident_id=incident.id
+                    )
+                    assert item is not None
+                    content = await asyncio.to_thread(
+                        object_store.retrieve,
+                        item.artifact_id,
+                        incident_id=incident.id,
+                        principal=operator,
+                        at=datetime.now(UTC),
+                    )
+                    assert content.artifact.encrypted
+        assert nodes == ["plan", "hypothesis"] and len(calls) == 2
+        return
+
     with pytest.raises(InvalidDomainValueError, match="outside the deployment scope"):
         await services.initial_state(
             replace(request, tenant_id=TenantId("foreign")),
@@ -11920,7 +12062,6 @@ async def test_production_diagnosis_services_run_and_resume_graph(
         await services.record_handoff(
             initial, operation_id=node_operation_id(initial, "human_handoff")
         )
-    connection_url = checkpoint_connection_url(engine.url.render_as_string(hide_password=False))
     async with postgres_diagnosis_checkpointer(connection_url) as saver:
         graph = build_diagnosis_graph(checkpointer=saver)
         runner = DiagnosisWorkflowRunner(graph)

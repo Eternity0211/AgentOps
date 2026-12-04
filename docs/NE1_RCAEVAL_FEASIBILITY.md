@@ -30,7 +30,10 @@ This split remains a proposal until the label-free task view, telemetry
 adaptation, baseline/candidate parity, power rule and scorer are implemented,
 tested and frozen in a separate commit. No provider calls to the held-out
 cases have been made. Public labels and injection metadata remain
-evaluator-only; runtime and model contexts receive neither.
+evaluator-only; runtime and model contexts receive neither. The original v1
+task schema contradicted this boundary by exporting the injection timestamp.
+It is retained only as historical protocol evidence and must not be used for a
+provider run.
 
 RCAEval's author uses injected faults in benchmark microservices. This is
 independent external laboratory evidence, not naturally occurring production
@@ -41,7 +44,9 @@ recovery measurements.
 
 ## Frozen external-benchmark contract
 
-NE1 is implemented by `evaluation/rcaeval/v1/protocol.json`. The protocol
+The original NE1 contract is retained at `evaluation/rcaeval/v1/protocol.json`.
+The provider-run contract is superseded by
+`evaluation/rcaeval/v2/protocol.json`. The v2 protocol
 binds the exact dataset revision and index hash above, MIT licence,
 development/holdout split, candidate-service vocabularies, per-case budgets,
 failure policy, paired scorer and pre-run controls. Its public task is service
@@ -67,17 +72,23 @@ protocol change requires a new version and cannot rescore an opened holdout.
 rejects a source hash or case-count mismatch. It exports opaque case IDs and
 hard-linked telemetry under `tasks/`; the original case directory, root-cause
 service and fault remain only in `evaluator_only/answers.json`. Each task
-contains the observation/injection window, the complete system-level
+contains the observation window, an oracle-free analysis split, the complete system-level
 candidate set, explicit modality availability and SHA-256/size bindings for
 every available metrics, logs and traces file. The one absent RE2-TT log is
 retained as an unavailable zero binding and is never synthesized. The export
 is create-once and rejects symlinked or missing source telemetry.
 
+The v2 analysis split is the deterministic midpoint derived only from the
+inclusive observation start and end. It creates non-empty earlier and later
+windows without reading `inject_time`. The task schema forbids the injection
+timestamp, root-cause service, fault and source case. Both arms use the same
+split.
+
 The export command is:
 
 ```text
 python -m evaluation.rcaeval_contract \
-  --protocol evaluation/rcaeval/v1/protocol.json \
+  --protocol evaluation/rcaeval/v2/protocol.json \
   --index <evaluator-only>/cases.parquet \
   --telemetry-root <downloaded-pinned-revision> \
   --output-root <new-export-directory>

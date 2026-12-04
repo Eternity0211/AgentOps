@@ -35,14 +35,14 @@ def _task_index() -> TaskIndex:
     )
     tasks = tuple(
         TaskManifest(
-            schema_version="rcaeval-task/1.0.0",
+            schema_version="rcaeval-task/2.0.0",
             protocol_id=protocol.protocol_id,
             protocol_sha256=protocol_sha256(protocol),
             case_id=f"re2-ob-{index:016x}",
             split_role="DEVELOPMENT",
             system="ONLINE_BOUTIQUE",
             observation_start_unix_s=1,
-            injection_time_unix_s=2,
+            analysis_split_unix_s=2,
             observation_end_unix_s=3,
             candidate_services=protocol.splits[0].candidate_services,
             files=files,
@@ -50,7 +50,7 @@ def _task_index() -> TaskIndex:
         for index in range(2)
     )
     return TaskIndex(
-        schema_version="rcaeval-task-index/1.0.0",
+        schema_version="rcaeval-task-index/2.0.0",
         protocol_sha256=protocol_sha256(protocol),
         source_index_sha256=protocol.source.index_sha256,
         tasks=tasks,

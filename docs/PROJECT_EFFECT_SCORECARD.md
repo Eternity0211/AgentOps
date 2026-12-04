@@ -115,8 +115,9 @@ time, stable recovery time or actual spending. See the [complete report](FC4F4_C
 
 ## 2026-11-24 external-evaluation continuation
 
-The RCAEval contract now maps 90 RE2-OB development and 90 RE2-TT holdout cases to typed service
-Top-1/Top-3 output, but the independent comparison was not run. The authoritative pinned index and
+The RCAEval contract maps 90 RE2-OB development and 90 RE2-TT holdout cases to typed service
+Top-1/Top-3 output. Provider-run protocol v2 removes the injection timestamp from runtime tasks and
+uses a fixed observation-window midpoint, but the independent comparison was not run. The authoritative pinned index and
 telemetry could not be downloaded, and the fail-closed preflight records the missing source,
 telemetry and task export. External accuracy, provider latency, token use and cost remain
 unmeasured.

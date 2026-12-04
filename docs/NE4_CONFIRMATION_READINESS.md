@@ -15,11 +15,14 @@ confirmation-v2 cohort would violate the frozen protocol.
 The versioned preflight reports all prerequisites without reading evaluator labels or exposing
 the provider credential. Its recorded blocked result confirms that the credential is available,
 while the source index, telemetry root, and task export are missing. It also records that the old
-480 confirmation outcomes were not touched.
+480 confirmation outcomes were not touched. That report binds the historical v1 protocol and
+remains an immutable blocked observation; a new v2 preflight is required before any provider call.
 
 The label-free run path is now partially implemented independently of source availability.
 `rcaeval_features.py` verifies every bound Parquet file and emits a bounded five-service context.
-The baseline contains post-injection aggregates; the candidate adds deterministic pre/post deltas
+Protocol v2 removes the injection timestamp from the runtime task schema. Both arms use a fixed
+midpoint derived solely from the observation window. The baseline contains later-window aggregates;
+the candidate adds deterministic earlier/later deltas
 for the same metrics, log counts, trace counts, error counts and durations. Both use at most 14 of
 the frozen 24 read calls, retain missing-modality and truncation metadata, and never accept an
 answer path. `rcaeval_provider.py` uses identical DeepSeek settings for both arms, validates the
@@ -46,7 +49,10 @@ The plan must predeclare all eight median/P95 increase ceilings and a zero candi
 limit. The quality comparison is recomputed with the resulting resource gate, so a quality
 `IMPROVED` claim cannot appear when safety or resources fail.
 
-NE4 therefore remains open. When authoritative bytes become reachable, the next batch must:
+NE4 therefore remains open. Before authoritative bytes may be used, the implementation must also
+complete the full-export preflight, audit-derived safety gate, unit-safe feature aggregation and
+order-independent telemetry aggregation recorded in `TODO.md`. When those corrections pass and
+authoritative bytes become reachable, the run must:
 
 1. verify the index hash and export all 180 label-free tasks;
 2. freeze task-index, runner/scorer sources, arms, budgets, interleaving,

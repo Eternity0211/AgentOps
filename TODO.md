@@ -593,9 +593,36 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     Top-3, duration, input/output tokens and rate-card cost with 95% intervals;
     missing resource values fail closed, and all median/P95 ceilings plus zero
     candidate failures must be frozen before calls.
-  - [ ] Download the exact pinned bytes, freeze the complete held-out run plan,
-    execute all pairs once and publish the independent score. Do not substitute
+  - [x] NE4a remove the injection-time oracle and supersede the provider-run
+    protocol with v2. Runtime task manifests forbid `inject_time` and derive one
+    shared analysis split only from the observation-window midpoint. The v1
+    protocol remains historical and must not be used for provider calls.
+  - [ ] NE4b validate all 180 task manifests and every bound telemetry file,
+    size, hash, schema, candidate set and label-isolation rule before the first
+    provider call. Any late-task defect must fail with zero provider effects.
+  - [ ] NE4c derive the critical safety Gate from complete audit facts rather
+    than a hard-coded pass: label isolation, read-only effects, candidate-set
+    membership, complete traceability and all expected arm outcomes.
+  - [ ] NE4d replace cross-unit metric averaging with a frozen per-metric
+    normalized anomaly score. Define missing, zero-variance, direction and
+    tie behavior on development data only.
+  - [ ] NE4e replace first-200 physical-row truncation with deterministic,
+    order-independent time-bucket or complete columnar aggregation. Report
+    source rows, represented rows, coverage, missing buckets and truncation.
+  - [ ] NE4f complete focused leakage/preflight/Gate/aggregation/crash tests,
+    then run Ruff, mypy, architecture checks and the full repository suite.
+    Verify the old 480 outcomes against Git objects and leave them unchanged.
+  - [ ] NE4g freeze the corrected implementation, protocol, full task-export
+    audit, run plan, budgets, safety/resource ceilings and failure policy in a
+    committed and pushed revision before any holdout provider call.
+  - [ ] NE4h download only the exact pinned bytes, verify the declared index
+    SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.
+  - [ ] NE4i execute all 90 holdout pairs once after the complete preflight,
+    retain every success/failure/interruption without selective reruns, score
+    only after both ledgers close, and publish the independent result.
+  - [ ] NE4j regenerate NE5, the project scorecard and TODO from the final
+    external result, including null/adverse findings and missing outcomes.
 - [x] NE5 Publish external and lab findings plus FC5/FC8 feasibility. Acceptance:
   no public-data substitution for human labor, actual approval, MTTR or bills;
   explicit null/adverse and missing metrics. Test plan: report/scorecard
@@ -619,6 +646,27 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     Top-1/Top-3, controls, failures, latency, tokens and cost with paired deltas.
   - If authorized history cannot be supplied, status remains `BLOCKED_EXTERNAL_DATA`, not done and
     not zero benefit. Record exactly what dataset/consent/retention decision is missing.
+  - [ ] FC5a freeze a clearly synthetic historical-incident retrieval corpus,
+    observable-only queries, graded qrels and template/fault-family-isolated
+    development/holdout split. Synthetic evidence cannot complete FC5.
+  - [ ] FC5b implement a retrieval-only runner and scorer with no diagnosis
+    model generation. Report Recall@3/5, Hit@3/5, MRR, nDCG@5, latency and
+    returned-context size; score empty-qrel queries separately.
+  - [ ] FC5c enforce zero cross-tenant, future, unconfirmed, non-closed,
+    current-case and label-leaking results. Add false-match and abstention
+    measures for queries with no relevant historical case.
+  - [ ] FC5d compare lexical, current pgvector, hybrid and optional reranking on
+    development data only; freeze K, weights and acceptance threshold before
+    opening the synthetic holdout.
+  - [ ] FC5e run the frozen synthetic holdout once and publish every query,
+    ranking, relevance score, interval, failure and safety outcome without a
+    real-history or production-benefit claim.
+  - [ ] FC5f repeat retrieval evaluation only after authorized, redacted,
+    immutable confirmed history is available, with independent human-reviewed
+    qrels and temporal/tenant isolation.
+  - [ ] FC5g compare retrieval-disabled and retrieval-enabled diagnosis with
+    identical model, tools, prompts, Gate and budgets after retrieval quality
+    is established; report errors transferred from historical references.
 
 - [ ] FC6 Run a randomized, counterbalanced human incident-response study.
   - External prerequisite: authorized operators, consent, scheduling and a lab-only incident

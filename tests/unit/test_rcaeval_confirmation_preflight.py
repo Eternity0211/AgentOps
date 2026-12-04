@@ -14,7 +14,7 @@ def test_preflight_reports_every_missing_external_prerequisite(
 ) -> None:
     monkeypatch.delenv("DEEPSEEK_API_KEY", raising=False)
     report = audit(
-        protocol_path=Path("evaluation/rcaeval/v1/protocol.json"),
+        protocol_path=Path("evaluation/rcaeval/v2/protocol.json"),
         source_index=tmp_path / "cases.parquet",
         telemetry_root=tmp_path / "telemetry",
         task_export=tmp_path / "export",
@@ -37,7 +37,7 @@ def test_preflight_rejects_source_hash_drift(
     index.write_bytes(b"wrong")
     (tmp_path / "telemetry").mkdir()
     report = audit(
-        protocol_path=Path("evaluation/rcaeval/v1/protocol.json"),
+        protocol_path=Path("evaluation/rcaeval/v2/protocol.json"),
         source_index=index,
         telemetry_root=tmp_path / "telemetry",
         task_export=tmp_path / "export",

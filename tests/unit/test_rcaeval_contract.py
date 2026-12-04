@@ -17,6 +17,7 @@ from evaluation.rcaeval_contract import (
     load_protocol,
     protocol_sha256,
 )
+from pydantic import ValidationError
 
 
 def _write_parquet(path: Path, values: dict[str, list[object]]) -> None:
@@ -90,6 +91,9 @@ def _fixture_protocol(index_path: Path) -> RcaEvalProtocol:
 def test_frozen_protocol_pins_source_split_budget_and_incompatible_label_policy() -> None:
     protocol = load_protocol()
 
+    assert protocol.schema_version == "rcaeval-protocol/2.0.0"
+    assert protocol.protocol_id == "agentops-rcaeval-re2-service-localization-v2"
+    assert "oracle_free_time_boundary" in protocol.controls
     assert protocol.source.revision == "8b6c06a7a15bcecdbf70b611a13b789c5925dc17"
     assert (
         protocol.source.index_sha256
@@ -135,6 +139,9 @@ def test_export_is_label_free_binds_files_and_retains_missing_log(
     assert missing_answer["source_case"] not in task_text
     assert '"fault"' not in task_text
     assert "root_cause_service" not in task_text
+    assert "inject_time" not in task_text
+    assert "injection_time" not in task_text
+    assert missing_task.analysis_split_unix_s == 110
     assert answers_path.is_file()
     with pytest.raises(FileExistsError, match="export root already exists"):
         export_tasks(
@@ -143,6 +150,22 @@ def test_export_is_label_free_binds_files_and_retains_missing_log(
             telemetry_root=source_root,
             output_root=output,
         )
+
+
+def test_task_manifest_rejects_injection_time_and_export_uses_midpoint(tmp_path: Path) -> None:
+    index_path, source_root = _fixture_source(tmp_path)
+    protocol = _fixture_protocol(index_path)
+    output = tmp_path / "export"
+    task = export_tasks(
+        protocol=protocol,
+        index_path=index_path,
+        telemetry_root=source_root,
+        output_root=output,
+    ).tasks[0]
+
+    leaked = task.model_dump(mode="json") | {"injection_time_unix_s": 110}
+    with pytest.raises(ValidationError, match="injection_time_unix_s"):
+        type(task).model_validate(leaked)
 
 
 def test_export_rejects_source_drift(tmp_path: Path) -> None:

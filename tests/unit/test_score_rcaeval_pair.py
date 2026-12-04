@@ -43,14 +43,14 @@ def _fixture() -> tuple[RcaEvalProtocol, TaskIndex, AnswerSet]:
     )
     tasks = tuple(
         TaskManifest(
-            schema_version="rcaeval-task/1.0.0",
+            schema_version="rcaeval-task/2.0.0",
             protocol_id=protocol.protocol_id,
             protocol_sha256=binding,
             case_id=f"re2-ob-{index:016x}",
             split_role="DEVELOPMENT",
             system="ONLINE_BOUTIQUE",
             observation_start_unix_s=100,
-            injection_time_unix_s=110,
+            analysis_split_unix_s=110,
             observation_end_unix_s=120,
             candidate_services=candidates,
             files=files,
@@ -58,13 +58,13 @@ def _fixture() -> tuple[RcaEvalProtocol, TaskIndex, AnswerSet]:
         for index in range(2)
     )
     task_index = TaskIndex(
-        schema_version="rcaeval-task-index/1.0.0",
+        schema_version="rcaeval-task-index/2.0.0",
         protocol_sha256=binding,
         source_index_sha256=protocol.source.index_sha256,
         tasks=tasks,
     )
     answers = AnswerSet(
-        schema_version="rcaeval-answers/1.0.0",
+        schema_version="rcaeval-answers/2.0.0",
         protocol_sha256=binding,
         answers=tuple(
             Answer(

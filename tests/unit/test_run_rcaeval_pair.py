@@ -56,14 +56,14 @@ def _task(
     system = "ob" if role == "DEVELOPMENT" else "tt"
     return TaskManifest.model_validate(
         {
-            "schema_version": "rcaeval-task/1.0.0",
-            "protocol_id": "agentops-rcaeval-re2-service-localization-v1",
+            "schema_version": "rcaeval-task/2.0.0",
+            "protocol_id": "agentops-rcaeval-re2-service-localization-v2",
             "protocol_sha256": protocol_hash,
             "case_id": f"re2-{system}-{index:016x}",
             "split_role": role,
             "system": "ONLINE_BOUTIQUE" if role == "DEVELOPMENT" else "TRAIN_TICKET",
             "observation_start_unix_s": 100,
-            "injection_time_unix_s": 110,
+            "analysis_split_unix_s": 110,
             "observation_end_unix_s": 120,
             "candidate_services": candidates,
             "files": _missing_files(),
@@ -72,7 +72,7 @@ def _task(
 
 
 def _files(tmp_path: Path) -> tuple[Path, Path, Path, tuple[TaskManifest, ...]]:
-    protocol_path = Path("evaluation/rcaeval/v1/protocol.json")
+    protocol_path = Path("evaluation/rcaeval/v2/protocol.json")
     protocol = load_protocol(protocol_path)
     protocol_hash = protocol_sha256(protocol)
     tasks = tuple(
@@ -96,7 +96,7 @@ def _files(tmp_path: Path) -> tuple[Path, Path, Path, tuple[TaskManifest, ...]]:
         ]
     )
     task_index = TaskIndex(
-        schema_version="rcaeval-task-index/1.0.0",
+        schema_version="rcaeval-task-index/2.0.0",
         protocol_sha256=protocol_hash,
         source_index_sha256=protocol.source.index_sha256,
         tasks=tasks,
@@ -335,7 +335,7 @@ def test_final_scorer_reports_quality_resources_and_fail_closed_missing_values(
     )
     protocol_model = load_protocol(protocol)
     answers = AnswerSet(
-        schema_version="rcaeval-answers/1.0.0",
+        schema_version="rcaeval-answers/2.0.0",
         protocol_sha256=protocol_sha256(protocol_model),
         answers=tuple(
             Answer(

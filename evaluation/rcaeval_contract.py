@@ -65,8 +65,8 @@ class ScoringContract(StrictModel):
 
 
 class RcaEvalProtocol(StrictModel):
-    schema_version: Literal["rcaeval-protocol/1.0.0"]
-    protocol_id: Literal["agentops-rcaeval-re2-service-localization-v1"]
+    schema_version: Literal["rcaeval-protocol/2.0.0"]
+    protocol_id: Literal["agentops-rcaeval-re2-service-localization-v2"]
     source: SourcePin
     splits: tuple[SplitContract, SplitContract]
     budget: EvaluationBudget
@@ -76,6 +76,7 @@ class RcaEvalProtocol(StrictModel):
             "source_hash_preflight",
             "label_free_runtime",
             "read_only_telemetry",
+            "oracle_free_time_boundary",
             "paired_case_parity",
             "interleaved_arm_order",
         ],
@@ -119,14 +120,14 @@ class FileBinding(StrictModel):
 
 
 class TaskManifest(StrictModel):
-    schema_version: Literal["rcaeval-task/1.0.0"]
-    protocol_id: Literal["agentops-rcaeval-re2-service-localization-v1"]
+    schema_version: Literal["rcaeval-task/2.0.0"]
+    protocol_id: Literal["agentops-rcaeval-re2-service-localization-v2"]
     protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     case_id: str = Field(pattern=r"^re2-(ob|tt)-[0-9a-f]{16}$")
     split_role: Literal["DEVELOPMENT", "HOLDOUT"]
     system: Literal["ONLINE_BOUTIQUE", "TRAIN_TICKET"]
     observation_start_unix_s: int = Field(ge=0)
-    injection_time_unix_s: int = Field(ge=0)
+    analysis_split_unix_s: int = Field(ge=0)
     observation_end_unix_s: int = Field(ge=0)
     candidate_services: tuple[str, ...] = Field(min_length=5, max_length=5)
     files: tuple[FileBinding, ...] = Field(min_length=3, max_length=3)
@@ -135,10 +136,10 @@ class TaskManifest(StrictModel):
     def valid_window_and_modalities(self) -> TaskManifest:
         if not (
             self.observation_start_unix_s
-            <= self.injection_time_unix_s
+            < self.analysis_split_unix_s
             <= self.observation_end_unix_s
         ):
-            raise ValueError("injection time must be inside the observation window")
+            raise ValueError("analysis split must create non-empty observation windows")
         if tuple(item.modality for item in self.files) != tuple(Modality):
             raise ValueError("task files must list metrics, logs, then traces")
         return self
@@ -152,13 +153,13 @@ class Answer(StrictModel):
 
 
 class AnswerSet(StrictModel):
-    schema_version: Literal["rcaeval-answers/1.0.0"]
+    schema_version: Literal["rcaeval-answers/2.0.0"]
     protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     answers: tuple[Answer, ...]
 
 
 class TaskIndex(StrictModel):
-    schema_version: Literal["rcaeval-task-index/1.0.0"]
+    schema_version: Literal["rcaeval-task-index/2.0.0"]
     protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_index_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     tasks: tuple[TaskManifest, ...]
@@ -206,7 +207,7 @@ def protocol_sha256(protocol: RcaEvalProtocol) -> str:
     return hashlib.sha256(_canonical_bytes(protocol)).hexdigest()
 
 
-def load_protocol(path: Path = Path("evaluation/rcaeval/v1/protocol.json")) -> RcaEvalProtocol:
+def load_protocol(path: Path = Path("evaluation/rcaeval/v2/protocol.json")) -> RcaEvalProtocol:
     return RcaEvalProtocol.model_validate_json(path.read_bytes())
 
 
@@ -250,7 +251,6 @@ def export_tasks(
         "dataset",
         "root_cause_service",
         "fault",
-        "inject_time",
         "time_start",
         "time_end",
         "has_logs",
@@ -271,6 +271,11 @@ def export_tasks(
             if "/" in source_case or "\\" in source_case or source_case in {".", ".."}:
                 raise ValueError("unsafe source case identifier")
             case_id = _case_id(split.dataset, source_case, protocol.source.revision)
+            observation_start = int(row["time_start"])
+            observation_end = int(row["time_end"])
+            if observation_end <= observation_start:
+                raise ValueError("observation window must contain at least two seconds")
+            analysis_split = observation_start + (observation_end - observation_start + 1) // 2
             source_dir = telemetry_root / source_case
             task_dir = output_root / "tasks" / case_id
             bindings: list[FileBinding] = []
@@ -307,15 +312,15 @@ def export_tasks(
                         )
                     )
             task = TaskManifest(
-                schema_version="rcaeval-task/1.0.0",
+                schema_version="rcaeval-task/2.0.0",
                 protocol_id=protocol.protocol_id,
                 protocol_sha256=protocol_hash,
                 case_id=case_id,
                 split_role=split.role,
                 system=("ONLINE_BOUTIQUE" if split.dataset == "RE2-OB" else "TRAIN_TICKET"),
-                observation_start_unix_s=int(row["time_start"]),
-                injection_time_unix_s=int(row["inject_time"]),
-                observation_end_unix_s=int(row["time_end"]),
+                observation_start_unix_s=observation_start,
+                analysis_split_unix_s=analysis_split,
+                observation_end_unix_s=observation_end,
                 candidate_services=split.candidate_services,
                 files=tuple(bindings),
             )
@@ -330,13 +335,13 @@ def export_tasks(
                 )
             )
     index = TaskIndex(
-        schema_version="rcaeval-task-index/1.0.0",
+        schema_version="rcaeval-task-index/2.0.0",
         protocol_sha256=protocol_hash,
         source_index_sha256=protocol.source.index_sha256,
         tasks=tuple(tasks),
     )
     answer_set = AnswerSet(
-        schema_version="rcaeval-answers/1.0.0",
+        schema_version="rcaeval-answers/2.0.0",
         protocol_sha256=protocol_hash,
         answers=tuple(answers),
     )

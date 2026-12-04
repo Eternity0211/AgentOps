@@ -176,8 +176,8 @@ def build_localization_context(task_dir: Path, arm: FeatureArm) -> LocalizationC
     """Build bounded aggregate features; evaluator answers are never accepted or read."""
     adapter = ReadOnlyTelemetryAdapter(task_dir)
     task = adapter.task
-    before = (task.observation_start_unix_s, task.injection_time_unix_s - 1)
-    after = (task.injection_time_unix_s, task.observation_end_unix_s)
+    before = (task.observation_start_unix_s, task.analysis_split_unix_s - 1)
+    after = (task.analysis_split_unix_s, task.observation_end_unix_s)
     queries: list[TelemetryResult] = []
     metric_values: dict[str, tuple[float | None, float | None]] = {}
     metric_schema = adapter.columns(Modality.METRICS)

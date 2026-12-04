@@ -48,14 +48,14 @@ def task_dir(tmp_path: Path) -> Path:
         ),
     )
     task = TaskManifest(
-        schema_version="rcaeval-task/1.0.0",
-        protocol_id="agentops-rcaeval-re2-service-localization-v1",
+        schema_version="rcaeval-task/2.0.0",
+        protocol_id="agentops-rcaeval-re2-service-localization-v2",
         protocol_sha256="1" * 64,
         case_id="re2-ob-0123456789abcdef",
         split_role="HOLDOUT",
         system="ONLINE_BOUTIQUE",
         observation_start_unix_s=100,
-        injection_time_unix_s=110,
+        analysis_split_unix_s=110,
         observation_end_unix_s=120,
         candidate_services=SERVICES,
         files=bindings,

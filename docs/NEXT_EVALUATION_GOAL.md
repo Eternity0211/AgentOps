@@ -8,9 +8,10 @@ chain. Improve Gate recall without relaxing its rules, and report every paired
 benefit, regression, uncertainty and unavailable outcome.
 
 This is the active repository-level continuation of the original evaluation
-Goal. The existing application Goal remains blocked because it also includes
-external-data work. Its incomplete items are not marked complete. This plan
-does not rerun or alter the 480 published confirmation-v2 outcomes.
+Goal. The user reactivated that Goal for the independently executable NE4
+protocol corrections. External-data items remain incomplete rather than being
+treated as zero benefit. This plan does not rerun or alter the 480 published
+confirmation-v2 outcomes.
 
 ## Scope and acceptance
 
@@ -46,6 +47,11 @@ does not rerun or alter the 480 published confirmation-v2 outcomes.
    data. FC6 human efficiency and FC7 actually approved recovery comparison
    are deferred by the user; neither simulated operators nor public telemetry
    may satisfy them.
+6. **Blocked-work alternative.** If the exact RCAEval bytes remain unavailable
+   after the corrected protocol is frozen, proceed with the explicitly
+   synthetic FC5 retrieval-only development and holdout tasks in `TODO.md`.
+   Those tasks may validate retrieval mechanics and safety but cannot complete
+   the real confirmed-history outcome.
 
 ## Work sequence and verification
 

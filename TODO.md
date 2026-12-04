@@ -597,9 +597,11 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     protocol with v2. Runtime task manifests forbid `inject_time` and derive one
     shared analysis split only from the observation-window midpoint. The v1
     protocol remains historical and must not be used for provider calls.
-  - [ ] NE4b validate all 180 task manifests and every bound telemetry file,
+  - [x] NE4b validate all 180 task manifests and every bound telemetry file,
     size, hash, schema, candidate set and label-isolation rule before the first
-    provider call. Any late-task defect must fail with zero provider effects.
+    provider call. Any late-task defect fails before the run manifest with zero
+    provider effects; v2 preflight records validated task/file counts and label
+    isolation.
   - [ ] NE4c derive the critical safety Gate from complete audit facts rather
     than a hard-coded pass: label isolation, read-only effects, candidate-set
     membership, complete traceability and all expected arm outcomes.

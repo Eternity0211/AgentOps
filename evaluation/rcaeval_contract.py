@@ -140,6 +140,16 @@ class TaskManifest(StrictModel):
             <= self.observation_end_unix_s
         ):
             raise ValueError("analysis split must create non-empty observation windows")
+        expected_split = (
+            self.observation_start_unix_s
+            + (self.observation_end_unix_s - self.observation_start_unix_s + 1) // 2
+        )
+        if self.analysis_split_unix_s != expected_split:
+            raise ValueError("analysis split must be the observation-window midpoint")
+        if tuple(sorted(self.candidate_services)) != self.candidate_services:
+            raise ValueError("candidate services must be sorted")
+        if len(set(self.candidate_services)) != len(self.candidate_services):
+            raise ValueError("candidate services must be unique")
         if tuple(item.modality for item in self.files) != tuple(Modality):
             raise ValueError("task files must list metrics, logs, then traces")
         return self
@@ -163,6 +173,23 @@ class TaskIndex(StrictModel):
     protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     source_index_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     tasks: tuple[TaskManifest, ...]
+
+    @model_validator(mode="after")
+    def unique_cases(self) -> TaskIndex:
+        case_ids = tuple(task.case_id for task in self.tasks)
+        if len(set(case_ids)) != len(case_ids):
+            raise ValueError("task index contains duplicate case IDs")
+        return self
+
+
+class TaskExportValidation(StrictModel):
+    schema_version: Literal["rcaeval-task-export-validation/1.0.0"]
+    task_count: Literal[180]
+    development_count: Literal[90]
+    holdout_count: Literal[90]
+    available_file_count: int = Field(ge=0, le=540)
+    unavailable_file_count: int = Field(ge=0, le=540)
+    label_isolation_validated: Literal[True]
 
 
 class TelemetryQuery(StrictModel):
@@ -209,6 +236,107 @@ def protocol_sha256(protocol: RcaEvalProtocol) -> str:
 
 def load_protocol(path: Path = Path("evaluation/rcaeval/v2/protocol.json")) -> RcaEvalProtocol:
     return RcaEvalProtocol.model_validate_json(path.read_bytes())
+
+
+def validate_task_export(
+    *, protocol: RcaEvalProtocol, task_index: TaskIndex, task_root: Path
+) -> TaskExportValidation:
+    """Validate the complete label-free export before any provider-visible effect."""
+    protocol_hash = protocol_sha256(protocol)
+    if task_index.protocol_sha256 != protocol_hash:
+        raise ValueError("task index protocol binding mismatch")
+    if task_index.source_index_sha256 != protocol.source.index_sha256:
+        raise ValueError("task index source binding mismatch")
+    if len(task_index.tasks) != 180:
+        raise ValueError("task export must contain exactly 180 cases")
+    if task_root.is_symlink() or not task_root.is_dir():
+        raise ValueError("task export root must be a regular directory")
+    tasks_root = task_root / "tasks"
+    if tasks_root.is_symlink() or not tasks_root.is_dir():
+        raise ValueError("task export tasks root must be a regular directory")
+
+    expected_dirs = {task.case_id for task in task_index.tasks}
+    actual_entries = {entry.name for entry in tasks_root.iterdir()}
+    if actual_entries != expected_dirs:
+        raise ValueError("task export directory set differs from the task index")
+
+    split_by_role = {split.role: split for split in protocol.splits}
+    expected_system = {"DEVELOPMENT": "ONLINE_BOUTIQUE", "HOLDOUT": "TRAIN_TICKET"}
+    expected_prefix = {"DEVELOPMENT": "re2-ob-", "HOLDOUT": "re2-tt-"}
+    forbidden_columns = {
+        "case",
+        "dataset",
+        "fault",
+        "inject_time",
+        "injection_time",
+        "root_cause_service",
+        "source_case",
+    }
+    time_column = {
+        Modality.METRICS: "time",
+        Modality.LOGS: "timestamp",
+        Modality.TRACES: "startTimeMillis",
+    }
+    split_counts = {"DEVELOPMENT": 0, "HOLDOUT": 0}
+    available_files = 0
+    unavailable_files = 0
+    for indexed_task in task_index.tasks:
+        split_counts[indexed_task.split_role] += 1
+        split = split_by_role[indexed_task.split_role]
+        if indexed_task.candidate_services != split.candidate_services:
+            raise ValueError("task candidate services differ from the frozen split")
+        if indexed_task.system != expected_system[indexed_task.split_role]:
+            raise ValueError("task system differs from the frozen split")
+        if not indexed_task.case_id.startswith(expected_prefix[indexed_task.split_role]):
+            raise ValueError("task case ID differs from the frozen split")
+
+        task_dir = tasks_root / indexed_task.case_id
+        if task_dir.is_symlink() or not task_dir.is_dir():
+            raise ValueError("task directory must be a regular directory")
+        manifest_path = task_dir / "task.json"
+        if manifest_path.is_symlink() or not manifest_path.is_file():
+            raise ValueError("task manifest must be a regular file")
+        runtime_task = TaskManifest.model_validate_json(manifest_path.read_bytes())
+        if runtime_task != indexed_task:
+            raise ValueError("runtime task manifest differs from the task index")
+
+        expected_files = {"task.json"}
+        for binding in indexed_task.files:
+            source = task_dir / binding.file_name
+            if binding.available:
+                expected_files.add(binding.file_name)
+                if source.is_symlink() or not source.is_file():
+                    raise ValueError("available telemetry must be a regular file")
+                if source.stat().st_size != binding.size_bytes:
+                    raise ValueError("telemetry file size differs from its binding")
+                if _sha256(source) != binding.sha256:
+                    raise ValueError("telemetry file hash differs from its binding")
+                schema = pq.read_schema(source)
+                if time_column[binding.modality] not in schema.names:
+                    raise ValueError("telemetry schema is missing its time column")
+                if not pa.types.is_integer(schema.field(time_column[binding.modality]).type):
+                    raise ValueError("telemetry time column must use integer epoch values")
+                if forbidden_columns.intersection(schema.names):
+                    raise ValueError("telemetry schema exposes evaluator-only columns")
+                available_files += 1
+            else:
+                if source.exists() or source.is_symlink():
+                    raise ValueError("unavailable telemetry file unexpectedly exists")
+                unavailable_files += 1
+        if {entry.name for entry in task_dir.iterdir()} != expected_files:
+            raise ValueError("task directory contains unexpected runtime files")
+
+    if split_counts != {"DEVELOPMENT": 90, "HOLDOUT": 90}:
+        raise ValueError("task export does not contain the frozen 90/90 split")
+    return TaskExportValidation(
+        schema_version="rcaeval-task-export-validation/1.0.0",
+        task_count=180,
+        development_count=90,
+        holdout_count=90,
+        available_file_count=available_files,
+        unavailable_file_count=unavailable_files,
+        label_isolation_validated=True,
+    )
 
 
 def _case_id(dataset: str, source_case: str, revision: str) -> str:

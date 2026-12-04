@@ -11,7 +11,12 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict
 
-from evaluation.rcaeval_contract import TaskIndex, load_protocol, protocol_sha256
+from evaluation.rcaeval_contract import (
+    TaskIndex,
+    load_protocol,
+    protocol_sha256,
+    validate_task_export,
+)
 
 
 class Status(StrEnum):
@@ -31,7 +36,7 @@ class Blocker(StrEnum):
 class PreflightReport(BaseModel):
     model_config = ConfigDict(extra="forbid", frozen=True, strict=True)
 
-    schema_version: Literal["rcaeval-confirmation-preflight/1.0.0"]
+    schema_version: Literal["rcaeval-confirmation-preflight/2.0.0"]
     status: Status
     protocol_sha256: str
     source_revision: str
@@ -41,6 +46,9 @@ class PreflightReport(BaseModel):
     telemetry_root_present: bool
     task_export_present: bool
     task_export_case_count: int | None
+    task_export_available_file_count: int | None
+    task_export_unavailable_file_count: int | None
+    task_export_label_isolation_validated: bool | None
     provider_credential_present: bool
     old_confirmation_outcomes_touched: Literal[False] = False
 
@@ -72,21 +80,29 @@ def audit(
     export_index = task_export / "task-index.json"
     export_present = export_index.is_file()
     case_count: int | None = None
+    available_file_count: int | None = None
+    unavailable_file_count: int | None = None
+    label_isolation_validated: bool | None = None
     if not export_present:
         blockers.append(Blocker.TASK_EXPORT_MISSING)
     else:
         try:
             index = TaskIndex.model_validate_json(export_index.read_bytes())
-            case_count = len(index.tasks)
-            if index.protocol_sha256 != protocol_sha256(protocol) or case_count != 180:
-                blockers.append(Blocker.TASK_EXPORT_INVALID)
+            validation = validate_task_export(
+                protocol=protocol, task_index=index, task_root=task_export
+            )
+            case_count = validation.task_count
+            available_file_count = validation.available_file_count
+            unavailable_file_count = validation.unavailable_file_count
+            label_isolation_validated = validation.label_isolation_validated
         except (OSError, ValueError):
             blockers.append(Blocker.TASK_EXPORT_INVALID)
+            label_isolation_validated = False
     credential_present = bool(os.environ.get("DEEPSEEK_API_KEY", ""))
     if not credential_present:
         blockers.append(Blocker.PROVIDER_CREDENTIAL_MISSING)
     return PreflightReport(
-        schema_version="rcaeval-confirmation-preflight/1.0.0",
+        schema_version="rcaeval-confirmation-preflight/2.0.0",
         status=Status.READY if not blockers else Status.BLOCKED,
         protocol_sha256=protocol_sha256(protocol),
         source_revision=protocol.source.revision,
@@ -96,6 +112,9 @@ def audit(
         telemetry_root_present=telemetry_present,
         task_export_present=export_present,
         task_export_case_count=case_count,
+        task_export_available_file_count=available_file_count,
+        task_export_unavailable_file_count=unavailable_file_count,
+        task_export_label_isolation_validated=label_isolation_validated,
         provider_credential_present=credential_present,
         old_confirmation_outcomes_touched=False,
     )

@@ -40,6 +40,15 @@ bounds and tool/model-call totals are retained. Existing artifacts must match ev
 plan, task-index, case and arm binding. The read-only path can record its critical-safety
 condition, but the resource gate remains false until the post-run scorer evaluates frozen limits.
 
+Protocol v2 now performs a complete export validation before it creates the run manifest or
+constructs a provider. It compares all 180 runtime `task.json` files with the task index, enforces
+the frozen 90/90 systems and candidate sets, rechecks the midpoint rule, rejects extra task
+directories and files, and verifies every available Parquet file's regular-file status, size,
+SHA-256, modality time column, integer epoch type and absence of evaluator-only columns. Missing
+modalities must have no file. A defect in the final task therefore produces zero provider calls and
+no run directory rather than an invalid partial formal run. The v2 readiness report records the
+validated task and available/unavailable file counts plus the label-isolation result.
+
 `score_rcaeval_confirmation.py` performs that final fail-closed evaluation. It opens evaluator
 answers only after both complete run ledgers exist, scores failures and missing predictions as
 misses, and reports service Top-1/Top-3 paired differences and 95% intervals. Duration, input

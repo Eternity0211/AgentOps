@@ -101,6 +101,13 @@ modalities and unknown columns, and exposes no caller-selected path, URL,
 command or mutation. Logs and traces remain untrusted data; this adapter does
 not promote their contents to instructions or Evidence.
 
+Before a provider-visible effect, the v2 runner validates the entire export rather than relying on
+lazy per-case reads. Every runtime manifest must exactly equal its indexed manifest; all 180 task
+directories, candidate sets and midpoint boundaries must match; every available file must satisfy
+its size, hash and Parquet time-schema binding; missing files and unexpected label-bearing files
+fail closed. This prevents an early valid case from reaching the provider before a later corrupt
+or label-leaking task is discovered.
+
 ## Typed output and paired scoring
 
 `evaluation.score_rcaeval_pair` accepts versioned outputs containing one

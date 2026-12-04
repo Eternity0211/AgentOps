@@ -101,6 +101,10 @@ def _files(tmp_path: Path) -> tuple[Path, Path, Path, tuple[TaskManifest, ...]]:
         source_index_sha256=protocol.source.index_sha256,
         tasks=tasks,
     )
+    for task in tasks:
+        task_dir = tmp_path / "tasks" / task.case_id
+        task_dir.mkdir(parents=True)
+        task_dir.joinpath("task.json").write_text(task.model_dump_json(indent=2) + "\n", "utf-8")
     task_index_path = tmp_path / "task-index.json"
     task_index_path.write_text(task_index.model_dump_json(indent=2) + "\n", "utf-8")
     plan_path = tmp_path / "plan.json"
@@ -315,6 +319,35 @@ def test_runner_rejects_task_index_hash_drift_before_any_call(tmp_path: Path) ->
     else:  # pragma: no cover
         raise AssertionError("task-index drift was accepted")
     assert order == []
+
+
+def test_runner_validates_late_task_before_manifest_or_provider_call(tmp_path: Path) -> None:
+    protocol, task_index, plan, tasks = _files(tmp_path)
+    late_task = tasks[-1]
+    manifest = tmp_path / "tasks" / late_task.case_id / "task.json"
+    payload = json.loads(manifest.read_text("utf-8"))
+    payload["root_cause_service"] = late_task.candidate_services[0]
+    manifest.write_text(json.dumps(payload, indent=2) + "\n", "utf-8")
+    order: list[tuple[str, str]] = []
+    output = tmp_path / "run"
+
+    try:
+        run_pair(
+            protocol_path=protocol,
+            task_index_path=task_index,
+            task_root=tmp_path,
+            plan_path=plan,
+            output_root=output,
+            api_key="test-key",
+            provider_factory=lambda _: FakeProvider(order),
+            feature_builder=lambda path, arm: _context(path, arm, path.name),
+        )
+    except ValueError as error:
+        assert "root_cause_service" in str(error)
+    else:  # pragma: no cover
+        raise AssertionError("late task label leakage was accepted")
+    assert order == []
+    assert not output.exists()
 
 
 def test_final_scorer_reports_quality_resources_and_fail_closed_missing_values(

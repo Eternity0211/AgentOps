@@ -16,6 +16,7 @@ from evaluation.rcaeval_contract import (
     export_tasks,
     load_protocol,
     protocol_sha256,
+    validate_task_export,
 )
 from pydantic import ValidationError
 
@@ -150,6 +151,87 @@ def test_export_is_label_free_binds_files_and_retains_missing_log(
             telemetry_root=source_root,
             output_root=output,
         )
+
+
+def test_complete_export_validation_checks_every_task_and_label_isolation(tmp_path: Path) -> None:
+    index_path, source_root = _fixture_source(tmp_path)
+    protocol = _fixture_protocol(index_path)
+    output = tmp_path / "export"
+    index = export_tasks(
+        protocol=protocol,
+        index_path=index_path,
+        telemetry_root=source_root,
+        output_root=output,
+    )
+
+    validation = validate_task_export(protocol=protocol, task_index=index, task_root=output)
+
+    assert validation.task_count == 180
+    assert validation.available_file_count == 539
+    assert validation.unavailable_file_count == 1
+    assert validation.label_isolation_validated is True
+    late_task = index.tasks[-1]
+    (output / "tasks" / late_task.case_id / "answers.json").write_text(
+        '{"root_cause_service":"leak"}', "utf-8"
+    )
+    with pytest.raises(ValueError, match="unexpected runtime files"):
+        validate_task_export(protocol=protocol, task_index=index, task_root=output)
+
+
+def test_complete_export_validation_rejects_late_file_hash_or_schema_drift(tmp_path: Path) -> None:
+    index_path, source_root = _fixture_source(tmp_path)
+    protocol = _fixture_protocol(index_path)
+    output = tmp_path / "export"
+    index = export_tasks(
+        protocol=protocol,
+        index_path=index_path,
+        telemetry_root=source_root,
+        output_root=output,
+    )
+    late_task = index.tasks[-1]
+    trace_path = output / "tasks" / late_task.case_id / "traces.parquet"
+    trace_path.write_bytes(b"x" * trace_path.stat().st_size)
+
+    with pytest.raises(ValueError, match="hash differs"):
+        validate_task_export(protocol=protocol, task_index=index, task_root=output)
+
+
+def test_complete_export_validation_rejects_missing_time_schema(tmp_path: Path) -> None:
+    index_path, source_root = _fixture_source(tmp_path)
+    protocol = _fixture_protocol(index_path)
+    _write_parquet(
+        source_root / "re2tt_ts-auth-service_cpu_90" / "traces.parquet",
+        {"serviceName": ["ts-auth-service"]},
+    )
+    output = tmp_path / "export"
+    index = export_tasks(
+        protocol=protocol,
+        index_path=index_path,
+        telemetry_root=source_root,
+        output_root=output,
+    )
+
+    with pytest.raises(ValueError, match="missing its time column"):
+        validate_task_export(protocol=protocol, task_index=index, task_root=output)
+
+
+def test_complete_export_validation_rejects_non_integer_time_schema(tmp_path: Path) -> None:
+    index_path, source_root = _fixture_source(tmp_path)
+    protocol = _fixture_protocol(index_path)
+    _write_parquet(
+        source_root / "re2tt_ts-auth-service_cpu_90" / "traces.parquet",
+        {"startTimeMillis": ["not-an-epoch"], "serviceName": ["ts-auth-service"]},
+    )
+    output = tmp_path / "export"
+    index = export_tasks(
+        protocol=protocol,
+        index_path=index_path,
+        telemetry_root=source_root,
+        output_root=output,
+    )
+
+    with pytest.raises(ValueError, match="integer epoch"):
+        validate_task_export(protocol=protocol, task_index=index, task_root=output)
 
 
 def test_task_manifest_rejects_injection_time_and_export_uses_midpoint(tmp_path: Path) -> None:

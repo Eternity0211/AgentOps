@@ -20,6 +20,7 @@ from evaluation.rcaeval_contract import (
     TaskManifest,
     load_protocol,
     protocol_sha256,
+    validate_task_export,
 )
 from evaluation.rcaeval_features import (
     FeatureArm,
@@ -360,6 +361,7 @@ def run_pair(
     protocol = load_protocol(protocol_path)
     task_index = TaskIndex.model_validate_json(task_index_path.read_bytes())
     plan = _validate_plan(plan_path, protocol, task_index_path, task_index)
+    validate_task_export(protocol=protocol, task_index=task_index, task_root=task_root)
     plan_hash = _sha256(plan_path)
     manifest_path = output_root / "manifest.json"
     manifest = {

@@ -129,6 +129,12 @@ docker compose --env-file <production.env> --file compose.production.yaml --file
 docker compose --env-file <production.env> --file compose.production.yaml --file compose.production.diagnosis.yaml up --detach --wait
 ```
 
+To include the enabled Worker in local acceptance, run
+`python scripts/run_production_acceptance.py --worker-resume --enabled-worker`. The enabled
+container uses an isolated network and a synthetic Prompt registration. The rehearsal checks
+that the installed command claims its own tenant's Job, rejects a service outside the allowlist
+before any model call, and leaves another tenant's Job pending.
+
 The version `1.0.0` settings JSON contains `environment`, `services`, `prompt_id`,
 `model_api_key`, `rate_card_version`, and the three integer rates
 `uncached_input_nanounits_per_million`, `cached_input_nanounits_per_million`, and

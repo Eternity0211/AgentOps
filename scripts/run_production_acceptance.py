@@ -300,34 +300,38 @@ def _write_environment(directory: Path, ca_path: Path) -> tuple[Path, dict[str, 
     return environment_file, fixture_environment
 
 
+def _worker_sql(compose: Sequence[str], root: Path, statement: str) -> str:
+    result = subprocess.run(
+        (
+            *compose,
+            "exec",
+            "--no-TTY",
+            "postgres",
+            "psql",
+            "-qAt",
+            "--username",
+            "agentops_owner",
+            "--dbname",
+            "agentops",
+            "--set",
+            "ON_ERROR_STOP=1",
+            "--command",
+            statement,
+        ),
+        cwd=root,
+        capture_output=True,
+        text=True,
+        timeout=40,
+        check=False,
+    )
+    if result.returncode != 0:
+        raise AcceptanceFailure("worker acceptance database check failed")
+    return result.stdout.strip()
+
+
 def _verify_worker_resume(compose: Sequence[str], root: Path) -> None:
     def sql(statement: str) -> str:
-        result = subprocess.run(
-            (
-                *compose,
-                "exec",
-                "--no-TTY",
-                "postgres",
-                "psql",
-                "-qAt",
-                "--username",
-                "agentops_owner",
-                "--dbname",
-                "agentops",
-                "--set",
-                "ON_ERROR_STOP=1",
-                "--command",
-                statement,
-            ),
-            cwd=root,
-            capture_output=True,
-            text=True,
-            timeout=40,
-            check=False,
-        )
-        if result.returncode != 0:
-            raise AcceptanceFailure("worker acceptance database check failed")
-        return result.stdout.strip()
+        return _worker_sql(compose, root, statement)
 
     def worker(mode: str, status: int) -> None:
         source = root / "scripts" / "production_worker_acceptance_fixture.py"
@@ -382,7 +386,156 @@ VALUES ('job-worker-acceptance', 'tenant-acceptance', 'incident-worker-acceptanc
     print("[production-acceptance] worker-resume crash=1 takeover=1 handoff=1 completed=1")
 
 
-def run_acceptance(*, skip_build: bool = False, worker_resume: bool = False) -> None:
+def _verify_enabled_worker(compose: Sequence[str], root: Path, directory: Path) -> None:
+    prompt_fixture = root / "scripts" / "production_diagnosis_prompt_fixture.py"
+    _run(
+        (
+            *compose,
+            "run",
+            "--rm",
+            "--no-deps",
+            "-T",
+            "-v",
+            f"{prompt_fixture.as_posix()}:/tmp/acceptance-prompt.py:ro",
+            "-e",
+            "AGENTOPS_WORKER_ID=acceptance-prompt-fixture",
+            "worker",
+            "python",
+            "/tmp/acceptance-prompt.py",
+        ),
+        cwd=root,
+        timeout_seconds=60,
+    )
+    _worker_sql(
+        compose,
+        root,
+        """
+INSERT INTO incidents (id, tenant_id, severity, service, state, version, opened_at, updated_at)
+VALUES ('incident-enabled-worker-own', 'tenant-acceptance', 'SEV2', 'unapproved-service',
+    'INVESTIGATING', 1, now(), now()),
+       ('incident-enabled-worker-foreign', 'tenant-acceptance-foreign', 'SEV2', 'orders',
+    'INVESTIGATING', 1, now(), now());
+INSERT INTO jobs (id, tenant_id, incident_id, workflow_run_id, type, schema_version, payload_ref,
+    correlation_id, causation_id, priority, status, created_at, available_at, max_attempts,
+    attempt_count, failure_route)
+VALUES ('job-enabled-worker-own', 'tenant-acceptance', 'incident-enabled-worker-own',
+    'run-enabled-worker-own', 'workflow.investigate', 'workflow/v1', 'incident-enabled-worker-own',
+    'correlation-enabled-worker-own', 'cause-enabled-worker-own', 50, 'PENDING', now(), now(),
+    1, 0, 'NEEDS_HUMAN'),
+       ('job-enabled-worker-foreign', 'tenant-acceptance-foreign',
+    'incident-enabled-worker-foreign', 'run-enabled-worker-foreign',
+    'workflow.investigate', 'workflow/v1',
+    'incident-enabled-worker-foreign', 'correlation-enabled-worker-foreign',
+    'cause-enabled-worker-foreign', 90, 'PENDING', now(), now(), 1, 0, 'NEEDS_HUMAN');
+""",
+    )
+    settings = directory / "worker-diagnosis.json"
+    _write_secret(
+        settings,
+        json.dumps(
+            {
+                "schema_version": "1.0.0",
+                "environment": "production",
+                "services": ["orders"],
+                "prompt_id": "acceptance-diagnosis",
+                "model_api_key": secrets.token_urlsafe(32),
+                "rate_card_version": "1.0.0",
+                "uncached_input_nanounits_per_million": 1,
+                "cached_input_nanounits_per_million": 1,
+                "output_nanounits_per_million": 1,
+                "budgets": {
+                    "max_steps": 4,
+                    "used_steps": 0,
+                    "max_replans": 1,
+                    "used_replans": 0,
+                    "max_tool_calls": 4,
+                    "used_tool_calls": 0,
+                    "max_model_calls": 4,
+                    "used_model_calls": 0,
+                    "max_tokens": 8_000,
+                    "used_tokens": 0,
+                    "max_cost_nanounits": 8_000,
+                    "used_cost_nanounits": 0,
+                },
+                "lineage_key_hex": secrets.token_hex(32),
+                "prometheus": {"origin": "https://metrics.example.test"},
+                "loki": {"origin": "https://logs.example.test", "organization": "acceptance"},
+                "tempo": {"origin": "https://traces.example.test", "organization": "acceptance"},
+            }
+        ),
+    )
+    suffix = secrets.token_hex(6)
+    network = f"{PROJECT_NAME}-closed-egress-{suffix}"
+    container = f"{PROJECT_NAME}-enabled-worker-{suffix}"
+    environment = {
+        **os.environ,
+        "AGENTOPS_WORKER_DIAGNOSIS_EGRESS_NETWORK": network,
+        "AGENTOPS_WORKER_DIAGNOSIS_FILE": settings.as_posix(),
+        "AGENTOPS_WORKER_INVESTIGATION_TENANT": "tenant-acceptance",
+    }
+    enabled = (*compose, "--file", str(root / "compose.production.diagnosis.yaml"))
+    _run(("docker", "network", "create", "--internal", network), cwd=root, timeout_seconds=20)
+    try:
+        _run(
+            (
+                *enabled,
+                "run",
+                "--rm",
+                "--detach",
+                "--no-deps",
+                "--name",
+                container,
+                "-e",
+                "AGENTOPS_WORKER_ID=acceptance-enabled",
+                "worker",
+            ),
+            cwd=root,
+            environment=environment,
+            timeout_seconds=45,
+        )
+        deadline = time.monotonic() + 90
+        while time.monotonic() < deadline:
+            state = _worker_sql(
+                compose,
+                root,
+                """
+SELECT status, attempt_count FROM jobs
+WHERE id IN ('job-enabled-worker-own', 'job-enabled-worker-foreign') ORDER BY id;
+""",
+            )
+            if state == "PENDING|0\nNEEDS_HUMAN|1":
+                count = _worker_sql(
+                    compose,
+                    root,
+                    """
+SELECT count(*) FROM model_call_traces WHERE workflow_run_id IN
+    ('run-enabled-worker-own', 'run-enabled-worker-foreign');
+""",
+                )
+                if count != "0":
+                    raise AcceptanceFailure("enabled Worker dispatched an unauthorized model call")
+                print(
+                    "[production-acceptance] enabled-worker "
+                    "scoped=1 foreign-pending=1 model-calls=0"
+                )
+                break
+            time.sleep(2)
+        else:
+            raise AcceptanceFailure("enabled Worker did not prove its lease boundary")
+    finally:
+        subprocess.run(
+            ("docker", "stop", "--time", "15", container),
+            cwd=root,
+            capture_output=True,
+            check=False,
+            timeout=30,
+        )
+        _run(("docker", "network", "rm", network), cwd=root, timeout_seconds=30)
+
+
+def run_acceptance(
+    *, skip_build: bool = False, worker_resume: bool = False, enabled_worker: bool = False
+) -> None:
     """Build, exercise, and always remove one exact disposable acceptance project."""
     root = repository_root()
     directory = (root / ".docker-config" / "production-acceptance").resolve()
@@ -483,6 +636,9 @@ def run_acceptance(*, skip_build: bool = False, worker_resume: bool = False) -> 
         print("[production-acceptance] passed oidc=1 session=1 allowed=1 forbidden=1 logout=1")
         if worker_resume:
             _verify_worker_resume(compose, root)
+        if enabled_worker:
+            print("[production-acceptance] stage=enabled-worker")
+            _verify_enabled_worker(compose, root, directory)
     finally:
         print("[production-acceptance] stage=cleanup")
         for process in reversed(processes):
@@ -503,6 +659,7 @@ def _parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-build", action="store_true")
     parser.add_argument("--worker-resume", action="store_true")
+    parser.add_argument("--enabled-worker", action="store_true")
     return parser
 
 
@@ -510,7 +667,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     """CLI wrapper with content-free failure output."""
     arguments = _parser().parse_args(argv)
     try:
-        run_acceptance(skip_build=arguments.skip_build, worker_resume=arguments.worker_resume)
+        run_acceptance(
+            skip_build=arguments.skip_build,
+            worker_resume=arguments.worker_resume,
+            enabled_worker=arguments.enabled_worker,
+        )
     except (AcceptanceFailure, OSError, subprocess.TimeoutExpired, ValueError):
         print("[production-acceptance] failed", file=sys.stderr)
         return 1

@@ -22,9 +22,10 @@ def test_acceptance_secret_uses_exact_utf8_lf_on_every_platform(tmp_path: Path) 
 def test_acceptance_cli_failure_is_content_free(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def fail(*, skip_build: bool, worker_resume: bool) -> None:
+    def fail(*, skip_build: bool, worker_resume: bool, enabled_worker: bool) -> None:
         assert not skip_build
         assert not worker_resume
+        assert not enabled_worker
         raise AcceptanceFailure("private-token-value")
 
     monkeypatch.setattr(run_production_acceptance, "run_acceptance", fail)

@@ -47,7 +47,7 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       logout. All 333 console unit tests pass with 100% statement/branch/function/line coverage;
       strict lint/types and the Next.js 16.4.6 production build pass. Fourteen desktop/mobile
       Chromium flows include WCAG scans and a real Next.js-to-FastAPI session request.
-- [ ] P14C: compose production API, worker, console, PostgreSQL, and observability services.
+- [x] P14C: compose production API, worker, console, PostgreSQL, and observability services.
   - Separate entry points, health/readiness, migrations, bounded shutdown, exact networks and
     secrets, non-root/read-only runtime, durable worker leasing, and no production auth bypass.
   - Verify clean build/start, migration, login, API query, worker job, restart/resume, and shutdown.
@@ -440,6 +440,19 @@ Checkboxes are completion claims. Check an item only when its acceptance criteri
       plus Worker crash, replacement, handoff, and completion with the isolated fixture. The
       Worker container health timeout is 12 seconds. Its database operation stays bounded to
       three seconds.
+  - [x] P14C5z: verify the enabled Diagnosis deployment in the production Worker container.
+    - Acceptance: the checked-in overlay starts the installed Worker with its mounted settings
+      and an approved tenant Prompt. From the restricted application role it claims the tenant's
+      queued investigation, rejects an unapproved service before external calls, and leaves a
+      foreign tenant job pending. The rehearsal uses a disposable external network with no egress.
+    - Test plan: extend the production acceptance runner and verify the enabled container,
+      browser authentication, Worker replacement, and cleanup in one reproducible command.
+    - Result: the combined production rehearsal exits successfully on the built runtime images
+      with one Chromium OIDC/RBAC flow, crash and replacement, scoped enabled-Worker leasing,
+      one foreign job preserved, and zero model calls in the denial case. Cleanup removes the
+      disposable Compose resources, external test network, and temporary settings. The focused
+      authentication, deployment, and process regression passes 257 cases. Live credentials and
+      external provider reachability are deployment prerequisites.
 - [x] P14D: publish reproducible production-control-plane acceptance evidence.
   - Run unit/integration/browser/security/Compose suites, record exact versions and limitations,
     and provide one-command operator setup and visual acceptance instructions.

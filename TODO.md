@@ -612,9 +612,12 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     tie behavior on development data only. Protocol v2 now binds cross-service
     population z-scores, equal per-metric aggregation, omission/null handling,
     zero-variance zeros, lower-is-worse tokens and stable ties before holdout.
-  - [ ] NE4e replace first-200 physical-row truncation with deterministic,
+  - [x] NE4e replace first-200 physical-row truncation with deterministic,
     order-independent time-bucket or complete columnar aggregation. Report
     source rows, represented rows, coverage, missing buckets and truncation.
+    Protocol v2 now uses complete weighted time-bucket aggregates capped at
+    200 rows, reports excluded non-candidate rows and includes every query's
+    coverage audit in the hashed provider context.
   - [ ] NE4f complete focused leakage/preflight/Gate/aggregation/crash tests,
     then run Ruff, mypy, architecture checks and the full repository suite.
     Verify the old 480 outcomes against Git objects and leave them unchanged.

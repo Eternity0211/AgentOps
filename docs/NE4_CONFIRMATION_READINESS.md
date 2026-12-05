@@ -68,6 +68,15 @@ service is `null`; zero variance gives every observed service zero; and equal ra
 tied. The baseline exposes after-window anomaly scores, while the candidate additionally exposes
 before-to-after change anomaly scores. Heterogeneous raw units are never averaged together.
 
+Telemetry queries no longer keep the first 200 physical rows. Protocol v2 binds complete,
+deterministic time-bucket aggregation: numeric values use order-independent weighted means, logs
+aggregate by bucket and candidate service, and traces aggregate by bucket, candidate service and
+normalized error status. The bucket count is deterministically reduced until the aggregate fits
+the 200-row bound; no represented row is sampled away. Every query reports source, represented and
+excluded rows, populated and missing buckets, coverage ratio and an explicit false truncation flag.
+Rows for services outside the frozen candidate set are excluded and visible in the coverage audit.
+These audits are included in the model context and retained in its context hash.
+
 `score_rcaeval_confirmation.py` performs that final fail-closed evaluation. It opens evaluator
 answers only after both complete run ledgers exist, scores failures and missing predictions as
 misses, and reports service Top-1/Top-3 paired differences and 95% intervals. Duration, input

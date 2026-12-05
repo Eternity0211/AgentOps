@@ -40,6 +40,18 @@ class ServiceFeature(StrictFeatureModel):
     duration_delta: float | None
 
 
+class TelemetryCoverageAudit(StrictFeatureModel):
+    modality: Modality
+    source_rows: int = Field(ge=0)
+    represented_rows: int = Field(ge=0)
+    excluded_rows: int = Field(ge=0)
+    time_bucket_count: int = Field(ge=1, le=200)
+    populated_time_buckets: int = Field(ge=0, le=200)
+    missing_time_buckets: int = Field(ge=0, le=200)
+    coverage_ratio: float = Field(ge=0, le=1, allow_inf_nan=False)
+    truncated: bool
+
+
 class LocalizationContext(StrictFeatureModel):
     schema_version: str = "rcaeval-localization-context/2.0.0"
     case_id: str
@@ -47,6 +59,7 @@ class LocalizationContext(StrictFeatureModel):
     candidate_services: tuple[str, ...]
     features: tuple[ServiceFeature, ...]
     missing_modalities: tuple[Modality, ...]
+    coverage_audits: tuple[TelemetryCoverageAudit, ...]
     truncated_queries: int = Field(ge=0)
     tool_calls: int = Field(ge=0, le=24)
 
@@ -123,11 +136,15 @@ def _metric_means(result: TelemetryResult | None, columns: tuple[str, ...]) -> d
         return {}
     means = {}
     for column in columns:
-        value = _mean(
-            [number for row in result.rows if (number := _number(row.get(column))) is not None]
-        )
-        if value is not None:
-            means[column] = value
+        total = weight = 0.0
+        for row in result.rows:
+            number = _number(row.get(column))
+            count = _number(row.get(f"__value_count__{column}"))
+            if number is not None and count is not None and count > 0:
+                total += number * count
+                weight += count
+        if weight:
+            means[column] = total / weight
     return means
 
 
@@ -179,7 +196,7 @@ def _row_counts(
         for row in result.rows:
             service = _service_for(row.get(service_column, ""), candidates)
             if service is not None:
-                counts[service] += 1
+                counts[service] += int(row.get("__row_count", 1))
     return counts
 
 
@@ -192,22 +209,36 @@ def _trace_stats(
 ) -> tuple[Counter[str], Counter[str], dict[str, float | None]]:
     counts: Counter[str] = Counter()
     errors: Counter[str] = Counter()
-    durations: dict[str, list[float]] = {service: [] for service in candidates}
+    durations: dict[str, list[tuple[float, int]]] = {service: [] for service in candidates}
     if result is not None:
         for row in result.rows:
             service = _service_for(row.get("serviceName", ""), candidates)
             if service is None:
                 continue
-            counts[service] += 1
+            row_count = int(row.get("__row_count", 1))
+            counts[service] += row_count
             if status_column is not None:
                 status = str(row.get(status_column, "")).lower()
                 if "error" in status or status in {"2", "500", "503"}:
-                    errors[service] += 1
+                    errors[service] += row_count
             if duration_column is not None:
                 duration = _number(row.get(duration_column))
                 if duration is not None:
-                    durations[service].append(duration)
-    return counts, errors, {service: _mean(values) for service, values in durations.items()}
+                    duration_count = int(row.get(f"__value_count__{duration_column}", row_count))
+                    durations[service].append((duration, duration_count))
+    return (
+        counts,
+        errors,
+        {
+            service: (
+                None
+                if not values or sum(weight for _, weight in values) == 0
+                else sum(value * weight for value, weight in values)
+                / sum(weight for _, weight in values)
+            )
+            for service, values in durations.items()
+        },
+    )
 
 
 def build_localization_context(task_dir: Path, arm: FeatureArm) -> LocalizationContext:
@@ -313,6 +344,20 @@ def build_localization_context(task_dir: Path, arm: FeatureArm) -> LocalizationC
         candidate_services=task.candidate_services,
         features=tuple(features),
         missing_modalities=tuple(item for item in Modality if item not in available),
+        coverage_audits=tuple(
+            TelemetryCoverageAudit(
+                modality=item.modality,
+                source_rows=item.source_rows,
+                represented_rows=item.represented_rows,
+                excluded_rows=item.excluded_rows,
+                time_bucket_count=item.time_bucket_count,
+                populated_time_buckets=item.populated_time_buckets,
+                missing_time_buckets=item.missing_time_buckets,
+                coverage_ratio=item.coverage_ratio,
+                truncated=item.truncated,
+            )
+            for item in queries
+        ),
         truncated_queries=sum(item.truncated for item in queries),
         tool_calls=len(queries),
     )

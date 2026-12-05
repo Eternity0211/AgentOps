@@ -69,7 +69,11 @@
       "idle",
       "success"
     ],
-    "tie_policy": "EQUAL_RAW_VALUES_RECEIVE_EQUAL_SCORES"
+    "tie_policy": "EQUAL_RAW_VALUES_RECEIVE_EQUAL_SCORES",
+    "row_aggregation": "COMPLETE_DETERMINISTIC_TIME_BUCKETS",
+    "max_aggregate_rows_per_query": 200,
+    "unknown_service_policy": "EXCLUDE_AND_REPORT",
+    "coverage_policy": "REPORT_SOURCE_REPRESENTED_EXCLUDED_BUCKETS_AND_TRUNCATION"
   },
   "controls": [
     "source_hash_preflight",

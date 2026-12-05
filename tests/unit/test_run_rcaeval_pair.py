@@ -180,6 +180,7 @@ def _context(_: Path, arm: FeatureArm, case_id: str) -> LocalizationContext:
             for service in services
         ),
         missing_modalities=(Modality.LOGS, Modality.TRACES),
+        coverage_audits=(),
         truncated_queries=0,
         tool_calls=10,
     )

@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import os
 from enum import StrEnum
 from pathlib import Path
@@ -72,6 +73,10 @@ class FeatureAggregationContract(StrictModel):
     zero_variance_policy: Literal["ALL_OBSERVED_SERVICES_SCORE_ZERO"]
     lower_is_worse_tokens: tuple[Literal["available", "free", "healthy", "idle", "success"], ...]
     tie_policy: Literal["EQUAL_RAW_VALUES_RECEIVE_EQUAL_SCORES"]
+    row_aggregation: Literal["COMPLETE_DETERMINISTIC_TIME_BUCKETS"]
+    max_aggregate_rows_per_query: Literal[200]
+    unknown_service_policy: Literal["EXCLUDE_AND_REPORT"]
+    coverage_policy: Literal["REPORT_SOURCE_REPRESENTED_EXCLUDED_BUCKETS_AND_TRUNCATION"]
 
 
 class RcaEvalProtocol(StrictModel):
@@ -229,13 +234,32 @@ class TelemetryQuery(StrictModel):
 
 
 class TelemetryResult(StrictModel):
-    schema_version: Literal["rcaeval-telemetry-result/1.0.0"]
+    schema_version: Literal["rcaeval-telemetry-result/2.0.0"]
     case_id: str
     modality: Modality
     source_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     columns: tuple[str, ...]
     rows: tuple[dict[str, Any], ...]
-    truncated: bool
+    aggregation: Literal["COMPLETE_DETERMINISTIC_TIME_BUCKETS"]
+    source_rows: int = Field(ge=0)
+    represented_rows: int = Field(ge=0)
+    excluded_rows: int = Field(ge=0)
+    time_bucket_count: int = Field(ge=1, le=200)
+    populated_time_buckets: int = Field(ge=0, le=200)
+    missing_time_buckets: int = Field(ge=0, le=200)
+    coverage_ratio: float = Field(ge=0, le=1, allow_inf_nan=False)
+    truncated: Literal[False]
+
+    @model_validator(mode="after")
+    def valid_coverage(self) -> TelemetryResult:
+        if self.represented_rows + self.excluded_rows != self.source_rows:
+            raise ValueError("telemetry coverage row counts do not reconcile")
+        if self.populated_time_buckets + self.missing_time_buckets != self.time_bucket_count:
+            raise ValueError("telemetry bucket counts do not reconcile")
+        expected = 1.0 if self.source_rows == 0 else self.represented_rows / self.source_rows
+        if not math.isclose(self.coverage_ratio, expected, rel_tol=0, abs_tol=1e-12):
+            raise ValueError("telemetry coverage ratio does not reconcile")
+        return self
 
 
 def _canonical_bytes(value: BaseModel) -> bytes:
@@ -520,6 +544,119 @@ class ReadOnlyTelemetryAdapter:
             raise ValueError("telemetry file hash does not match the task binding")
         return tuple(pq.read_schema(source).names)
 
+    def _service_for(self, value: object) -> str | None:
+        normalized = "".join(character for character in str(value).lower() if character.isalnum())
+        matches = [
+            service
+            for service in self.task.candidate_services
+            if "".join(character for character in service.lower() if character.isalnum())
+            in normalized
+        ]
+        return max(matches, key=len) if matches else None
+
+    def _aggregate_rows(
+        self,
+        *,
+        rows: list[dict[str, Any]],
+        request: TelemetryQuery,
+        schema: pa.Schema,
+        time_column: str,
+        start_value: int,
+        end_value: int,
+    ) -> tuple[tuple[dict[str, Any], ...], int, int, int]:
+        service_column = next(
+            (name for name in ("container_name", "serviceName") if name in request.columns), None
+        )
+        status_column = next(
+            (name for name in ("statusCode", "status") if name in request.columns), None
+        )
+        numeric_columns = tuple(
+            name
+            for name in request.columns
+            if name not in {service_column, status_column}
+            and (
+                pa.types.is_integer(schema.field(name).type)
+                or pa.types.is_floating(schema.field(name).type)
+                or pa.types.is_decimal(schema.field(name).type)
+            )
+        )
+        categorical_columns = tuple(
+            name
+            for name in request.columns
+            if name not in numeric_columns and name not in {service_column, status_column}
+        )
+        span = end_value - start_value + 1
+
+        def aggregate(bucket_count: int) -> tuple[dict[tuple[Any, ...], dict[str, Any]], int]:
+            groups: dict[tuple[Any, ...], dict[str, Any]] = {}
+            excluded = 0
+            for row in rows:
+                service = self._service_for(row.get(service_column, "")) if service_column else None
+                if service_column and service is None:
+                    excluded += 1
+                    continue
+                status = None
+                if status_column is not None:
+                    raw_status = str(row.get(status_column, "")).lower()
+                    status = (
+                        "ERROR"
+                        if "error" in raw_status or raw_status in {"2", "500", "503"}
+                        else "OK"
+                    )
+                timestamp = int(row[time_column])
+                bucket = min(bucket_count - 1, (timestamp - start_value) * bucket_count // span)
+                categories = tuple(str(row.get(name, "")) for name in categorical_columns)
+                key = (bucket, service, status, *categories)
+                group = groups.setdefault(
+                    key,
+                    {
+                        "count": 0,
+                        "values": {name: [] for name in numeric_columns},
+                    },
+                )
+                group["count"] += 1
+                for name in numeric_columns:
+                    value = row.get(name)
+                    if isinstance(value, bool) or not isinstance(value, (int, float)):
+                        continue
+                    number = float(value)
+                    if math.isfinite(number):
+                        group["values"][name].append(number)
+            return groups, excluded
+
+        bucket_count = request.limit
+        groups, excluded_rows = aggregate(bucket_count)
+        while len(groups) > request.limit and bucket_count > 1:
+            bucket_count = max(1, bucket_count // 2)
+            groups, excluded_rows = aggregate(bucket_count)
+        if len(groups) > request.limit:
+            raise ValueError("telemetry categorical cardinality exceeds the bounded aggregate")
+
+        output: list[dict[str, Any]] = []
+        populated: set[int] = set()
+        for key in sorted(
+            groups, key=lambda item: tuple("" if value is None else str(value) for value in item)
+        ):
+            bucket, service, status, *categories = key
+            populated.add(bucket)
+            group = groups[key]
+            item: dict[str, Any] = {
+                time_column: start_value + bucket * span // bucket_count,
+                "__row_count": group["count"],
+            }
+            if service_column is not None:
+                item[service_column] = service
+            if status_column is not None:
+                item[status_column] = status
+            item.update(dict(zip(categorical_columns, categories, strict=True)))
+            for name in numeric_columns:
+                values = sorted(group["values"][name])
+                count = len(values)
+                item[name] = None if count == 0 else math.fsum(values) / count
+                item[f"__value_count__{name}"] = count
+            output.append(item)
+        return tuple(output), excluded_rows, bucket_count, len(populated)
+
     def query(self, request: TelemetryQuery) -> TelemetryResult:
         if not (
             self.task.observation_start_unix_s
@@ -561,16 +698,32 @@ class ReadOnlyTelemetryAdapter:
             pc.less_equal(time_values, pa.scalar(end_value)),
         )
         filtered = table.filter(mask)
-        truncated = filtered.num_rows > request.limit
-        rows = tuple(filtered.slice(0, request.limit).to_pylist())
+        source_rows = filtered.num_rows
+        rows, excluded_rows, bucket_count, populated_buckets = self._aggregate_rows(
+            rows=filtered.to_pylist(),
+            request=request,
+            schema=schema,
+            time_column=time_column,
+            start_value=start_value,
+            end_value=end_value,
+        )
+        represented_rows = source_rows - excluded_rows
         return TelemetryResult(
-            schema_version="rcaeval-telemetry-result/1.0.0",
+            schema_version="rcaeval-telemetry-result/2.0.0",
             case_id=self.task.case_id,
             modality=request.modality,
             source_sha256=binding.sha256,
             columns=selected,
             rows=rows,
-            truncated=truncated,
+            aggregation="COMPLETE_DETERMINISTIC_TIME_BUCKETS",
+            source_rows=source_rows,
+            represented_rows=represented_rows,
+            excluded_rows=excluded_rows,
+            time_bucket_count=bucket_count,
+            populated_time_buckets=populated_buckets,
+            missing_time_buckets=bucket_count - populated_buckets,
+            coverage_ratio=1.0 if source_rows == 0 else represented_rows / source_rows,
+            truncated=False,
         )
 
 

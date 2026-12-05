@@ -30,6 +30,7 @@ def context() -> LocalizationContext:
             for service in ("alpha", "bravo", "charlie", "delta", "echo")
         ),
         missing_modalities=(),
+        coverage_audits=(),
         truncated_queries=0,
         tool_calls=14,
     )

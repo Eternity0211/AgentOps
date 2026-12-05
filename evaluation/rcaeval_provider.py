@@ -78,6 +78,7 @@ class RcaEvalLocalizationProvider:
             "candidate_services": context.candidate_services,
             "telemetry_features": [item.model_dump(mode="json") for item in context.features],
             "missing_modalities": context.missing_modalities,
+            "coverage_audits": [item.model_dump(mode="json") for item in context.coverage_audits],
             "truncated_queries": context.truncated_queries,
             "output_schema": ServiceLocalizationOutput.model_json_schema(),
             **({"repair": repair} if repair is not None else {}),

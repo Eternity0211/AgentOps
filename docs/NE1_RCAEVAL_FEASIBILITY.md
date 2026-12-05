@@ -113,6 +113,10 @@ metric across the frozen candidate-service set before equal aggregation, with pr
 for missing values, zero variance, lower-is-worse direction and ties. These rules are frozen before
 the RE2-TT holdout is available to the scorer.
 
+The same contract replaces physical-row truncation with order-independent complete time-bucket
+aggregation. Coverage metadata exposes source, represented and excluded rows plus populated and
+missing buckets, so a bounded context cannot conceal sampling or out-of-scope service rows.
+
 ## Typed output and paired scoring
 
 `evaluation.score_rcaeval_pair` accepts versioned outputs containing one

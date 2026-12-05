@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import shutil
 from pathlib import Path
 
 import pyarrow as pa  # type: ignore[import-untyped]
@@ -290,7 +291,81 @@ def test_read_only_adapter_bounds_queries_and_rejects_tampering(tmp_path: Path) 
 
     assert result.columns == ("time", metric)
     assert len(result.rows) == 2
-    assert result.truncated
+    assert not result.truncated
+    assert result.source_rows == result.represented_rows == 3
+    assert result.excluded_rows == 0
+    assert sum(row["__row_count"] for row in result.rows) == 3
+    assert result.coverage_ratio == 1.0
+    shuffled_dir = tmp_path / "shuffled-task"
+    shutil.copytree(task_dir, shuffled_dir)
+    shuffled_metrics = shuffled_dir / "metrics.parquet"
+    metric_table = pq.read_table(shuffled_metrics)
+    pq.write_table(metric_table.take(pa.array([2, 1, 0])), shuffled_metrics)
+    shuffled_files = tuple(
+        binding.model_copy(
+            update={
+                "sha256": hashlib.sha256(shuffled_metrics.read_bytes()).hexdigest(),
+                "size_bytes": shuffled_metrics.stat().st_size,
+            }
+        )
+        if binding.modality is Modality.METRICS
+        else binding
+        for binding in task.files
+    )
+    shuffled_task = task.model_copy(update={"files": shuffled_files})
+    (shuffled_dir / "task.json").write_text(shuffled_task.model_dump_json(indent=2), "utf-8")
+    shuffled_result = ReadOnlyTelemetryAdapter(shuffled_dir).query(
+        TelemetryQuery(
+            modality=Modality.METRICS,
+            columns=(metric,),
+            start_unix_s=100,
+            end_unix_s=120,
+            limit=2,
+        )
+    )
+    assert shuffled_result.rows == result.rows
+    assert shuffled_result.model_dump(exclude={"source_sha256"}) == result.model_dump(
+        exclude={"source_sha256"}
+    )
+    dense_dir = tmp_path / "dense-task"
+    shutil.copytree(task_dir, dense_dir)
+    dense_metrics = dense_dir / "metrics.parquet"
+    pq.write_table(
+        pa.table(
+            {
+                "time": [100 + index % 21 for index in range(1_000)],
+                metric: [float(index) for index in range(1_000)],
+            }
+        ),
+        dense_metrics,
+    )
+    dense_files = tuple(
+        binding.model_copy(
+            update={
+                "sha256": hashlib.sha256(dense_metrics.read_bytes()).hexdigest(),
+                "size_bytes": dense_metrics.stat().st_size,
+            }
+        )
+        if binding.modality is Modality.METRICS
+        else binding
+        for binding in task.files
+    )
+    (dense_dir / "task.json").write_text(
+        task.model_copy(update={"files": dense_files}).model_dump_json(indent=2), "utf-8"
+    )
+    dense_result = ReadOnlyTelemetryAdapter(dense_dir).query(
+        TelemetryQuery(
+            modality=Modality.METRICS,
+            columns=(metric,),
+            start_unix_s=100,
+            end_unix_s=120,
+            limit=200,
+        )
+    )
+    assert len(dense_result.rows) <= 200
+    assert dense_result.source_rows == dense_result.represented_rows == 1_000
+    assert sum(row["__row_count"] for row in dense_result.rows) == 1_000
+    assert not dense_result.truncated
     trace_result = adapter.query(
         TelemetryQuery(
             modality=Modality.TRACES,
@@ -302,6 +377,7 @@ def test_read_only_adapter_bounds_queries_and_rejects_tampering(tmp_path: Path) 
     )
     assert trace_result.columns == ("startTimeMillis", "serviceName")
     assert len(trace_result.rows) == 1
+    assert trace_result.source_rows == trace_result.represented_rows == 1
     with pytest.raises(ValueError, match="outside"):
         adapter.query(
             TelemetryQuery(

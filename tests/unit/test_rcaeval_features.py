@@ -38,8 +38,8 @@ def task_dir(tmp_path: Path) -> Path:
         _write(
             root / "logs.parquet",
             {
-                "timestamp": [105, 115, 116],
-                "container_name": ["alpha", "charlie", "charlie"],
+                "timestamp": [105, 115, 116, 117],
+                "container_name": ["alpha", "charlie", "charlie", "outside-scope"],
             },
         ),
         _write(
@@ -85,6 +85,13 @@ def test_candidate_adds_label_free_before_after_features_within_budget(tmp_path:
     assert candidate_charlie.duration_delta is None
     assert candidate.tool_calls == baseline.tool_calls == 14
     assert candidate.tool_calls <= 24
+    assert len(candidate.coverage_audits) == candidate.tool_calls
+    assert all(not audit.truncated for audit in candidate.coverage_audits)
+    assert all(
+        audit.source_rows == audit.represented_rows + audit.excluded_rows
+        for audit in candidate.coverage_audits
+    )
+    assert sum(audit.excluded_rows for audit in candidate.coverage_audits) == 1
     assert "root_cause" not in candidate.model_dump_json()
 
 

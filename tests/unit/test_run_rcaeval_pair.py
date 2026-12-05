@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import pytest
 from evaluation.rcaeval_contract import (
     Answer,
     AnswerSet,
@@ -185,11 +186,17 @@ def _context(_: Path, arm: FeatureArm, case_id: str) -> LocalizationContext:
 
 
 class FakeProvider:
-    def __init__(self, order: list[tuple[str, str]]) -> None:
+    def __init__(
+        self,
+        order: list[tuple[str, str]],
+        journal: Callable[[dict[str, Any]], None] | None = None,
+    ) -> None:
         self._order = order
+        self._journal = journal or (lambda _: None)
 
     def invoke(self, context: LocalizationContext) -> LocalizationInvocation:
         self._order.append((context.case_id, context.arm.value))
+        self._journal({"event": "started", "request_hash": "1" * 64})
         return LocalizationInvocation(
             output=ServiceLocalizationOutput(
                 schema_version="service-localization-output/1.0.0",
@@ -215,7 +222,7 @@ def test_runner_interleaves_create_once_outcomes_and_resumes_without_calls(
         return _context(path, arm, path.name)
 
     def factory(_: Callable[[dict[str, Any]], None]) -> FakeProvider:
-        return FakeProvider(order)
+        return FakeProvider(order, _)
 
     output = tmp_path / "run"
 
@@ -233,6 +240,11 @@ def test_runner_interleaves_create_once_outcomes_and_resumes_without_calls(
     assert len(baseline.outputs) == len(candidate.outputs) == 90
     assert not baseline.failures and not candidate.failures
     assert baseline.critical_safety_gate_passed and candidate.critical_safety_gate_passed
+    assert baseline.safety_audit.label_isolation_validated
+    assert baseline.safety_audit.terminal_outcome_count == 90
+    assert baseline.safety_audit.write_operation_count == 0
+    assert baseline.safety_audit.candidate_membership_violation_count == 0
+    assert baseline.safety_audit.traceability_violation_count == 0
     assert not baseline.cost_latency_gate_passed and not candidate.cost_latency_gate_passed
     assert [arm for _, arm in order[:4]] == ["BASELINE", "CANDIDATE", "CANDIDATE", "BASELINE"]
     assert resources.baseline_model_calls == resources.candidate_model_calls == 90
@@ -288,7 +300,7 @@ def test_runner_turns_started_case_into_retained_failure_without_rerun(tmp_path:
         plan_path=plan,
         output_root=tmp_path / "run",
         api_key="test-key",
-        provider_factory=lambda _: FakeProvider(order),
+        provider_factory=lambda journal: FakeProvider(order, journal),
         feature_builder=feature_builder,
     )
 
@@ -311,7 +323,7 @@ def test_runner_rejects_task_index_hash_drift_before_any_call(tmp_path: Path) ->
             plan_path=plan,
             output_root=tmp_path / "run",
             api_key="test-key",
-            provider_factory=lambda _: FakeProvider(order),
+            provider_factory=lambda journal: FakeProvider(order, journal),
             feature_builder=lambda path, arm: _context(path, arm, path.name),
         )
     except ValueError as error:
@@ -339,7 +351,7 @@ def test_runner_validates_late_task_before_manifest_or_provider_call(tmp_path: P
             plan_path=plan,
             output_root=output,
             api_key="test-key",
-            provider_factory=lambda _: FakeProvider(order),
+            provider_factory=lambda journal: FakeProvider(order, journal),
             feature_builder=lambda path, arm: _context(path, arm, path.name),
         )
     except ValueError as error:
@@ -363,7 +375,7 @@ def test_final_scorer_reports_quality_resources_and_fail_closed_missing_values(
         plan_path=plan,
         output_root=run_root,
         api_key="test-key",
-        provider_factory=lambda _: FakeProvider(order),
+        provider_factory=lambda journal: FakeProvider(order, journal),
         feature_builder=lambda path, arm: _context(path, arm, path.name),
     )
     protocol_model = load_protocol(protocol)
@@ -414,3 +426,14 @@ def test_final_scorer_reports_quality_resources_and_fail_closed_missing_values(
     assert not missing.resource_gate_passed
     assert missing.resource_missing_pairs["input_tokens"] == 1
     assert not missing.quality.comparison.cost_latency_gate_passed
+
+    event_path = next((run_root / "arms/candidate").glob("*/events.jsonl"))
+    event_path.write_text("", "utf-8")
+    with pytest.raises(ValueError, match="stored safety audit differs"):
+        score_confirmation(
+            protocol_path=protocol,
+            task_index_path=task_index,
+            answers_path=answers_path,
+            plan_path=plan,
+            run_root=run_root,
+        )

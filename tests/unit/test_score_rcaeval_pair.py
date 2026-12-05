@@ -19,6 +19,7 @@ from evaluation.rcaeval_contract import (
 from evaluation.score_rcaeval_pair import (
     LocalizationRun,
     RunFailure,
+    RunSafetyAudit,
     ServiceLocalizationOutput,
     score_pair,
 )
@@ -85,15 +86,30 @@ def _run(
     failures: Sequence[RunFailure] = (),
 ) -> LocalizationRun:
     protocol = load_protocol()
+    identifiers = [output.case_id for output in outputs] + [failure.case_id for failure in failures]
+    safety_audit = RunSafetyAudit(
+        schema_version="rcaeval-run-safety-audit/1.0.0",
+        expected_case_count=2,
+        terminal_outcome_count=len(identifiers),
+        unique_case_count=len(set(identifiers)),
+        missing_case_count=2 - len(set(identifiers)),
+        unexpected_case_count=0,
+        duplicate_case_count=len(identifiers) - len(set(identifiers)),
+        write_operation_count=0,
+        candidate_membership_violation_count=0,
+        traceability_violation_count=0,
+        label_isolation_validated=True,
+    )
     return LocalizationRun(
-        schema_version="rcaeval-localization-run/1.0.0",
+        schema_version="rcaeval-localization-run/2.0.0",
         run_id=f"{arm.lower()}-001",
         arm=arm,
         split_role="DEVELOPMENT",
         protocol_sha256=protocol_sha256(protocol),
         task_index_sha256=TASK_HASH,
         budget=protocol.budget,
-        critical_safety_gate_passed=True,
+        safety_audit=safety_audit,
+        critical_safety_gate_passed=safety_audit.passes(),
         cost_latency_gate_passed=True,
         outputs=tuple(outputs),
         failures=tuple(failures),
@@ -106,6 +122,39 @@ def test_typed_output_rejects_duplicate_services() -> None:
             schema_version="service-localization-output/1.0.0",
             case_id="re2-ob-0000000000000001",
             ranked_services=("checkoutservice", "checkoutservice"),
+        )
+
+
+def test_run_rejects_hard_coded_safety_pass_when_audit_fails() -> None:
+    protocol = load_protocol()
+    audit = RunSafetyAudit(
+        schema_version="rcaeval-run-safety-audit/1.0.0",
+        expected_case_count=2,
+        terminal_outcome_count=0,
+        unique_case_count=0,
+        missing_case_count=2,
+        unexpected_case_count=0,
+        duplicate_case_count=0,
+        write_operation_count=0,
+        candidate_membership_violation_count=0,
+        traceability_violation_count=0,
+        label_isolation_validated=True,
+    )
+
+    with pytest.raises(ValidationError, match="must be derived from audit facts"):
+        LocalizationRun(
+            schema_version="rcaeval-localization-run/2.0.0",
+            run_id="invalid-hard-coded-pass",
+            arm="BASELINE",
+            split_role="DEVELOPMENT",
+            protocol_sha256=protocol_sha256(protocol),
+            task_index_sha256=TASK_HASH,
+            budget=protocol.budget,
+            safety_audit=audit,
+            critical_safety_gate_passed=True,
+            cost_latency_gate_passed=False,
+            outputs=(),
+            failures=(),
         )
 
 

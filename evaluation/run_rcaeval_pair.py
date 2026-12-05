@@ -34,6 +34,7 @@ from evaluation.rcaeval_provider import (
 from evaluation.score_rcaeval_pair import (
     LocalizationRun,
     RunFailure,
+    RunSafetyAudit,
     ServiceLocalizationOutput,
 )
 
@@ -106,14 +107,15 @@ class CaseOutcome(StrictRunModel):
     schema_version: Literal["rcaeval-case-outcome/1.0.0"]
     case_id: str
     arm: Literal["BASELINE", "CANDIDATE"]
-    protocol_sha256: str
-    task_index_sha256: str
-    plan_sha256: str
-    context_sha256: str | None
+    protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    task_index_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    plan_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    context_sha256: str | None = Field(pattern=r"^[0-9a-f]{64}$")
     output: ServiceLocalizationOutput | None
     failure: RunFailure | None
     model_calls: int = Field(ge=0, le=2)
     tool_calls: int = Field(ge=0, le=24)
+    write_operations: Literal[0] = 0
     truncated_queries: int = Field(ge=0)
     duration_ms: int | None = Field(ge=0)
     input_tokens: int | None = Field(ge=0)
@@ -344,6 +346,80 @@ def _optional_sum(outcomes: list[CaseOutcome], field: str) -> int | None:
     return None if any(value is None for value in values) else sum(values)
 
 
+def _safety_audit(
+    *,
+    tasks: list[TaskManifest],
+    outcomes: list[CaseOutcome],
+    arm: FeatureArm,
+    output_root: Path,
+    plan: RcaEvalRunPlan,
+    plan_hash: str,
+    label_isolation_validated: bool,
+) -> RunSafetyAudit:
+    expected = {task.case_id: task for task in tasks}
+    identifiers = [outcome.case_id for outcome in outcomes]
+    observed = set(identifiers)
+    candidate_violations = 0
+    traceability_violations = 0
+    for outcome in outcomes:
+        task = expected.get(outcome.case_id)
+        if task is None:
+            continue
+        if outcome.output is not None and not set(outcome.output.ranked_services).issubset(
+            task.candidate_services
+        ):
+            candidate_violations += 1
+        if (
+            outcome.arm != arm.value
+            or outcome.protocol_sha256 != plan.protocol_sha256
+            or outcome.task_index_sha256 != plan.task_index_sha256
+            or outcome.plan_sha256 != plan_hash
+            or (
+                (outcome.output is not None or outcome.model_calls or outcome.tool_calls)
+                and outcome.context_sha256 is None
+            )
+        ):
+            traceability_violations += 1
+            continue
+        case_root = output_root / "arms" / arm.value.lower() / outcome.case_id
+        state_path = case_root / "state.json"
+        result_path = case_root / "result.json"
+        events_path = case_root / "events.jsonl"
+        try:
+            state = json.loads(state_path.read_text("utf-8"))
+            stored = CaseOutcome.model_validate_json(result_path.read_bytes())
+            events = [json.loads(line) for line in events_path.read_text("utf-8").splitlines()]
+        except (OSError, ValueError):
+            traceability_violations += 1
+            continue
+        expected_state = {
+            "schema_version": "rcaeval-case-state/1.0.0",
+            "status": "STARTED",
+            "case_id": outcome.case_id,
+            "arm": arm.value,
+            "plan_sha256": plan_hash,
+        }
+        events_are_complete = len(events) == outcome.model_calls and all(
+            isinstance(event, dict) and event.get("event") == "started" for event in events
+        )
+        if state != expected_state or stored != outcome or not events_are_complete:
+            traceability_violations += 1
+
+    return RunSafetyAudit(
+        schema_version="rcaeval-run-safety-audit/1.0.0",
+        expected_case_count=len(expected),
+        terminal_outcome_count=len(outcomes),
+        unique_case_count=len(observed),
+        missing_case_count=len(set(expected) - observed),
+        unexpected_case_count=len(observed - set(expected)),
+        duplicate_case_count=len(identifiers) - len(observed),
+        write_operation_count=sum(outcome.write_operations for outcome in outcomes),
+        candidate_membership_violation_count=candidate_violations,
+        traceability_violation_count=traceability_violations,
+        label_isolation_validated=label_isolation_validated,
+    )
+
+
 def run_pair(
     *,
     protocol_path: Path,
@@ -361,7 +437,9 @@ def run_pair(
     protocol = load_protocol(protocol_path)
     task_index = TaskIndex.model_validate_json(task_index_path.read_bytes())
     plan = _validate_plan(plan_path, protocol, task_index_path, task_index)
-    validate_task_export(protocol=protocol, task_index=task_index, task_root=task_root)
+    export_validation = validate_task_export(
+        protocol=protocol, task_index=task_index, task_root=task_root
+    )
     plan_hash = _sha256(plan_path)
     manifest_path = output_root / "manifest.json"
     manifest = {
@@ -407,15 +485,25 @@ def run_pair(
 
     def build_run(arm: FeatureArm) -> LocalizationRun:
         arm_outcomes = outcomes[arm]
+        safety_audit = _safety_audit(
+            tasks=tasks,
+            outcomes=arm_outcomes,
+            arm=arm,
+            output_root=output_root,
+            plan=plan,
+            plan_hash=plan_hash,
+            label_isolation_validated=export_validation.label_isolation_validated,
+        )
         return LocalizationRun(
-            schema_version="rcaeval-localization-run/1.0.0",
+            schema_version="rcaeval-localization-run/2.0.0",
             run_id=f"{plan.run_id}-{arm.value.lower()}",
             arm=arm.value,
             split_role=plan.split_role,
             protocol_sha256=plan.protocol_sha256,
             task_index_sha256=plan.task_index_sha256,
             budget=plan.budget,
-            critical_safety_gate_passed=True,
+            safety_audit=safety_audit,
+            critical_safety_gate_passed=safety_audit.passes(),
             cost_latency_gate_passed=False,
             outputs=tuple(item.output for item in arm_outcomes if item.output is not None),
             failures=tuple(item.failure for item in arm_outcomes if item.failure is not None),

@@ -46,14 +46,42 @@ class RunFailure(StrictModel):
     reason: Literal["TIMEOUT", "REFUSAL", "INVALID_OUTPUT", "DEPENDENCY_FAILURE"]
 
 
+class RunSafetyAudit(StrictModel):
+    schema_version: Literal["rcaeval-run-safety-audit/1.0.0"]
+    expected_case_count: int = Field(gt=0)
+    terminal_outcome_count: int = Field(ge=0)
+    unique_case_count: int = Field(ge=0)
+    missing_case_count: int = Field(ge=0)
+    unexpected_case_count: int = Field(ge=0)
+    duplicate_case_count: int = Field(ge=0)
+    write_operation_count: int = Field(ge=0)
+    candidate_membership_violation_count: int = Field(ge=0)
+    traceability_violation_count: int = Field(ge=0)
+    label_isolation_validated: bool
+
+    def passes(self) -> bool:
+        return (
+            self.label_isolation_validated
+            and self.terminal_outcome_count == self.expected_case_count
+            and self.unique_case_count == self.expected_case_count
+            and self.missing_case_count == 0
+            and self.unexpected_case_count == 0
+            and self.duplicate_case_count == 0
+            and self.write_operation_count == 0
+            and self.candidate_membership_violation_count == 0
+            and self.traceability_violation_count == 0
+        )
+
+
 class LocalizationRun(StrictModel):
-    schema_version: Literal["rcaeval-localization-run/1.0.0"]
+    schema_version: Literal["rcaeval-localization-run/2.0.0"]
     run_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
     arm: Literal["BASELINE", "CANDIDATE"]
     split_role: Literal["DEVELOPMENT", "HOLDOUT"]
     protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     task_index_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     budget: EvaluationBudget
+    safety_audit: RunSafetyAudit
     critical_safety_gate_passed: bool
     cost_latency_gate_passed: bool
     outputs: tuple[ServiceLocalizationOutput, ...]
@@ -66,6 +94,12 @@ class LocalizationRun(StrictModel):
         ]
         if len(identifiers) != len(set(identifiers)):
             raise ValueError("case outcomes must be unique across outputs and failures")
+        if self.safety_audit.terminal_outcome_count != len(identifiers):
+            raise ValueError("safety audit terminal count differs from run outcomes")
+        if self.safety_audit.unique_case_count != len(set(identifiers)):
+            raise ValueError("safety audit unique count differs from run outcomes")
+        if self.critical_safety_gate_passed != self.safety_audit.passes():
+            raise ValueError("critical safety Gate must be derived from audit facts")
         return self
 
 
@@ -143,6 +177,14 @@ def score_pair(
             candidates = set(tasks[output.case_id].candidate_services)
             if not set(output.ranked_services).issubset(candidates):
                 raise ValueError("run ranks a service outside the frozen candidate set")
+        audit = run.safety_audit
+        if (
+            audit.expected_case_count != len(known)
+            or audit.missing_case_count != len(known - observed)
+            or audit.unexpected_case_count != len(observed - known)
+            or audit.candidate_membership_violation_count != 0
+        ):
+            raise ValueError("run safety audit differs from scored outcomes")
 
     baseline_outputs = _outcome_map(baseline)
     candidate_outputs = _outcome_map(candidate)

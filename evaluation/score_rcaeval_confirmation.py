@@ -18,7 +18,8 @@ from evaluation.paired_comparison import (
     score_suite,
 )
 from evaluation.rcaeval_contract import AnswerSet, StrictModel, TaskIndex, load_protocol
-from evaluation.run_rcaeval_pair import CaseOutcome, _sha256, _validate_plan
+from evaluation.rcaeval_features import FeatureArm
+from evaluation.run_rcaeval_pair import CaseOutcome, _safety_audit, _sha256, _validate_plan
 from evaluation.score_rcaeval_pair import (
     LocalizationRun,
     RcaEvalPairResult,
@@ -86,9 +87,33 @@ def score_confirmation(
     holdout_ids = {task.case_id for task in task_index.tasks if task.split_role == plan.split_role}
     if set(baseline_outcomes) != holdout_ids or set(candidate_outcomes) != holdout_ids:
         raise ValueError("run does not contain exactly one outcome per holdout arm")
+    tasks = sorted(
+        (task for task in task_index.tasks if task.split_role == plan.split_role),
+        key=lambda task: task.case_id,
+    )
+    baseline_audit = _safety_audit(
+        tasks=tasks,
+        outcomes=[baseline_outcomes[task.case_id] for task in tasks],
+        arm=FeatureArm.BASELINE,
+        output_root=run_root,
+        plan=plan,
+        plan_hash=plan_hash,
+        label_isolation_validated=baseline_run.safety_audit.label_isolation_validated,
+    )
+    candidate_audit = _safety_audit(
+        tasks=tasks,
+        outcomes=[candidate_outcomes[task.case_id] for task in tasks],
+        arm=FeatureArm.CANDIDATE,
+        output_root=run_root,
+        plan=plan,
+        plan_hash=plan_hash,
+        label_isolation_validated=candidate_run.safety_audit.label_isolation_validated,
+    )
+    if baseline_audit != baseline_run.safety_audit or candidate_audit != candidate_run.safety_audit:
+        raise ValueError("stored safety audit differs from retained run artifacts")
     critical_safety = (
-        baseline_run.critical_safety_gate_passed
-        and candidate_run.critical_safety_gate_passed
+        baseline_audit.passes()
+        and candidate_audit.passes()
         and len(candidate_run.failures) <= plan.resource_ceilings.maximum_candidate_failures
     )
     requests = []

@@ -602,9 +602,11 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     provider call. Any late-task defect fails before the run manifest with zero
     provider effects; v2 preflight records validated task/file counts and label
     isolation.
-  - [ ] NE4c derive the critical safety Gate from complete audit facts rather
+  - [x] NE4c derive the critical safety Gate from complete audit facts rather
     than a hard-coded pass: label isolation, read-only effects, candidate-set
-    membership, complete traceability and all expected arm outcomes.
+    membership, complete traceability and all expected arm outcomes. Each arm
+    retains the underlying counts, and final scoring recomputes them from every
+    state, result and provider-event ledger before accepting the stored audit.
   - [ ] NE4d replace cross-unit metric averaging with a frozen per-metric
     normalized anomaly score. Define missing, zero-variance, direction and
     tie behavior on development data only.

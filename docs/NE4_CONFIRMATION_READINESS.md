@@ -49,6 +49,16 @@ modalities must have no file. A defect in the final task therefore produces zero
 no run directory rather than an invalid partial formal run. The v2 readiness report records the
 validated task and available/unavailable file counts plus the label-isolation result.
 
+The critical safety Gate is not a caller-selected or hard-coded pass. Each arm now retains a
+versioned audit with the expected, terminal, unique, missing, unexpected and duplicate case counts;
+diagnosed-system write-operation count; candidate-set violations; traceability violations; and the
+validated label-isolation fact. The Gate is the conjunction of those facts. Traceability reopens
+every retained state, result and content-free provider-event ledger, checks all plan/protocol/task
+bindings and requires one provider-start event per recorded model call. Final scoring recomputes
+both audits from the 180 retained arm outcomes and rejects a stored summary that differs. Failures
+may remain scored misses, but an omitted, duplicated, unbound, out-of-candidate or unauditable
+outcome cannot pass the safety Gate.
+
 `score_rcaeval_confirmation.py` performs that final fail-closed evaluation. It opens evaluator
 answers only after both complete run ledgers exist, scores failures and missing predictions as
 misses, and reports service Top-1/Top-3 paired differences and 95% intervals. Duration, input

@@ -64,6 +64,16 @@ class ScoringContract(StrictModel):
     minimum_relevant_effect: float = Field(gt=0, le=1)
 
 
+class FeatureAggregationContract(StrictModel):
+    metric_grouping: Literal["NORMALIZED_COLUMN_WITH_SERVICE_REMOVED"]
+    standardization: Literal["POPULATION_Z_SCORE_ACROSS_CANDIDATE_SERVICES"]
+    aggregation: Literal["EQUAL_MEAN_OF_AVAILABLE_PER_METRIC_SCORES"]
+    missing_policy: Literal["OMIT_METRIC_SERVICE_VALUE; ALL_MISSING_IS_NULL"]
+    zero_variance_policy: Literal["ALL_OBSERVED_SERVICES_SCORE_ZERO"]
+    lower_is_worse_tokens: tuple[Literal["available", "free", "healthy", "idle", "success"], ...]
+    tie_policy: Literal["EQUAL_RAW_VALUES_RECEIVE_EQUAL_SCORES"]
+
+
 class RcaEvalProtocol(StrictModel):
     schema_version: Literal["rcaeval-protocol/2.0.0"]
     protocol_id: Literal["agentops-rcaeval-re2-service-localization-v2"]
@@ -71,12 +81,14 @@ class RcaEvalProtocol(StrictModel):
     splits: tuple[SplitContract, SplitContract]
     budget: EvaluationBudget
     scoring: ScoringContract
+    feature_aggregation: FeatureAggregationContract
     controls: tuple[
         Literal[
             "source_hash_preflight",
             "label_free_runtime",
             "read_only_telemetry",
             "oracle_free_time_boundary",
+            "per_metric_normalized_anomaly",
             "paired_case_parity",
             "interleaved_arm_order",
         ],
@@ -92,6 +104,14 @@ class RcaEvalProtocol(StrictModel):
             raise ValueError("development and holdout splits are frozen")
         if len(set(self.controls)) != len(self.controls):
             raise ValueError("controls must be unique")
+        if self.feature_aggregation.lower_is_worse_tokens != (
+            "available",
+            "free",
+            "healthy",
+            "idle",
+            "success",
+        ):
+            raise ValueError("lower-is-worse metric tokens are frozen")
         return self
 
 

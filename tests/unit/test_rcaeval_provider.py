@@ -16,8 +16,8 @@ def context() -> LocalizationContext:
         features=tuple(
             ServiceFeature(
                 service=service,
-                metric_after_mean=1.0,
-                metric_delta=8.0 if service == "charlie" else 0.0,
+                metric_after_anomaly_score=1.0,
+                metric_change_anomaly_score=8.0 if service == "charlie" else 0.0,
                 log_after_count=2 if service == "charlie" else 0,
                 log_delta=2 if service == "charlie" else 0,
                 trace_after_count=2 if service == "charlie" else 0,

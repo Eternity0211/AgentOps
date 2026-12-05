@@ -56,11 +56,27 @@
     "bootstrap_seed": 271828,
     "minimum_relevant_effect": 0.05
   },
+  "feature_aggregation": {
+    "metric_grouping": "NORMALIZED_COLUMN_WITH_SERVICE_REMOVED",
+    "standardization": "POPULATION_Z_SCORE_ACROSS_CANDIDATE_SERVICES",
+    "aggregation": "EQUAL_MEAN_OF_AVAILABLE_PER_METRIC_SCORES",
+    "missing_policy": "OMIT_METRIC_SERVICE_VALUE; ALL_MISSING_IS_NULL",
+    "zero_variance_policy": "ALL_OBSERVED_SERVICES_SCORE_ZERO",
+    "lower_is_worse_tokens": [
+      "available",
+      "free",
+      "healthy",
+      "idle",
+      "success"
+    ],
+    "tie_policy": "EQUAL_RAW_VALUES_RECEIVE_EQUAL_SCORES"
+  },
   "controls": [
     "source_hash_preflight",
     "label_free_runtime",
     "read_only_telemetry",
     "oracle_free_time_boundary",
+    "per_metric_normalized_anomaly",
     "paired_case_parity",
     "interleaved_arm_order"
   ]

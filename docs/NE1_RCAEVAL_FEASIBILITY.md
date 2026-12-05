@@ -108,6 +108,11 @@ its size, hash and Parquet time-schema binding; missing files and unexpected lab
 fail closed. This prevents an early valid case from reaching the provider before a later corrupt
 or label-leaking task is discovered.
 
+The v2 feature contract does not average heterogeneous metric units. It standardizes each named
+metric across the frozen candidate-service set before equal aggregation, with protocol-bound rules
+for missing values, zero variance, lower-is-worse direction and ties. These rules are frozen before
+the RE2-TT holdout is available to the scorer.
+
 ## Typed output and paired scoring
 
 `evaluation.score_rcaeval_pair` accepts versioned outputs containing one

@@ -28,8 +28,8 @@ class StrictFeatureModel(BaseModel):
 
 class ServiceFeature(StrictFeatureModel):
     service: str
-    metric_after_mean: float | None
-    metric_delta: float | None
+    metric_after_anomaly_score: float | None
+    metric_change_anomaly_score: float | None
     log_after_count: int = Field(ge=0)
     log_delta: int | None
     trace_after_count: int = Field(ge=0)
@@ -41,7 +41,7 @@ class ServiceFeature(StrictFeatureModel):
 
 
 class LocalizationContext(StrictFeatureModel):
-    schema_version: str = "rcaeval-localization-context/1.0.0"
+    schema_version: str = "rcaeval-localization-context/2.0.0"
     case_id: str
     arm: FeatureArm
     candidate_services: tuple[str, ...]
@@ -118,17 +118,55 @@ def _query(
     )
 
 
-def _metric_means(result: TelemetryResult | None, columns: tuple[str, ...]) -> list[float]:
+def _metric_means(result: TelemetryResult | None, columns: tuple[str, ...]) -> dict[str, float]:
     if result is None:
-        return []
-    means = []
+        return {}
+    means = {}
     for column in columns:
         value = _mean(
             [number for row in result.rows if (number := _number(row.get(column))) is not None]
         )
         if value is not None:
-            means.append(value)
+            means[column] = value
     return means
+
+
+def _metric_key(column: str, service: str) -> str:
+    key = _normalized(column).replace(_normalized(service), "", 1)
+    return key or _normalized(column)
+
+
+def _lower_is_worse(metric_key: str) -> bool:
+    return any(token in metric_key for token in ("available", "free", "idle", "success", "healthy"))
+
+
+def _standardized_metric(values: dict[str, float], *, lower_is_worse: bool) -> dict[str, float]:
+    """Return population-z anomaly scores; missing values are omitted and ties stay tied."""
+    if not values:
+        return {}
+    center = sum(values.values()) / len(values)
+    variance = sum((value - center) ** 2 for value in values.values()) / len(values)
+    if variance == 0.0:
+        return {service: 0.0 for service in values}
+    scale = math.sqrt(variance)
+    direction = -1.0 if lower_is_worse else 1.0
+    return {service: direction * (value - center) / scale for service, value in values.items()}
+
+
+def _aggregate_metric_scores(
+    raw: dict[str, dict[str, float]], candidates: tuple[str, ...]
+) -> dict[str, float | None]:
+    by_metric: dict[str, dict[str, float]] = {}
+    for service, metrics in raw.items():
+        for key, value in metrics.items():
+            by_metric.setdefault(key, {})[service] = value
+    scores: dict[str, list[float]] = {service: [] for service in candidates}
+    for key, values in sorted(by_metric.items()):
+        for service, score in _standardized_metric(
+            values, lower_is_worse=_lower_is_worse(key)
+        ).items():
+            scores[service].append(score)
+    return {service: _mean(values) for service, values in scores.items()}
 
 
 def _row_counts(
@@ -179,17 +217,27 @@ def build_localization_context(task_dir: Path, arm: FeatureArm) -> LocalizationC
     before = (task.observation_start_unix_s, task.analysis_split_unix_s - 1)
     after = (task.analysis_split_unix_s, task.observation_end_unix_s)
     queries: list[TelemetryResult] = []
-    metric_values: dict[str, tuple[float | None, float | None]] = {}
+    metric_after_raw: dict[str, dict[str, float]] = {}
+    metric_change_raw: dict[str, dict[str, float]] = {}
     metric_schema = adapter.columns(Modality.METRICS)
     for service in task.candidate_services:
         columns = _select_metric_columns(metric_schema, service)
         before_result = _query(adapter, Modality.METRICS, columns, *before)
         after_result = _query(adapter, Modality.METRICS, columns, *after)
         queries.extend(item for item in (before_result, after_result) if item is not None)
-        metric_values[service] = (
-            _mean(_metric_means(before_result, columns)),
-            _mean(_metric_means(after_result, columns)),
-        )
+        before_means = _metric_means(before_result, columns)
+        after_means = _metric_means(after_result, columns)
+        metric_after_raw[service] = {
+            _metric_key(column, service): value for column, value in after_means.items()
+        }
+        metric_change_raw[service] = {
+            _metric_key(column, service): after_means[column] - before
+            for column, before in before_means.items()
+            if column in after_means
+        }
+
+    metric_after_scores = _aggregate_metric_scores(metric_after_raw, task.candidate_services)
+    metric_change_scores = _aggregate_metric_scores(metric_change_raw, task.candidate_services)
 
     log_before = log_after = None
     log_columns = adapter.columns(Modality.LOGS)
@@ -233,12 +281,13 @@ def build_localization_context(task_dir: Path, arm: FeatureArm) -> LocalizationC
     include_delta = arm is FeatureArm.CANDIDATE
     features = []
     for service in task.candidate_services:
-        metric_before, metric_after = metric_values[service]
         features.append(
             ServiceFeature(
                 service=service,
-                metric_after_mean=metric_after,
-                metric_delta=_difference(metric_after, metric_before) if include_delta else None,
+                metric_after_anomaly_score=metric_after_scores[service],
+                metric_change_anomaly_score=(
+                    metric_change_scores[service] if include_delta else None
+                ),
                 log_after_count=log_after_counts[service],
                 log_delta=(log_after_counts[service] - log_before_counts[service])
                 if include_delta

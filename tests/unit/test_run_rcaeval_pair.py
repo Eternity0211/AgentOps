@@ -166,8 +166,8 @@ def _context(_: Path, arm: FeatureArm, case_id: str) -> LocalizationContext:
         features=tuple(
             ServiceFeature(
                 service=service,
-                metric_after_mean=1.0,
-                metric_delta=1.0 if arm is FeatureArm.CANDIDATE else None,
+                metric_after_anomaly_score=1.0,
+                metric_change_anomaly_score=1.0 if arm is FeatureArm.CANDIDATE else None,
                 log_after_count=0,
                 log_delta=0 if arm is FeatureArm.CANDIDATE else None,
                 trace_after_count=0,

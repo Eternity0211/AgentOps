@@ -59,6 +59,15 @@ both audits from the 180 retained arm outcomes and rejects a stored summary that
 may remain scored misses, but an omitted, duplicated, unbound, out-of-candidate or unauditable
 outcome cannot pass the safety Gate.
 
+Metric aggregation is also frozen in protocol v2 before holdout access. Metric columns are grouped
+by their normalized name after removing the service name. Each metric is converted to a population
+z-score across the five candidate services, lower-is-worse names (`available`, `free`, `healthy`,
+`idle`, `success`) reverse direction, and each service receives an equal mean across its available
+per-metric scores. Missing service/metric values are omitted rather than imputed; an all-missing
+service is `null`; zero variance gives every observed service zero; and equal raw values remain
+tied. The baseline exposes after-window anomaly scores, while the candidate additionally exposes
+before-to-after change anomaly scores. Heterogeneous raw units are never averaged together.
+
 `score_rcaeval_confirmation.py` performs that final fail-closed evaluation. It opens evaluator
 answers only after both complete run ledgers exist, scores failures and missing predictions as
 misses, and reports service Top-1/Top-3 paired differences and 95% intervals. Duration, input

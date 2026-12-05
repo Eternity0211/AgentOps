@@ -607,9 +607,11 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     membership, complete traceability and all expected arm outcomes. Each arm
     retains the underlying counts, and final scoring recomputes them from every
     state, result and provider-event ledger before accepting the stored audit.
-  - [ ] NE4d replace cross-unit metric averaging with a frozen per-metric
+  - [x] NE4d replace cross-unit metric averaging with a frozen per-metric
     normalized anomaly score. Define missing, zero-variance, direction and
-    tie behavior on development data only.
+    tie behavior on development data only. Protocol v2 now binds cross-service
+    population z-scores, equal per-metric aggregation, omission/null handling,
+    zero-variance zeros, lower-is-worse tokens and stable ties before holdout.
   - [ ] NE4e replace first-200 physical-row truncation with deterministic,
     order-independent time-bucket or complete columnar aggregation. Report
     source rows, represented rows, coverage, missing buckets and truncation.

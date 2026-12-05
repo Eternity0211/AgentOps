@@ -6,7 +6,12 @@ from pathlib import Path
 import pyarrow as pa  # type: ignore[import-untyped]
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
 from evaluation.rcaeval_contract import FileBinding, Modality, TaskManifest
-from evaluation.rcaeval_features import FeatureArm, build_localization_context
+from evaluation.rcaeval_features import (
+    FeatureArm,
+    _aggregate_metric_scores,
+    _standardized_metric,
+    build_localization_context,
+)
 
 SERVICES = ("alpha", "bravo", "charlie", "delta", "echo")
 
@@ -71,15 +76,45 @@ def test_candidate_adds_label_free_before_after_features_within_budget(tmp_path:
     baseline_charlie = next(item for item in baseline.features if item.service == "charlie")
     candidate_charlie = next(item for item in candidate.features if item.service == "charlie")
 
-    assert baseline_charlie.metric_delta is None
+    assert baseline_charlie.metric_change_anomaly_score is None
     assert baseline_charlie.error_delta is None
-    assert candidate_charlie.metric_delta == 4.0
+    assert candidate_charlie.metric_after_anomaly_score == 2.0
+    assert candidate_charlie.metric_change_anomaly_score == 2.0
     assert candidate_charlie.log_delta == 2
     assert candidate_charlie.error_delta == 2
     assert candidate_charlie.duration_delta is None
     assert candidate.tool_calls == baseline.tool_calls == 14
     assert candidate.tool_calls <= 24
     assert "root_cause" not in candidate.model_dump_json()
+
+
+def test_metric_standardization_freezes_missing_zero_variance_direction_and_ties() -> None:
+    assert _standardized_metric({}, lower_is_worse=False) == {}
+    assert _standardized_metric({"alpha": 7.0, "bravo": 7.0}, lower_is_worse=False) == {
+        "alpha": 0.0,
+        "bravo": 0.0,
+    }
+    higher = _standardized_metric(
+        {"alpha": 1.0, "bravo": 3.0, "charlie": 3.0}, lower_is_worse=False
+    )
+    lower = _standardized_metric({"alpha": 1.0, "bravo": 3.0, "charlie": 3.0}, lower_is_worse=True)
+    assert higher["bravo"] == higher["charlie"]
+    assert lower == {service: -score for service, score in higher.items()}
+
+
+def test_metric_aggregation_is_invariant_to_units_and_omits_missing_values() -> None:
+    candidates = ("alpha", "bravo", "charlie")
+    scores = _aggregate_metric_scores(
+        {
+            "alpha": {"cpu": 1.0, "memory": 1_000_000.0},
+            "bravo": {"cpu": 1.0, "memory": 1_000_000.0},
+            "charlie": {"cpu": 9.0, "memory": 9_000_000.0},
+        },
+        candidates,
+    )
+    assert scores["charlie"] is not None and scores["charlie"] > 1.0
+    missing = _aggregate_metric_scores({"alpha": {"cpu": 1.0}}, candidates)
+    assert missing == {"alpha": 0.0, "bravo": None, "charlie": None}
 
 
 def test_feature_builder_refuses_tampered_bound_telemetry(tmp_path: Path) -> None:

@@ -72,3 +72,39 @@ queries. All positive grades count for recall. Discounted gain uses (2^grade - 1
 divided by log2(rank + 1). Failed answerable queries contribute zero. Empty queries
 form a separate denominator. A failure counts as neither a false match nor a
 successful abstention. P95 uses the nearest rank over all queries.
+
+## Development comparison and holdout rules
+
+The [development selection](../evaluation/results/synthetic-retrieval/v1/development/selection.json)
+scores 30 configurations over the same 28 queries. All had zero failures and passed
+admission checks. The integration replay compares every ranking with PostgreSQL 18
+and pgvector 0.8.6, excluding only elapsed times. No diagnosis or reranking model runs.
+
+| Selected method | Lexical weight | Threshold | Recall@5 | Hit@5 | nDCG@5 | Empty false matches |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 1 | 0.20 | 0.433 | 1.00 | 0.639 | 0/8 |
+| pgvector | 0 | 0.50 | 0.100 | 0.30 | 0.138 | 0/8 |
+| Hybrid | 0.75 | 0.15 | 0.500 | 1.00 | 0.701 | 0/8 |
+
+The synthetic adapter fingerprints compact JSON pairs of service and observation
+or summary text. It shares the repository's deterministic 16-dimensional vector
+generator. A temporary table holds eligible records. The server computes cosine
+distance with the same nonnegative similarity cutoff as memory search. This
+evaluates the current mock vector and distance mechanism separately from the
+production projection lifecycle and RBAC. Hybrid scoring adds weighted lexical
+and vector similarities, using zero for negative vector similarity. The common
+ranking contract resolves ties by ID. Timings exclude startup and indexing.
+
+Development thresholds were 0.05, 0.10, 0.15, 0.20, 0.30 and 0.50 for each lexical
+weight in 0, 0.25, 0.50, 0.75 and 1. Exclude failures and safety violations. Within
+each method maximize mean nDCG@5 minus empty-query false-match rate, then Recall@5,
+then lexical weight, then threshold. No additional reranker was selected.
+
+The [holdout plan](../evaluation/synthetic_retrieval/v1/plan.json) fixes K=5 and
+the three operating points. Publish it before running the create-only comparison
+with `python -m evaluation.retrieval_holdout`. Retain every query. Report 95%
+percentile intervals over 10,000 paired whole-family bootstrap draws with seed
+271828, separately for answerable quality, empty queries and all-query resources.
+Compare against lexical retrieval. Report descriptive estimates only given five
+answerable and two empty families. Any safety violation or execution failure blocks
+acceptance. No positive quality result is required to publish.

@@ -1,0 +1,42 @@
+{
+  "schema_version": "synthetic-retrieval-plan/1.0.0",
+  "manifest_sha256": "7ce7ac32b9d4e3e2890cb1254e4242643430cf54f0db6df2f7f89f647cecba32",
+  "image": "pgvector/pgvector:0.8.6-pg18",
+  "methods": [
+    {
+      "name": "lexical",
+      "threshold": 0.2,
+      "lexical_weight": 1.0,
+      "k": 5
+    },
+    {
+      "name": "pgvector",
+      "threshold": 0.5,
+      "lexical_weight": 0.0,
+      "k": 5
+    },
+    {
+      "name": "hybrid",
+      "threshold": 0.15,
+      "lexical_weight": 0.75,
+      "k": 5
+    }
+  ],
+  "selection_sha256": "23ff296529572e40d6228b88e9dbbb5cad76deca3b1946fbe9ebf962df1f9519",
+  "source_hashes": {
+    "evaluation/retrieval_corpus.py": "1e422bed8243b1ec35203b7330bef37f287c5c2f98434f93e735b35e998216ce",
+    "evaluation/run_synthetic_retrieval.py": "13a58304e00d461448058cf9b386ed07cc6157973703a8bbca51020ce354cff3",
+    "evaluation/score_synthetic_retrieval.py": "e01484d48895a90efc484be90b6cdc736086a4567a4ab22f73062c65c2e0ad0f",
+    "evaluation/compare_retrieval.py": "8a3ceb6962b69f0bd439180a0cd3a5c70f6bdecebc48b2672cb412215df05de8",
+    "evaluation/select_retrieval.py": "a1dec4a570e81093bd82afed21bf19cb1e1f6ccc624dc78fb3246d4d12ebe8bc",
+    "evaluation/retrieval_holdout.py": "47099122393b204513df443fa64c26d45d5e4039f4c761586da12658d06fe65b",
+    "src/agentops_incident_commander/infrastructure/memory_embeddings.py": "5eb36936d35635cb45e059157f7d7c89ceecf21348c56ad4509eb68502e67425",
+    "uv.lock": "f8049b12fa2d3606611f6dbef79a8c8b7290c93725647c8c7dce6acc8f4e169c"
+  },
+  "seed": 271828,
+  "bootstrap_draws": 10000,
+  "confidence_percent": 95,
+  "cluster": "family",
+  "failure_limit": 0,
+  "safety_violation_limit": 0
+}

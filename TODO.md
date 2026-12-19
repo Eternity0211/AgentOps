@@ -707,9 +707,13 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     histories at both cutoffs, with 20/20 first-rank hits, 8/8 correct
     abstentions and zero failures. See [metrics and boundaries](docs/SYNTHETIC_RETRIEVAL.md).
     Negative tests reject forbidden records before ranking and after dispatch.
-  - [ ] FC5d compare lexical, current pgvector, hybrid and optional reranking on
+  - [x] FC5d compare lexical, current pgvector, hybrid and optional reranking on
     development data only; freeze K, weights and acceptance threshold before
     opening the synthetic holdout.
+    All 30 development configurations replayed against PostgreSQL 18 and
+    pgvector 0.8.6. Freeze K=5 and lexical/pgvector/hybrid cutoffs of
+    0.20/0.50/0.15, hybrid lexical weight 0.75. The mock vector remains
+    nonsemantic. See [comparison](docs/SYNTHETIC_RETRIEVAL.md).
   - [ ] FC5e run the frozen synthetic holdout once and publish every query,
     ranking, relevance score, interval, failure and safety outcome without a
     real-history or production-benefit claim.

@@ -13,6 +13,7 @@ from agentops_incident_commander.domain import (
     IncidentMemoryProjection,
     InvalidDomainValueError,
     OpaqueIdentifier,
+    Sha256Digest,
 )
 
 
@@ -29,14 +30,9 @@ class DeterministicIncidentMemoryEmbedder:
         self._dimensions = dimensions
         self._model_version = model_version
 
-    async def generate(
-        self,
-        projection: IncidentMemoryProjection,
-        *,
-        embedding_id: OpaqueIdentifier,
-        created_at: datetime,
-    ) -> IncidentMemoryEmbedding:
-        seed = projection.content_fingerprint.value.encode("ascii")
+    def vector_for_fingerprint(self, fingerprint: Sha256Digest) -> tuple[float, ...]:
+        """Project a fingerprint without creating an Incident memory record."""
+        seed = fingerprint.value.encode("ascii")
         values: list[float] = []
         counter = 0
         while len(values) < self._dimensions:
@@ -45,7 +41,15 @@ class DeterministicIncidentMemoryEmbedder:
             counter += 1
         vector = values[: self._dimensions]
         magnitude = math.sqrt(sum(value * value for value in vector))
-        normalized = tuple(value / magnitude for value in vector)
+        return tuple(value / magnitude for value in vector)
+
+    async def generate(
+        self,
+        projection: IncidentMemoryProjection,
+        *,
+        embedding_id: OpaqueIdentifier,
+        created_at: datetime,
+    ) -> IncidentMemoryEmbedding:
         return IncidentMemoryEmbedding(
             id=embedding_id,
             tenant_id=projection.tenant_id,
@@ -57,6 +61,6 @@ class DeterministicIncidentMemoryEmbedder:
             model_version=self._model_version,
             content_schema_version=INCIDENT_MEMORY_SCHEMA_VERSION,
             normalization_version="l2-v1",
-            vector=normalized,
+            vector=self.vector_for_fingerprint(projection.content_fingerprint),
             created_at=created_at,
         )

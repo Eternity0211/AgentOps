@@ -697,12 +697,16 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     Each split has 28 queries (eight empty), 114 records and seven disjoint
     families. Six tests verify reproducibility, isolation, admission traps
     and strict schema rejection. See [corpus design](docs/SYNTHETIC_RETRIEVAL.md).
-  - [ ] FC5b implement a retrieval-only runner and scorer with no diagnosis
+  - [x] FC5b implement a retrieval-only runner and scorer with no diagnosis
     model generation. Report Recall@3/5, Hit@3/5, MRR, nDCG@5, latency and
     returned-context size; score empty-qrel queries separately.
-  - [ ] FC5c enforce zero cross-tenant, future, unconfirmed, non-closed,
+  - [x] FC5c enforce zero cross-tenant, future, unconfirmed, non-closed,
     current-case and label-leaking results. Add false-match and abstention
     measures for queries with no relevant historical case.
+    Development lexical smoke run at 0.15 recovered 26/60 relevant
+    histories at both cutoffs, with 20/20 first-rank hits, 8/8 correct
+    abstentions and zero failures. See [metrics and boundaries](docs/SYNTHETIC_RETRIEVAL.md).
+    Negative tests reject forbidden records before ranking and after dispatch.
   - [ ] FC5d compare lexical, current pgvector, hybrid and optional reranking on
     development data only; freeze K, weights and acceptance threshold before
     opening the synthetic holdout.

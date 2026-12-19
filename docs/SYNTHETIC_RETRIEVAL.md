@@ -39,3 +39,36 @@ the performance of a trained embedding model.
 
 FC5 remains blocked pending approved, redacted, immutable closed incidents, consent,
 retention rules and independent relevance review. Synthetic results cannot satisfy it.
+
+## Retrieval and scoring
+
+Use separate processes and new output paths. The runner reads the pinned input
+and manifest only. The scorer validates the input hash, exact query census, ranking
+order, threshold, identities and context length before loading the bound judgments.
+
+```text
+python -m evaluation.run_synthetic_retrieval --threshold 0.15 --output ranking.json
+python -m evaluation.score_synthetic_retrieval --ranking ranking.json --output score.json
+```
+
+The lexical baseline uses cosine similarity over binary sets of lowercased
+alphanumeric terms. Ties sort by incident ID. A match must be confirmed, closed
+strictly before the observation, owned by the same tenant and distinct from the
+current incident. A rejected or duplicate ID invalidates the entire proposal even
+below threshold. The ranker sees eligible records only. The evaluation never invokes
+a diagnosis model. Returned context counts UTF-8 bytes of compact JSON containing
+the ID, service, summary and historical trust marker. No results means zero bytes.
+Latency includes filtering, ranking, validation and context serialization.
+
+The [development smoke run](../evaluation/results/synthetic-retrieval/v1/development-smoke/score.json)
+used an exploratory threshold of 0.15. All 20 answerable queries hit a relevant
+history at rank one, yet only 26 of 60 relevant histories were found at both
+cutoffs. Mean nDCG@5 was 0.639. All eight empty queries abstained. There were no
+failures or unsafe rankings. This is one development observation with repeated
+templates and no provider costs. The threshold is still subject to FC5d selection.
+
+Recall and Hit at three and five, MRR and nDCG@5 are macro averages over answerable
+queries. All positive grades count for recall. Discounted gain uses (2^grade - 1)
+divided by log2(rank + 1). Failed answerable queries contribute zero. Empty queries
+form a separate denominator. A failure counts as neither a false match nor a
+successful abstention. P95 uses the nearest rank over all queries.

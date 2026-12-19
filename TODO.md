@@ -714,9 +714,13 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     pgvector 0.8.6. Freeze K=5 and lexical/pgvector/hybrid cutoffs of
     0.20/0.50/0.15, hybrid lexical weight 0.75. The mock vector remains
     nonsemantic. See [comparison](docs/SYNTHETIC_RETRIEVAL.md).
-  - [ ] FC5e run the frozen synthetic holdout once and publish every query,
+  - [x] FC5e run the frozen synthetic holdout once and publish every query,
     ranking, relevance score, interval, failure and safety outcome without a
     real-history or production-benefit claim.
+    Frozen in 2d3b863b. The 84 rankings all passed safety checks. Hybrid
+    recalled 22/60 versus lexical 18/60 with two additional false matches
+    across eight empty queries. No proven improvement. See the
+    [holdout report](docs/SYNTHETIC_RETRIEVAL.md#one-time-holdout).
   - [ ] FC5f repeat retrieval evaluation only after authorized, redacted,
     immutable confirmed history is available, with independent human-reviewed
     qrels and temporal/tenant isolation.

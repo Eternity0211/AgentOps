@@ -108,3 +108,35 @@ percentile intervals over 10,000 paired whole-family bootstrap draws with seed
 Compare against lexical retrieval. Report descriptive estimates only given five
 answerable and two empty families. Any safety violation or execution failure blocks
 acceptance. No positive quality result is required to publish.
+
+## One-time holdout
+
+The [freeze](../evaluation/synthetic_retrieval/v1/plan.json) was published at
+`2d3b863b` before opening the split. The [84 rankings](../evaluation/results/synthetic-retrieval/v1/holdout/rankings.json)
+cover each of the 28 [queries](../evaluation/synthetic_retrieval/v1/inputs/holdout.json)
+exactly once per method. The [scored judgments and intervals](../evaluation/results/synthetic-retrieval/v1/holdout/summary.json)
+record all returned grades, paired differences and resource measurements. All methods
+passed the zero-failure and zero-safety-violation requirements. This acceptance refers
+to execution integrity only.
+
+| Method | Recall@3 and @5 | Hit@3 and @5 | MRR | nDCG@5 | Empty false matches | Empty abstentions |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lexical | 18/60 | 18/20 | 0.90 | 0.500 | 0/8 | 8/8 |
+| pgvector | 2/60 | 2/20 | 0.10 | 0.011 | 0/8 | 8/8 |
+| Hybrid | 22/60 | 18/20 | 0.90 | 0.512 | 2/8 | 6/8 |
+
+Hybrid gained four relevant records without improving query hit rate. Its paired
+Recall@5 difference was +6.67 points (95% interval 0 to +13.33) and the false-match
+difference was +25 points (0 to +50). Both intervals include zero. The pgvector
+difference in Recall@5 was -26.67 points (-33.33 to -20). This small synthetic
+experiment does not justify promoting hybrid or generalizing the mock vector result
+to a learned model.
+
+| Method | Median / P95 latency (ms) | Median / P95 context (bytes) |
+| --- | ---: | ---: |
+| Lexical | 0.109 / 0.240 | 151 / 319 |
+| pgvector | 0.930 / 1.655 | 0 / 161 |
+| Hybrid | 1.011 / 1.472 | 159 / 464 |
+
+Replay the scoring only with the published archive test in
+`tests/unit/test_retrieval_holdout.py`. No new holdout ranking is required.

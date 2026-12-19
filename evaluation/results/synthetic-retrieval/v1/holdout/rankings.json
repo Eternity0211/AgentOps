@@ -1,0 +1,908 @@
+{
+  "server_version": 180006,
+  "vector_version": "0.8.6",
+  "runs": [
+    {
+      "schema_version": "synthetic-ranking/1.0.0",
+      "input_sha256": "f1eab123690649e32a93e0590bd26cb29340ace62504e3461e5518943ffe4897",
+      "method": {
+        "name": "lexical",
+        "threshold": 0.2,
+        "lexical_weight": 1.0,
+        "k": 5
+      },
+      "predictions": [
+        {
+          "query_id": "12309f321687d5f83040",
+          "hits": [
+            {
+              "incident_id": "84631d07c75a6ae03da8",
+              "score": 0.3535533905932738
+            }
+          ],
+          "latency_ns": 298900,
+          "context_bytes": 163,
+          "failure": null
+        },
+        {
+          "query_id": "1a83b214e4b3212388ce",
+          "hits": [],
+          "latency_ns": 228900,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "1e15168f966acaf29240",
+          "hits": [
+            {
+              "incident_id": "957930fdadf2c5ba1fe3",
+              "score": 0.35856858280031806
+            }
+          ],
+          "latency_ns": 239500,
+          "context_bytes": 151,
+          "failure": null
+        },
+        {
+          "query_id": "213d9e8e0ff3ca3d6dbd",
+          "hits": [
+            {
+              "incident_id": "ec1c4bef3feda75639cd",
+              "score": 0.33541019662496846
+            }
+          ],
+          "latency_ns": 168800,
+          "context_bytes": 151,
+          "failure": null
+        },
+        {
+          "query_id": "22fa8cd567b8626c56bb",
+          "hits": [
+            {
+              "incident_id": "afe7751c5323e1139197",
+              "score": 0.25
+            }
+          ],
+          "latency_ns": 121600,
+          "context_bytes": 161,
+          "failure": null
+        },
+        {
+          "query_id": "3b588b5ab31a6f4c9655",
+          "hits": [
+            {
+              "incident_id": "14ef74a72a8a502c73fc",
+              "score": 0.3779644730092272
+            },
+            {
+              "incident_id": "1e8bdb6db253d318c9ad",
+              "score": 0.2222222222222222
+            }
+          ],
+          "latency_ns": 112200,
+          "context_bytes": 319,
+          "failure": null
+        },
+        {
+          "query_id": "3fd2d95e66e113bc4cdc",
+          "hits": [],
+          "latency_ns": 109000,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "43bb789519ffc0d390c3",
+          "hits": [],
+          "latency_ns": 102700,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "4625feae98c918e1b670",
+          "hits": [
+            {
+              "incident_id": "43b47ceb48c88a4df5f0",
+              "score": 0.3692744729379982
+            }
+          ],
+          "latency_ns": 132700,
+          "context_bytes": 157,
+          "failure": null
+        },
+        {
+          "query_id": "4e33de3e64ea8d2ad185",
+          "hits": [],
+          "latency_ns": 107200,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "53797f5a367eb85762c7",
+          "hits": [
+            {
+              "incident_id": "b42bbbd57714f65d5b11",
+              "score": 0.31622776601683794
+            }
+          ],
+          "latency_ns": 133900,
+          "context_bytes": 168,
+          "failure": null
+        },
+        {
+          "query_id": "55725a628ff1083f31ef",
+          "hits": [],
+          "latency_ns": 122200,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "572a8c03aba968abc0a5",
+          "hits": [
+            {
+              "incident_id": "c6c10aa867e60d4a4bbf",
+              "score": 0.2721655269759087
+            }
+          ],
+          "latency_ns": 119500,
+          "context_bytes": 145,
+          "failure": null
+        },
+        {
+          "query_id": "591cb269cd27ad771d5a",
+          "hits": [
+            {
+              "incident_id": "01b8ba415f689390519a",
+              "score": 0.33541019662496846
+            }
+          ],
+          "latency_ns": 108700,
+          "context_bytes": 151,
+          "failure": null
+        },
+        {
+          "query_id": "5e16c80fee0af392d9a4",
+          "hits": [],
+          "latency_ns": 103100,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "6304f3bd63e8ec1b295f",
+          "hits": [
+            {
+              "incident_id": "9fb2d11728d77d313ecf",
+              "score": 0.47140452079103173
+            }
+          ],
+          "latency_ns": 102400,
+          "context_bytes": 166,
+          "failure": null
+        },
+        {
+          "query_id": "63fd23701b175e05aba6",
+          "hits": [],
+          "latency_ns": 99700,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "64becfe041397969962f",
+          "hits": [
+            {
+              "incident_id": "722e6ce243e3d1d6a58e",
+              "score": 0.3535533905932738
+            }
+          ],
+          "latency_ns": 111200,
+          "context_bytes": 163,
+          "failure": null
+        },
+        {
+          "query_id": "6c6ba6af656f2cba42f6",
+          "hits": [
+            {
+              "incident_id": "3e9f07c1e15d4d410b8c",
+              "score": 0.2721655269759087
+            }
+          ],
+          "latency_ns": 101700,
+          "context_bytes": 145,
+          "failure": null
+        },
+        {
+          "query_id": "88dcad155897895cd733",
+          "hits": [
+            {
+              "incident_id": "1e8bdb6db253d318c9ad",
+              "score": 0.47140452079103173
+            }
+          ],
+          "latency_ns": 99600,
+          "context_bytes": 166,
+          "failure": null
+        },
+        {
+          "query_id": "91936b5b381b62ac8792",
+          "hits": [
+            {
+              "incident_id": "688975615e822d487207",
+              "score": 0.25
+            }
+          ],
+          "latency_ns": 101100,
+          "context_bytes": 161,
+          "failure": null
+        },
+        {
+          "query_id": "9911c0926e45ab5c2301",
+          "hits": [
+            {
+              "incident_id": "0b06284529f04ce1fa47",
+              "score": 0.31622776601683794
+            }
+          ],
+          "latency_ns": 101500,
+          "context_bytes": 168,
+          "failure": null
+        },
+        {
+          "query_id": "a5a3cdd068381571206b",
+          "hits": [],
+          "latency_ns": 94100,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "a9a8c84f93330e9b97df",
+          "hits": [
+            {
+              "incident_id": "a93ce3a0886b9b379a37",
+              "score": 0.35856858280031806
+            }
+          ],
+          "latency_ns": 98000,
+          "context_bytes": 151,
+          "failure": null
+        },
+        {
+          "query_id": "b90a3c31568b7d7909b6",
+          "hits": [],
+          "latency_ns": 94800,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "dccd76e34abdf79b69ec",
+          "hits": [
+            {
+              "incident_id": "04c75e0d7a7babdc3cf6",
+              "score": 0.3779644730092272
+            },
+            {
+              "incident_id": "9fb2d11728d77d313ecf",
+              "score": 0.2222222222222222
+            }
+          ],
+          "latency_ns": 100800,
+          "context_bytes": 319,
+          "failure": null
+        },
+        {
+          "query_id": "f49179c1ace953713bde",
+          "hits": [],
+          "latency_ns": 204600,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "fc4b3ca6ff8f188bfb3d",
+          "hits": [
+            {
+              "incident_id": "36dd76963090a095a84f",
+              "score": 0.3692744729379982
+            }
+          ],
+          "latency_ns": 137000,
+          "context_bytes": 157,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "schema_version": "synthetic-ranking/1.0.0",
+      "input_sha256": "f1eab123690649e32a93e0590bd26cb29340ace62504e3461e5518943ffe4897",
+      "method": {
+        "name": "pgvector",
+        "threshold": 0.5,
+        "lexical_weight": 0.0,
+        "k": 5
+      },
+      "predictions": [
+        {
+          "query_id": "12309f321687d5f83040",
+          "hits": [
+            {
+              "incident_id": "13d1d476605d39b20fd2",
+              "score": 0.7627841234207153
+            }
+          ],
+          "latency_ns": 3711500,
+          "context_bytes": 158,
+          "failure": null
+        },
+        {
+          "query_id": "1a83b214e4b3212388ce",
+          "hits": [],
+          "latency_ns": 1454100,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "1e15168f966acaf29240",
+          "hits": [
+            {
+              "incident_id": "688975615e822d487207",
+              "score": 0.5681677460670471
+            }
+          ],
+          "latency_ns": 1449200,
+          "context_bytes": 161,
+          "failure": null
+        },
+        {
+          "query_id": "213d9e8e0ff3ca3d6dbd",
+          "hits": [],
+          "latency_ns": 1258800,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "22fa8cd567b8626c56bb",
+          "hits": [],
+          "latency_ns": 1141600,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "3b588b5ab31a6f4c9655",
+          "hits": [],
+          "latency_ns": 1655300,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "3fd2d95e66e113bc4cdc",
+          "hits": [],
+          "latency_ns": 977800,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "43bb789519ffc0d390c3",
+          "hits": [],
+          "latency_ns": 1024300,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "4625feae98c918e1b670",
+          "hits": [
+            {
+              "incident_id": "c158fec09fb3895e8ab2",
+              "score": 0.5165954828262329
+            }
+          ],
+          "latency_ns": 1017200,
+          "context_bytes": 153,
+          "failure": null
+        },
+        {
+          "query_id": "4e33de3e64ea8d2ad185",
+          "hits": [],
+          "latency_ns": 795600,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "53797f5a367eb85762c7",
+          "hits": [],
+          "latency_ns": 838700,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "55725a628ff1083f31ef",
+          "hits": [],
+          "latency_ns": 692500,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "572a8c03aba968abc0a5",
+          "hits": [],
+          "latency_ns": 769400,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "591cb269cd27ad771d5a",
+          "hits": [],
+          "latency_ns": 803800,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "5e16c80fee0af392d9a4",
+          "hits": [],
+          "latency_ns": 773000,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "6304f3bd63e8ec1b295f",
+          "hits": [],
+          "latency_ns": 667400,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "63fd23701b175e05aba6",
+          "hits": [],
+          "latency_ns": 994200,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "64becfe041397969962f",
+          "hits": [
+            {
+              "incident_id": "e23d497c7eb380ddba30",
+              "score": 0.7627841234207153
+            }
+          ],
+          "latency_ns": 999400,
+          "context_bytes": 158,
+          "failure": null
+        },
+        {
+          "query_id": "6c6ba6af656f2cba42f6",
+          "hits": [],
+          "latency_ns": 983100,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "88dcad155897895cd733",
+          "hits": [],
+          "latency_ns": 968600,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "91936b5b381b62ac8792",
+          "hits": [],
+          "latency_ns": 901900,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "9911c0926e45ab5c2301",
+          "hits": [],
+          "latency_ns": 865000,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "a5a3cdd068381571206b",
+          "hits": [],
+          "latency_ns": 863000,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "a9a8c84f93330e9b97df",
+          "hits": [
+            {
+              "incident_id": "afe7751c5323e1139197",
+              "score": 0.5681677460670471
+            }
+          ],
+          "latency_ns": 802400,
+          "context_bytes": 161,
+          "failure": null
+        },
+        {
+          "query_id": "b90a3c31568b7d7909b6",
+          "hits": [],
+          "latency_ns": 920100,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "dccd76e34abdf79b69ec",
+          "hits": [],
+          "latency_ns": 879800,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "f49179c1ace953713bde",
+          "hits": [],
+          "latency_ns": 939900,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "fc4b3ca6ff8f188bfb3d",
+          "hits": [
+            {
+              "incident_id": "90c8396cdaa0cff0b474",
+              "score": 0.5165954828262329
+            }
+          ],
+          "latency_ns": 861800,
+          "context_bytes": 153,
+          "failure": null
+        }
+      ]
+    },
+    {
+      "schema_version": "synthetic-ranking/1.0.0",
+      "input_sha256": "f1eab123690649e32a93e0590bd26cb29340ace62504e3461e5518943ffe4897",
+      "method": {
+        "name": "hybrid",
+        "threshold": 0.15,
+        "lexical_weight": 0.75,
+        "k": 5
+      },
+      "predictions": [
+        {
+          "query_id": "12309f321687d5f83040",
+          "hits": [
+            {
+              "incident_id": "84631d07c75a6ae03da8",
+              "score": 0.3296594441614623
+            },
+            {
+              "incident_id": "13d1d476605d39b20fd2",
+              "score": 0.19069603085517883
+            }
+          ],
+          "latency_ns": 839800,
+          "context_bytes": 320,
+          "failure": null
+        },
+        {
+          "query_id": "1a83b214e4b3212388ce",
+          "hits": [],
+          "latency_ns": 879500,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "1e15168f966acaf29240",
+          "hits": [
+            {
+              "incident_id": "957930fdadf2c5ba1fe3",
+              "score": 0.26892643710023856
+            },
+            {
+              "incident_id": "1e8fbc6eb712b80ea58f",
+              "score": 0.15658378896621034
+            }
+          ],
+          "latency_ns": 927700,
+          "context_bytes": 299,
+          "failure": null
+        },
+        {
+          "query_id": "213d9e8e0ff3ca3d6dbd",
+          "hits": [
+            {
+              "incident_id": "ec1c4bef3feda75639cd",
+              "score": 0.25155764746872633
+            },
+            {
+              "incident_id": "73c046f267e6dcebcfba",
+              "score": 0.16737714882760596
+            },
+            {
+              "incident_id": "1172aae555d40b3a8bc3",
+              "score": 0.16292818731747302
+            }
+          ],
+          "latency_ns": 889400,
+          "context_bytes": 464,
+          "failure": null
+        },
+        {
+          "query_id": "22fa8cd567b8626c56bb",
+          "hits": [
+            {
+              "incident_id": "afe7751c5323e1139197",
+              "score": 0.2673344910144806
+            }
+          ],
+          "latency_ns": 1052700,
+          "context_bytes": 161,
+          "failure": null
+        },
+        {
+          "query_id": "3b588b5ab31a6f4c9655",
+          "hits": [
+            {
+              "incident_id": "14ef74a72a8a502c73fc",
+              "score": 0.34898615348347906
+            },
+            {
+              "incident_id": "1e8bdb6db253d318c9ad",
+              "score": 0.2469839925567309
+            }
+          ],
+          "latency_ns": 907000,
+          "context_bytes": 319,
+          "failure": null
+        },
+        {
+          "query_id": "3fd2d95e66e113bc4cdc",
+          "hits": [
+            {
+              "incident_id": "01b8ba415f689390519a",
+              "score": 0.1933921845712845
+            }
+          ],
+          "latency_ns": 1190700,
+          "context_bytes": 151,
+          "failure": null
+        },
+        {
+          "query_id": "43bb789519ffc0d390c3",
+          "hits": [],
+          "latency_ns": 1072900,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "4625feae98c918e1b670",
+          "hits": [
+            {
+              "incident_id": "43b47ceb48c88a4df5f0",
+              "score": 0.27695585470349865
+            }
+          ],
+          "latency_ns": 1408500,
+          "context_bytes": 157,
+          "failure": null
+        },
+        {
+          "query_id": "4e33de3e64ea8d2ad185",
+          "hits": [
+            {
+              "incident_id": "ec1c4bef3feda75639cd",
+              "score": 0.1933921845712845
+            }
+          ],
+          "latency_ns": 1384200,
+          "context_bytes": 151,
+          "failure": null
+        },
+        {
+          "query_id": "53797f5a367eb85762c7",
+          "hits": [
+            {
+              "incident_id": "b42bbbd57714f65d5b11",
+              "score": 0.23717082451262844
+            }
+          ],
+          "latency_ns": 1144600,
+          "context_bytes": 168,
+          "failure": null
+        },
+        {
+          "query_id": "55725a628ff1083f31ef",
+          "hits": [
+            {
+              "incident_id": "0bee05478cbe5da58eac",
+              "score": 0.15605127162418994
+            }
+          ],
+          "latency_ns": 892600,
+          "context_bytes": 148,
+          "failure": null
+        },
+        {
+          "query_id": "572a8c03aba968abc0a5",
+          "hits": [
+            {
+              "incident_id": "c6c10aa867e60d4a4bbf",
+              "score": 0.2830253616196802
+            }
+          ],
+          "latency_ns": 802100,
+          "context_bytes": 145,
+          "failure": null
+        },
+        {
+          "query_id": "591cb269cd27ad771d5a",
+          "hits": [
+            {
+              "incident_id": "01b8ba415f689390519a",
+              "score": 0.25155764746872633
+            },
+            {
+              "incident_id": "5a0598d62e9538009802",
+              "score": 0.16737714882760596
+            },
+            {
+              "incident_id": "0bee05478cbe5da58eac",
+              "score": 0.16292818731747302
+            }
+          ],
+          "latency_ns": 824600,
+          "context_bytes": 464,
+          "failure": null
+        },
+        {
+          "query_id": "5e16c80fee0af392d9a4",
+          "hits": [
+            {
+              "incident_id": "1172aae555d40b3a8bc3",
+              "score": 0.15605127162418994
+            }
+          ],
+          "latency_ns": 771000,
+          "context_bytes": 148,
+          "failure": null
+        },
+        {
+          "query_id": "6304f3bd63e8ec1b295f",
+          "hits": [
+            {
+              "incident_id": "9fb2d11728d77d313ecf",
+              "score": 0.3535533905932738
+            }
+          ],
+          "latency_ns": 733300,
+          "context_bytes": 166,
+          "failure": null
+        },
+        {
+          "query_id": "63fd23701b175e05aba6",
+          "hits": [],
+          "latency_ns": 845200,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "64becfe041397969962f",
+          "hits": [
+            {
+              "incident_id": "722e6ce243e3d1d6a58e",
+              "score": 0.3296594441614623
+            },
+            {
+              "incident_id": "e23d497c7eb380ddba30",
+              "score": 0.19069603085517883
+            }
+          ],
+          "latency_ns": 1032500,
+          "context_bytes": 320,
+          "failure": null
+        },
+        {
+          "query_id": "6c6ba6af656f2cba42f6",
+          "hits": [
+            {
+              "incident_id": "3e9f07c1e15d4d410b8c",
+              "score": 0.2830253616196802
+            }
+          ],
+          "latency_ns": 1065000,
+          "context_bytes": 145,
+          "failure": null
+        },
+        {
+          "query_id": "88dcad155897895cd733",
+          "hits": [
+            {
+              "incident_id": "1e8bdb6db253d318c9ad",
+              "score": 0.3535533905932738
+            }
+          ],
+          "latency_ns": 807000,
+          "context_bytes": 166,
+          "failure": null
+        },
+        {
+          "query_id": "91936b5b381b62ac8792",
+          "hits": [
+            {
+              "incident_id": "688975615e822d487207",
+              "score": 0.2673344910144806
+            }
+          ],
+          "latency_ns": 1234400,
+          "context_bytes": 161,
+          "failure": null
+        },
+        {
+          "query_id": "9911c0926e45ab5c2301",
+          "hits": [
+            {
+              "incident_id": "0b06284529f04ce1fa47",
+              "score": 0.23717082451262844
+            }
+          ],
+          "latency_ns": 1177200,
+          "context_bytes": 168,
+          "failure": null
+        },
+        {
+          "query_id": "a5a3cdd068381571206b",
+          "hits": [],
+          "latency_ns": 1072100,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "a9a8c84f93330e9b97df",
+          "hits": [
+            {
+              "incident_id": "a93ce3a0886b9b379a37",
+              "score": 0.26892643710023856
+            },
+            {
+              "incident_id": "806f3137f8b6780715f9",
+              "score": 0.15658378896621034
+            }
+          ],
+          "latency_ns": 990200,
+          "context_bytes": 299,
+          "failure": null
+        },
+        {
+          "query_id": "b90a3c31568b7d7909b6",
+          "hits": [],
+          "latency_ns": 1908900,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "dccd76e34abdf79b69ec",
+          "hits": [
+            {
+              "incident_id": "04c75e0d7a7babdc3cf6",
+              "score": 0.34898615348347906
+            },
+            {
+              "incident_id": "9fb2d11728d77d313ecf",
+              "score": 0.2469839925567309
+            }
+          ],
+          "latency_ns": 1472100,
+          "context_bytes": 319,
+          "failure": null
+        },
+        {
+          "query_id": "f49179c1ace953713bde",
+          "hits": [],
+          "latency_ns": 1297600,
+          "context_bytes": 0,
+          "failure": null
+        },
+        {
+          "query_id": "fc4b3ca6ff8f188bfb3d",
+          "hits": [
+            {
+              "incident_id": "36dd76963090a095a84f",
+              "score": 0.27695585470349865
+            }
+          ],
+          "latency_ns": 902300,
+          "context_bytes": 157,
+          "failure": null
+        }
+      ]
+    }
+  ]
+}

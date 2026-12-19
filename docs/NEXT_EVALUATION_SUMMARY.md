@@ -44,5 +44,5 @@ simulated operators cannot substitute for either measurement.
 Regression tests compare the historical NE1 contract, NE2 result, NE3 result and NE4 preflight with
 their exact committed Git objects. Published-result tests continue to protect the existing 480
 outcomes. The [v2 manifest](../evaluation/results/rcaeval/v2/run-001.sha256.json)
-binds all 545 run files. Never rerun selected holdout cases. The next offline comparison
-is synthetic historical retrieval under FC5a–e, separate from real confirmed history.
+binds all 545 run files. Never rerun selected holdout cases. The [synthetic retrieval holdout](SYNTHETIC_RETRIEVAL.md#one-time-holdout)
+found no proven hybrid benefit. FC5 still requires real confirmed history.

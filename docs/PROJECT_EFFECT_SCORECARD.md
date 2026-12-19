@@ -133,6 +133,15 @@ outcomes, so it cannot satisfy FC5. FC8 remains unavailable without invoice and 
 Human efficiency and actually approved recovery remain deferred. See
 [`docs/NEXT_EVALUATION_SUMMARY.md`](NEXT_EVALUATION_SUMMARY.md).
 
+## Synthetic historical retrieval
+
+The [one-time synthetic holdout](SYNTHETIC_RETRIEVAL.md#one-time-holdout)
+found 18/60 relevant records with lexical retrieval, 2/60 with the mock
+pgvector arm and 22/60 with hybrid retrieval. Hybrid produced two false matches
+among eight empty queries versus zero for lexical. The paired Recall@5 change
+was +6.67 points (95% family bootstrap interval 0 to +13.33). No deployment
+change is supported. FC5 remains unmeasured for real incidents.
+
 ## External completion boundaries
 
 - Confirmed historical-memory effect requires authorized, redacted, confirmed closed incidents

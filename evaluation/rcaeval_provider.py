@@ -278,6 +278,7 @@ class RcaEvalLocalizationProvider:
                 elapsed = (time.monotonic_ns() - started) // 1_000_000
                 total_duration += elapsed
                 event["duration_ms"] = elapsed
+                event["event"] = "finished"
                 self._journal(event)
         return LocalizationInvocation(
             None,

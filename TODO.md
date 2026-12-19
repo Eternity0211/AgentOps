@@ -618,9 +618,17 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     Protocol v2 now uses complete weighted time-bucket aggregates capped at
     200 rows, reports excluded non-candidate rows and includes every query's
     coverage audit in the hashed provider context.
-  - [ ] NE4f complete focused leakage/preflight/Gate/aggregation/crash tests,
+  - [x] NE4f complete focused leakage/preflight/Gate/aggregation/crash tests,
     then run Ruff, mypy, architecture checks and the full repository suite.
     Verify the old 480 outcomes against Git objects and leave them unchanged.
+    - The paired tests now use the provider adapter over mock HTTP. The runner
+      persists each attempt before dispatch and checks matched terminal events,
+      including repair and interrupted calls. The archive regression compares
+      all 6,036 files with the published confirmation-v2 Git tree.
+    - Verification passed for 36 focused tests, full pytest (3,321 passed,
+      two explicit real-provider skips, 100% core coverage), Ruff lint, scoped
+      formatting, mypy and architecture. Repository-wide format checking still
+      flags 29 unrelated files. No holdout provider calls were made.
   - [ ] NE4g freeze the corrected implementation, protocol, full task-export
     audit, run plan, budgets, safety/resource ceilings and failure policy in a
     committed and pushed revision before any holdout provider call.

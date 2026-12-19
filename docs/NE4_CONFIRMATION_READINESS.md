@@ -1,14 +1,15 @@
 # NE4 independent confirmation readiness
 
-NE4 cannot be frozen or run until the exact RCAEval source revision is locally available.
+The pinned index has now been retrieved and verified locally. The run still requires
+all 539 declared telemetry files, the complete export audit and a published freeze.
 The required `cases.parquet` hash is
 `ec0008c90d0c97076bc98370ac824c3c5a49be95d00bd6d6044ea8061861d271`, and the
 180 RE2-OB/RE2-TT task files must be exported from revision
 `8b6c06a7a15bcecdbf70b611a13b789c5925dc17` before any provider call.
 
 On 2026-11-24, four direct download attempts from the authoritative Hugging Face repository
-timed out before a TLS connection was established. No pinned index, telemetry tree, or task
-export exists locally. Browser-visible documentation is insufficient because it cannot satisfy
+timed out before a TLS connection was established. At that time no pinned index, telemetry
+tree or task export was available. Browser-visible documentation is insufficient because it cannot satisfy
 the byte hash or telemetry bindings. A mirror, current branch, synthetic substitute, or the old
 confirmation-v2 cohort would violate the frozen protocol.
 
@@ -86,10 +87,16 @@ The plan must predeclare all eight median/P95 increase ceilings and a zero candi
 limit. The quality comparison is recomputed with the resulting resource gate, so a quality
 `IMPROVED` claim cannot appear when safety or resources fail.
 
-NE4 therefore remains open. Before authoritative bytes may be used, the implementation must also
-complete the full-export preflight, audit-derived safety gate, unit-safe feature aggregation and
-order-independent telemetry aggregation recorded in `TODO.md`. When those corrections pass and
-authoritative bytes become reachable, the run must:
+The provider journal records a durable `started` event before dispatch and a matching
+`finished` event for each completed attempt. The safety audit checks call order, repair
+number, request and prompt hashes, terminal status and the validated output digest.
+The runner retains an interrupted case as a miss. An unmatched start fails traceability
+and unknown resource usage fails the resource gate. Resume never repeats the request.
+The paired tests exercise the provider adapter with mocked HTTP, including a repair in
+each arm, interrupted execution and a modified request hash. The archive test compares
+all 6,036 files, including 480 mode records, with the published confirmation-v2 Git tree.
+
+NE4 remains open. The run must:
 
 1. verify the index hash and export all 180 label-free tasks;
 2. freeze task-index, runner/scorer sources, arms, budgets, interleaving,

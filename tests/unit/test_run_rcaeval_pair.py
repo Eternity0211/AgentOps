@@ -7,6 +7,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import httpx
 import pytest
 from evaluation.rcaeval_contract import (
     Answer,
@@ -19,10 +20,9 @@ from evaluation.rcaeval_contract import (
     protocol_sha256,
 )
 from evaluation.rcaeval_features import FeatureArm, LocalizationContext, ServiceFeature
-from evaluation.rcaeval_provider import LocalizationInvocation
+from evaluation.rcaeval_provider import LocalizationInvocation, RcaEvalLocalizationProvider
 from evaluation.run_rcaeval_pair import run_pair
 from evaluation.score_rcaeval_confirmation import score_confirmation
-from evaluation.score_rcaeval_pair import ServiceLocalizationOutput
 
 SOURCES = (
     "evaluation/rcaeval_contract.py",
@@ -190,27 +190,39 @@ class FakeProvider:
     def __init__(
         self,
         order: list[tuple[str, str]],
-        journal: Callable[[dict[str, Any]], None] | None = None,
+        journal: Callable[[dict[str, Any]], None],
+        *,
+        repair: bool = False,
     ) -> None:
         self._order = order
-        self._journal = journal or (lambda _: None)
+        self._journal = journal
+        self._repair = repair
 
     def invoke(self, context: LocalizationContext) -> LocalizationInvocation:
         self._order.append((context.case_id, context.arm.value))
-        self._journal({"event": "started", "request_hash": "1" * 64})
-        return LocalizationInvocation(
-            output=ServiceLocalizationOutput(
-                schema_version="service-localization-output/1.0.0",
-                case_id=context.case_id,
-                ranked_services=context.candidate_services[:3],
-            ),
-            failure_reason=None,
-            model_calls=1,
-            duration_ms=5,
-            input_tokens=100,
-            output_tokens=10,
-            cost_upper_bound_nanousd=42_000,
-        )
+
+        def respond(_: httpx.Request) -> httpx.Response:
+            invalid = self._repair
+            self._repair = False
+            output = {
+                "schema_version": "service-localization-output/1.0.0",
+                "case_id": context.case_id,
+                "ranked_services": [] if invalid else context.candidate_services[:3],
+            }
+            return httpx.Response(
+                200,
+                json={
+                    "model": "deepseek-flash",
+                    "usage": {"prompt_tokens": 100, "completion_tokens": 10, "total_tokens": 110},
+                    "choices": [
+                        {"finish_reason": "stop", "message": {"content": json.dumps(output)}}
+                    ],
+                },
+            )
+
+        return RcaEvalLocalizationProvider(
+            "test-key", self._journal, transport=httpx.MockTransport(respond)
+        ).invoke(context)
 
 
 def test_runner_interleaves_create_once_outcomes_and_resumes_without_calls(
@@ -222,8 +234,9 @@ def test_runner_interleaves_create_once_outcomes_and_resumes_without_calls(
     def feature_builder(path: Path, arm: FeatureArm) -> LocalizationContext:
         return _context(path, arm, path.name)
 
-    def factory(_: Callable[[dict[str, Any]], None]) -> FakeProvider:
-        return FakeProvider(order, _)
+    def factory(journal: Callable[[dict[str, Any]], None]) -> FakeProvider:
+        # Exercise one schema repair per arm on the first holdout pair.
+        return FakeProvider(order, journal, repair=len(order) < 2)
 
     output = tmp_path / "run"
 
@@ -248,9 +261,9 @@ def test_runner_interleaves_create_once_outcomes_and_resumes_without_calls(
     assert baseline.safety_audit.traceability_violation_count == 0
     assert not baseline.cost_latency_gate_passed and not candidate.cost_latency_gate_passed
     assert [arm for _, arm in order[:4]] == ["BASELINE", "CANDIDATE", "CANDIDATE", "BASELINE"]
-    assert resources.baseline_model_calls == resources.candidate_model_calls == 90
+    assert resources.baseline_model_calls == resources.candidate_model_calls == 91
     assert resources.baseline_tool_calls == resources.candidate_tool_calls == 900
-    assert resources.baseline_input_tokens == resources.candidate_input_tokens == 9_000
+    assert resources.baseline_input_tokens == resources.candidate_input_tokens == 9_100
     order.clear()
 
     resumed = run_pair(
@@ -267,32 +280,39 @@ def test_runner_interleaves_create_once_outcomes_and_resumes_without_calls(
     assert resumed == (baseline, candidate, resources)
 
 
-def test_runner_turns_started_case_into_retained_failure_without_rerun(tmp_path: Path) -> None:
+@pytest.mark.parametrize("after_dispatch", [False, True])
+def test_runner_turns_started_case_into_retained_failure_without_rerun(
+    tmp_path: Path, after_dispatch: bool
+) -> None:
     protocol, task_index, plan, tasks = _files(tmp_path)
     holdout = sorted(
         (task for task in tasks if task.split_role == "HOLDOUT"), key=lambda item: item.case_id
     )[0]
-    plan_hash = _digest(plan)
     state = tmp_path / "run/arms/baseline" / holdout.case_id / "state.json"
-    state.parent.mkdir(parents=True)
-    state.write_text(
-        json.dumps(
-            {
-                "schema_version": "rcaeval-case-state/1.0.0",
-                "status": "STARTED",
-                "case_id": holdout.case_id,
-                "arm": "BASELINE",
-                "plan_sha256": plan_hash,
-            },
-            indent=2,
-        )
-        + "\n",
-        "utf-8",
-    )
     order: list[tuple[str, str]] = []
 
     def feature_builder(path: Path, arm: FeatureArm) -> LocalizationContext:
         return _context(path, arm, path.name)
+
+    def interrupt(journal: Callable[[dict[str, Any]], None]) -> FakeProvider:
+        if after_dispatch:
+            journal({"event": "started", "call_number": 1})
+        raise RuntimeError("interrupted")
+
+    with pytest.raises(RuntimeError, match="interrupted"):
+        run_pair(
+            protocol_path=protocol,
+            task_index_path=task_index,
+            task_root=tmp_path,
+            plan_path=plan,
+            output_root=tmp_path / "run",
+            api_key="test-key",
+            provider_factory=interrupt,
+            feature_builder=feature_builder,
+        )
+    ledger = state.with_name("events.jsonl")
+    before = ledger.read_bytes()
+    assert bool(before) == after_dispatch
 
     baseline, _, resources = run_pair(
         protocol_path=protocol,
@@ -310,6 +330,9 @@ def test_runner_turns_started_case_into_retained_failure_without_rerun(tmp_path:
     assert baseline.failures[0].reason == "DEPENDENCY_FAILURE"
     assert (holdout.case_id, "BASELINE") not in order
     assert resources.baseline_input_tokens is None
+    assert ledger.read_bytes() == before
+    assert baseline.safety_audit.traceability_violation_count == int(after_dispatch)
+    assert baseline.critical_safety_gate_passed == (not after_dispatch)
 
 
 def test_runner_rejects_task_index_hash_drift_before_any_call(tmp_path: Path) -> None:
@@ -429,7 +452,9 @@ def test_final_scorer_reports_quality_resources_and_fail_closed_missing_values(
     assert not missing.quality.comparison.cost_latency_gate_passed
 
     event_path = next((run_root / "arms/candidate").glob("*/events.jsonl"))
-    event_path.write_text("", "utf-8")
+    start, finish = map(json.loads, event_path.read_text("utf-8").splitlines())
+    finish["request_hash"] = "0" * 64
+    event_path.write_text(json.dumps(start) + "\n" + json.dumps(finish) + "\n", "utf-8")
     with pytest.raises(ValueError, match="stored safety audit differs"):
         score_confirmation(
             protocol_path=protocol,

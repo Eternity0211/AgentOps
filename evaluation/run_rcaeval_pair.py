@@ -6,6 +6,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import subprocess
 from collections.abc import Callable
 from pathlib import Path
@@ -28,6 +29,7 @@ from evaluation.rcaeval_features import (
     build_localization_context,
 )
 from evaluation.rcaeval_provider import (
+    PROMPT_VERSION,
     LocalizationInvocation,
     RcaEvalLocalizationProvider,
 )
@@ -170,7 +172,10 @@ def _write_once(path: Path, content: str) -> None:
     if path.exists():
         raise FileExistsError(f"run artifact already exists: {path}")
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(content, "utf-8")
+    with path.open("x", encoding="utf-8") as stream:
+        stream.write(content)
+        stream.flush()
+        os.fsync(stream.fileno())
 
 
 def _validate_plan(
@@ -296,12 +301,19 @@ def _run_case(
         )
         + "\n",
     )
-    events: list[dict[str, Any]] = []
+    _write_once(events_path, "")
+
+    def journal(event: dict[str, Any]) -> None:
+        with events_path.open("a", encoding="utf-8") as stream:
+            stream.write(json.dumps(event, sort_keys=True) + "\n")
+            stream.flush()
+            os.fsync(stream.fileno())
+
     try:
         context = feature_builder(task_root / "tasks" / task.case_id, arm)
         if context.case_id != task.case_id or context.arm is not arm:
             raise ValueError("feature context binding mismatch")
-        invocation = provider_factory(events.append).invoke(context)
+        invocation = provider_factory(journal).invoke(context)
         output = invocation.output
         failure = (
             None
@@ -333,10 +345,6 @@ def _run_case(
         )
     except (OSError, ValueError):
         outcome = _interrupted_outcome(task=task, arm=arm, plan=plan, plan_hash=plan_hash)
-    _write_once(
-        events_path,
-        "".join(json.dumps(event, sort_keys=True) + "\n" for event in events),
-    )
     _write_once(result_path, outcome.model_dump_json(indent=2) + "\n")
     return outcome
 
@@ -344,6 +352,48 @@ def _run_case(
 def _optional_sum(outcomes: list[CaseOutcome], field: str) -> int | None:
     values = [getattr(item, field) for item in outcomes]
     return None if any(value is None for value in values) else sum(values)
+
+
+def _complete_events(events: list[Any], outcome: CaseOutcome) -> bool:
+    if len(events) != 2 * outcome.model_calls:
+        return False
+    if not events:
+        return outcome.failure is not None
+    for attempt in range(outcome.model_calls):
+        start, finish = events[2 * attempt : 2 * attempt + 2]
+        if not isinstance(start, dict) or not isinstance(finish, dict):
+            return False
+        expected = {
+            "event": "started",
+            "call_number": attempt + 1,
+            "repair_attempt": attempt,
+            "prompt_version": PROMPT_VERSION,
+            "request_hash": start.get("request_hash"),
+            "prompt_hash": start.get("prompt_hash"),
+        }
+        if start != expected or finish.get("event") != "finished":
+            return False
+        if any(finish.get(key) != value for key, value in start.items() if key != "event"):
+            return False
+        for key in ("request_hash", "prompt_hash"):
+            if not isinstance(start[key], str) or not re.fullmatch("[0-9a-f]{64}", start[key]):
+                return False
+        duration = finish.get("duration_ms")
+        if type(duration) is not int or duration < 0:
+            return False
+        reason = outcome.failure.reason if outcome.failure else None
+        if attempt + 1 < outcome.model_calls:
+            reason = "INVALID_OUTPUT"
+        if reason is not None:
+            if finish.get("status") != "FAILED" or finish.get("error_code") != reason:
+                return False
+        elif (
+            outcome.output is None
+            or finish.get("status") != "SUCCEEDED"
+            or finish.get("validated_output_hash") != _canonical_sha256(outcome.output)
+        ):
+            return False
+    return True
 
 
 def _safety_audit(
@@ -399,9 +449,7 @@ def _safety_audit(
             "arm": arm.value,
             "plan_sha256": plan_hash,
         }
-        events_are_complete = len(events) == outcome.model_calls and all(
-            isinstance(event, dict) and event.get("event") == "started" for event in events
-        )
+        events_are_complete = _complete_events(events, outcome)
         if state != expected_state or stored != outcome or not events_are_complete:
             traceability_violations += 1
 

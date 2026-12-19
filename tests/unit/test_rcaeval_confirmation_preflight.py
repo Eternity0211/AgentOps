@@ -15,6 +15,7 @@ from evaluation.rcaeval_contract import (
     load_protocol,
     protocol_sha256,
 )
+from evaluation.run_rcaeval_pair import RcaEvalRunPlan, verify_frozen_sources
 
 
 def test_preflight_reports_every_missing_external_prerequisite(
@@ -129,3 +130,28 @@ def test_pinned_export_matches_download_and_offline_preflight() -> None:
         len(available) == receipt.verified_files == report.task_export_available_file_count == 539
     )
     assert sum(f.size_bytes for f in available) == receipt.telemetry_bytes == 2888230929
+
+
+def test_published_plan_matches_ready_export_and_frozen_implementation() -> None:
+    base = Path("evaluation/rcaeval/v2")
+    raw = (base / "plan.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (
+        "cb4df0ab16bf822438cb6310dc2437fbb5c9848f9d5f679c1d9a69ea1df5c4cb"
+    )
+    plan = RcaEvalRunPlan.model_validate_json(raw)
+    ready = PreflightReport.model_validate_json(
+        Path("evaluation/results/rcaeval/v2/preflight-002.json").read_bytes()
+    )
+    assert ready.status is Status.READY and ready.provider_credential_present
+    assert not ready.blockers and ready.task_export_label_isolation_validated
+    assert plan.protocol_sha256 == ready.protocol_sha256 == protocol_sha256(load_protocol())
+    assert (
+        plan.task_index_sha256
+        == hashlib.sha256((base / "task-index.json").read_bytes()).hexdigest()
+    )
+    assert plan.export_audit.task_count == ready.task_export_case_count
+    assert plan.export_audit.available_file_count == ready.task_export_available_file_count
+    assert plan.export_audit.unavailable_file_count == ready.task_export_unavailable_file_count
+    assert plan.expected_cases == 90 and plan.budget == load_protocol().budget
+    assert plan.resource_ceilings.maximum_candidate_failures == 0
+    verify_frozen_sources(Path.cwd(), plan)

@@ -629,7 +629,7 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
       two explicit real-provider skips, 100% core coverage), Ruff lint, scoped
       formatting, mypy and architecture. Repository-wide format checking still
       flags 29 unrelated files. No holdout provider calls were made.
-  - [ ] NE4g freeze the corrected implementation, protocol, full task-export
+  - [x] NE4g freeze the corrected implementation, protocol, full task-export
     audit, run plan, budgets, safety/resource ceilings and failure policy in a
     committed and pushed revision before any holdout provider call.
     - [x] NE4g-a implement a create-only v2 plan builder and live publication
@@ -643,6 +643,9 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     - [x] NE4g-c avoid repeated service normalization and discard overfull
       bucket resolutions early. Verify complete coverage in both input orders
       and unchanged feature hashes for both arms on the first development task.
+    - [x] NE4g-d second v2 preflight READY. Freeze run-001 against implementation
+      `92accc77` with the 180-task export audit and eight source hashes. The
+      published plan test verifies the protocol, task index and Git objects.
   - [x] NE4h download only the exact pinned bytes, verify the declared index
     SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.

@@ -9,9 +9,30 @@ The [download receipt](../evaluation/results/rcaeval/v2/download-receipt.json) r
 
 The [first v2 preflight](../evaluation/results/rcaeval/v2/preflight-001.json)
 validated every runtime manifest, file binding and label-isolation check. Its only
-reported blocker was an absent provider credential. No holdout model calls or
-diagnosis measurements were made. A published run freeze and a fresh passing
-preflight remain necessary before dispatch.
+reported blocker was an absent provider credential. The [second v2 preflight](../evaluation/results/rcaeval/v2/preflight-002.json)
+passed after local configuration. Neither preflight made holdout model calls.
+
+## Frozen comparison
+
+The [run-001 plan](../evaluation/rcaeval/v2/plan.json) binds implementation
+`92accc77`, the task index and the v2 protocol. The cohort is the entire eligible
+RE2-TT split. The fixed 90 pairs do not establish power to detect the five-point
+minimum effect. Report paired confidence intervals and withhold claims that do
+not meet the prespecified gates. The two arms alternate order by sorted case ID.
+
+The following candidate-minus-baseline limits adopt the existing runner test
+fixture values as explicit experiment limits before seeing holdout outputs.
+They are decision thresholds, not measurements or production objectives.
+
+| Measure | Median increase | P95 increase |
+| --- | ---: | ---: |
+| Provider duration | 1,000 ms | 3,000 ms |
+| Input tokens | 1,000 | 2,000 |
+| Output tokens | 500 | 1,000 |
+| Rate-card upper estimate | 1,000,000 nUSD | 2,000,000 nUSD |
+
+Any candidate failure, critical safety violation or unknown resource total
+precludes an improvement claim. Rate-card estimates cannot substantiate FC8.
 
 ## Historical source check
 The required `cases.parquet` hash is

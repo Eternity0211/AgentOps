@@ -1,0 +1,60 @@
+{
+  "schema_version": "rcaeval-run-plan/2.0.0",
+  "status": "FROZEN_BEFORE_PROVIDER_CALLS",
+  "run_id": "run-001",
+  "implementation_commit": "92accc77c9365867d03dcde104c96933b7de6f7f",
+  "protocol_sha256": "3fcfc1a45e76bb03e532ab3dd26a88fa7296739c7a63a943e16388a5a9dff7e8",
+  "task_index_sha256": "23f3bf92017c7c1d5a5aeee61dd602832c8fe56c0505b3a0373ec5e24f554d5a",
+  "export_audit": {
+    "schema_version": "rcaeval-task-export-validation/1.0.0",
+    "task_count": 180,
+    "development_count": 90,
+    "holdout_count": 90,
+    "available_file_count": 539,
+    "unavailable_file_count": 1,
+    "label_isolation_validated": true
+  },
+  "source_hashes": {
+    "evaluation/freeze_rcaeval_pair.py": "314c180762f5104775ab5f2a7113218a059fb35ee1fd63c84229bd7e53d175b4",
+    "evaluation/paired_comparison.py": "86d790da549f38a019bfce29ec7ed87c6b69f7e6f290baa1da7fc9af4dd9d90e",
+    "evaluation/rcaeval_contract.py": "728c5cbb35451bf56a8434c975a21137e653a149db72d1c65d1342178ecc5bec",
+    "evaluation/rcaeval_features.py": "6b5ad42acd8f5b92ff567e95cd2d5ea0c95204cb453237374ab26755674123dd",
+    "evaluation/rcaeval_provider.py": "8f2b6de0303ef6234fd7500616c1791c322ea630c19d9d558cca10ace5b2b7e7",
+    "evaluation/run_rcaeval_pair.py": "a5daa3f20eb0a52accf37e835abbf16d95eab53c45a8b953f42974b4e5b10018",
+    "evaluation/score_rcaeval_confirmation.py": "f50cfc463b3616613a7c67e6048d84ee20841109f6525d2cb81366af7f997b14",
+    "evaluation/score_rcaeval_pair.py": "06fb404b0a920adf6a83dbd2c8432da9b2e7b155991fd41d04e2ebc35a378cb9"
+  },
+  "split_role": "HOLDOUT",
+  "expected_cases": 90,
+  "arms": [
+    "BASELINE",
+    "CANDIDATE"
+  ],
+  "interleaving": "ALTERNATE_BY_SORTED_CASE_INDEX",
+  "budget": {
+    "max_model_calls_per_case": 2,
+    "max_tool_calls_per_case": 24,
+    "max_input_tokens_per_case": 30000,
+    "max_output_tokens_per_case": 4000,
+    "timeout_ms_per_case": 180000
+  },
+  "provider": {
+    "model": "deepseek-flash",
+    "thinking": "disabled",
+    "temperature": 0,
+    "max_tokens": 512,
+    "max_repair_attempts": 1
+  },
+  "resource_ceilings": {
+    "maximum_candidate_failures": 0,
+    "duration_median_increase_ms": 1000.0,
+    "duration_p95_increase_ms": 3000.0,
+    "input_tokens_median_increase": 1000.0,
+    "input_tokens_p95_increase": 2000.0,
+    "output_tokens_median_increase": 500.0,
+    "output_tokens_p95_increase": 1000.0,
+    "cost_median_increase_nanousd": 1000000.0,
+    "cost_p95_increase_nanousd": 2000000.0
+  },
+  "failure_policy": "Retain every terminal outcome; interrupted or invalid cases are misses and are never rerun."
+}

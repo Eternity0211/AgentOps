@@ -637,6 +637,9 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
       ceilings and zero candidate failures, and reject unpublished or modified
       artifacts before dispatch. The 38 RCAEval tests include a local Git
       origin, missing files, audit drift and unsafe limits.
+    - [x] NE4g-b enforce the shared provider deadline and cumulative token
+      budget before freezing. Cover exhausted repair budget, missing usage,
+      cumulative overruns, late replies and untrusted response field names.
   - [x] NE4h download only the exact pinned bytes, verify the declared index
     SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.

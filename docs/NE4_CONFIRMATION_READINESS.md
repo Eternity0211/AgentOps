@@ -160,6 +160,14 @@ The paired tests exercise the provider adapter with mocked HTTP, including a rep
 each arm, interrupted execution and a modified request hash. The archive test compares
 all 6,036 files, including 480 mode records, with the published confirmation-v2 Git tree.
 
+Provider contract 1.1.0 shares the 180-second provider deadline and 30,000 input /
+4,000 output token limits across the initial request and optional repair. Each request
+reserves 512 output tokens and uses its serialized byte length as a conservative input
+estimate. Actual reported token counts are checked cumulatively. Unverifiable usage
+stops retries and leaves resource totals unknown. A schema failure with valid usage
+retains its cost in the journal. Repair feedback includes validation error types and
+fixed binding errors only. It never echoes arbitrary response field names.
+
 NE4 remains open. The run must:
 
 1. verify the index hash and export all 180 label-free tasks;

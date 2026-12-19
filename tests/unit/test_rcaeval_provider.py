@@ -4,6 +4,7 @@ import json
 from typing import Any
 
 import httpx
+import pytest
 from evaluation.rcaeval_features import FeatureArm, LocalizationContext, ServiceFeature
 from evaluation.rcaeval_provider import RcaEvalLocalizationProvider
 
@@ -130,3 +131,70 @@ def test_provider_fails_closed_on_unknown_service_after_repair() -> None:
     assert result.output is None
     assert result.failure_reason == "INVALID_OUTPUT"
     assert result.model_calls == 2
+
+
+def test_budget_exhaustion_retains_failed_attempt_without_repair() -> None:
+    events: list[dict[str, Any]] = []
+    body = _body({"bad": "schema"})
+    body["usage"].update(prompt_tokens=29_999, total_tokens=30_019)
+    result = RcaEvalLocalizationProvider(
+        "test-key",
+        events.append,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=body)),
+    ).invoke(context())
+    assert result.model_calls == 1 and result.failure_reason == "INVALID_OUTPUT"
+    assert result.input_tokens == 29_999 and result.output_tokens == 20
+    assert len(events) == 2 and events[1]["usage"]["input_tokens"] == 29_999
+
+
+def test_missing_usage_does_not_allow_repair() -> None:
+    result = RcaEvalLocalizationProvider(
+        "test-key",
+        lambda _: None,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json={})),
+    ).invoke(context())
+    assert result.model_calls == 1 and result.failure_reason == "DEPENDENCY_FAILURE"
+    assert result.input_tokens is result.cost_upper_bound_nanousd is None
+
+
+def test_repair_shares_deadline_and_cannot_echo_untrusted_field(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    now = 0
+    monkeypatch.setattr("evaluation.rcaeval_provider.time.monotonic_ns", lambda: now)
+    timeouts = []
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        nonlocal now
+        assert b"untrusted-field" not in request.content
+        timeouts.append(request.extensions["timeout"]["read"])
+        now += 100_000_000_000
+        return httpx.Response(200, json=_body({"untrusted-field": "ignored"}))
+
+    result = RcaEvalLocalizationProvider(
+        "test-key", lambda _: None, transport=httpx.MockTransport(respond)
+    ).invoke(context())
+    assert timeouts == [180.0, 80.0]
+    assert result.failure_reason == "TIMEOUT" and result.model_calls == 2
+
+
+def test_excess_cumulative_usage_fails_closed() -> None:
+    bodies = [
+        _body({"bad": True}),
+        _body(
+            {
+                "case_id": context().case_id,
+                "schema_version": "service-localization-output/1.0.0",
+                "ranked_services": ["alpha"],
+            }
+        ),
+    ]
+    bodies[1]["usage"].update(prompt_tokens=29_999, total_tokens=30_019)
+    result = RcaEvalLocalizationProvider(
+        "test-key",
+        lambda _: None,
+        transport=httpx.MockTransport(lambda _: httpx.Response(200, json=bodies.pop(0))),
+    ).invoke(context())
+    assert result.output is None and result.model_calls == 2
+    assert result.failure_reason == "DEPENDENCY_FAILURE"
+    assert result.input_tokens is None

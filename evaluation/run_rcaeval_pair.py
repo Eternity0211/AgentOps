@@ -30,7 +30,10 @@ from evaluation.rcaeval_features import (
     build_localization_context,
 )
 from evaluation.rcaeval_provider import (
+    MAX_INPUT,
+    MAX_OUTPUT,
     PROMPT_VERSION,
+    TIMEOUT_NS,
     LocalizationInvocation,
     RcaEvalLocalizationProvider,
 )
@@ -102,6 +105,14 @@ class RcaEvalRunPlan(StrictRunModel):
 
     @model_validator(mode="after")
     def valid_arms_and_sources(self) -> RcaEvalRunPlan:
+        if self.budget != EvaluationBudget(
+            max_model_calls_per_case=2,
+            max_tool_calls_per_case=24,
+            max_input_tokens_per_case=MAX_INPUT,
+            max_output_tokens_per_case=MAX_OUTPUT,
+            timeout_ms_per_case=TIMEOUT_NS // 1_000_000,
+        ):
+            raise ValueError("run budget differs from implemented limits")
         if self.arms != ("BASELINE", "CANDIDATE"):
             raise ValueError("run arms must be baseline then candidate")
         if set(self.source_hashes) != set(RUN_SOURCES) or any(

@@ -632,6 +632,12 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
   - [ ] NE4g freeze the corrected implementation, protocol, full task-export
     audit, run plan, budgets, safety/resource ceilings and failure policy in a
     committed and pushed revision before any holdout provider call.
+    - [x] NE4g-a implement a create-only v2 plan builder and live publication
+      check. Bind all eight sources and the export audit, require finite
+      ceilings and zero candidate failures, and reject unpublished or modified
+      artifacts before dispatch. The 38 RCAEval tests include a local Git
+      origin, missing files, audit drift and unsafe limits. The actual freeze
+      still depends on the complete NE4h export.
   - [ ] NE4h download only the exact pinned bytes, verify the declared index
     SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.

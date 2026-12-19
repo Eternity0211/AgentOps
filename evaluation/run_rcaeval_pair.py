@@ -17,6 +17,7 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 from evaluation.rcaeval_contract import (
     EvaluationBudget,
     RcaEvalProtocol,
+    TaskExportValidation,
     TaskIndex,
     TaskManifest,
     load_protocol,
@@ -54,7 +55,8 @@ class ProviderSettings(StrictRunModel):
 
 
 class ResourceCeilings(StrictRunModel):
-    maximum_candidate_failures: int = Field(ge=0, le=90)
+    model_config = ConfigDict(allow_inf_nan=False)
+    maximum_candidate_failures: Literal[0]
     duration_median_increase_ms: float = Field(ge=0)
     duration_p95_increase_ms: float = Field(ge=0)
     input_tokens_median_increase: float = Field(ge=0)
@@ -65,13 +67,26 @@ class ResourceCeilings(StrictRunModel):
     cost_p95_increase_nanousd: float = Field(ge=0)
 
 
+RUN_SOURCES = (
+    "evaluation/freeze_rcaeval_pair.py",
+    "evaluation/paired_comparison.py",
+    "evaluation/rcaeval_contract.py",
+    "evaluation/rcaeval_features.py",
+    "evaluation/rcaeval_provider.py",
+    "evaluation/run_rcaeval_pair.py",
+    "evaluation/score_rcaeval_confirmation.py",
+    "evaluation/score_rcaeval_pair.py",
+)
+
+
 class RcaEvalRunPlan(StrictRunModel):
-    schema_version: Literal["rcaeval-run-plan/1.0.0"]
+    schema_version: Literal["rcaeval-run-plan/2.0.0"]
     status: Literal["FROZEN_BEFORE_PROVIDER_CALLS"]
     run_id: str = Field(pattern=r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
     implementation_commit: str = Field(pattern=r"^[0-9a-f]{40}$")
     protocol_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
     task_index_sha256: str = Field(pattern=r"^[0-9a-f]{64}$")
+    export_audit: TaskExportValidation
     source_hashes: dict[str, str]
     split_role: Literal["HOLDOUT"]
     expected_cases: Literal[90]
@@ -89,15 +104,7 @@ class RcaEvalRunPlan(StrictRunModel):
     def valid_arms_and_sources(self) -> RcaEvalRunPlan:
         if self.arms != ("BASELINE", "CANDIDATE"):
             raise ValueError("run arms must be baseline then candidate")
-        required = {
-            "evaluation/rcaeval_contract.py",
-            "evaluation/rcaeval_features.py",
-            "evaluation/rcaeval_provider.py",
-            "evaluation/run_rcaeval_pair.py",
-            "evaluation/score_rcaeval_confirmation.py",
-            "evaluation/score_rcaeval_pair.py",
-        }
-        if set(self.source_hashes) != required or any(
+        if set(self.source_hashes) != set(RUN_SOURCES) or any(
             len(value) != 64 or set(value) - set("0123456789abcdef")
             for value in self.source_hashes.values()
         ):
@@ -178,6 +185,37 @@ def _write_once(path: Path, content: str) -> None:
         os.fsync(stream.fileno())
 
 
+def _git(root: Path, *args: str) -> bytes:
+    return subprocess.check_output(
+        ["git", *args], cwd=root, timeout=30, env={**os.environ, "GIT_TERMINAL_PROMPT": "0"}
+    )
+
+
+def verify_frozen_sources(root: Path, plan: RcaEvalRunPlan) -> None:
+    audit = plan.export_audit
+    if (audit.available_file_count, audit.unavailable_file_count) != (539, 1):
+        raise ValueError("live run requires all 539 pinned telemetry files")
+    for path, digest in plan.source_hashes.items():
+        committed = _git(root, "show", f"{plan.implementation_commit}:{path}")
+        if hashlib.sha256(committed).hexdigest() != digest:
+            raise ValueError("source differs from frozen implementation commit")
+
+
+def _verify_publication(
+    root: Path, plan: RcaEvalRunPlan, plan_path: Path, protocol_path: Path
+) -> None:
+    verify_frozen_sources(root, plan)
+    revision = _git(root, "rev-parse", "HEAD").decode().strip()
+    for path in (plan_path, protocol_path):
+        relative = path.resolve().relative_to(root).as_posix()
+        if _git(root, "show", f"{revision}:{relative}") != path.read_bytes():
+            raise ValueError("run plan or protocol differs from published bytes")
+    branch = _git(root, "symbolic-ref", "HEAD").decode().strip()
+    remote = _git(root, "ls-remote", "--refs", "origin", branch).decode().strip()
+    if remote != f"{revision}\t{branch}":
+        raise ValueError("run freeze must be pushed to origin before provider calls")
+
+
 def _validate_plan(
     plan_path: Path,
     protocol: RcaEvalProtocol,
@@ -196,23 +234,9 @@ def _validate_plan(
     root = Path(__file__).resolve().parents[1]
     if any(_sha256(root / path) != digest for path, digest in plan.source_hashes.items()):
         raise ValueError("run source hash mismatch")
-    revision = subprocess.check_output(
-        ["git", "-c", "safe.directory=D:/AgentOps", "rev-parse", "HEAD"], text=True
-    ).strip()
     if (
-        subprocess.run(
-            [
-                "git",
-                "-c",
-                "safe.directory=D:/AgentOps",
-                "merge-base",
-                "--is-ancestor",
-                plan.implementation_commit,
-                revision,
-            ],
-            check=False,
-        ).returncode
-        != 0
+        _git(root, "merge-base", plan.implementation_commit, "HEAD").decode().strip()
+        != plan.implementation_commit
     ):
         raise ValueError("frozen implementation commit is not an ancestor")
     tasks = [item for item in task_index.tasks if item.split_role == "HOLDOUT"]
@@ -488,6 +512,10 @@ def run_pair(
     export_validation = validate_task_export(
         protocol=protocol, task_index=task_index, task_root=task_root
     )
+    if plan.export_audit != export_validation:
+        raise ValueError("task export differs from frozen audit")
+    if provider_factory is None:
+        _verify_publication(Path(__file__).resolve().parents[1], plan, plan_path, protocol_path)
     plan_hash = _sha256(plan_path)
     manifest_path = output_root / "manifest.json"
     manifest = {

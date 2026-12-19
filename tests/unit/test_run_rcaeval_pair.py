@@ -1,6 +1,5 @@
 from __future__ import annotations
 
-import hashlib
 import json
 import subprocess
 from collections.abc import Callable
@@ -9,6 +8,7 @@ from typing import Any
 
 import httpx
 import pytest
+from evaluation.freeze_rcaeval_pair import build_plan
 from evaluation.rcaeval_contract import (
     Answer,
     AnswerSet,
@@ -21,21 +21,13 @@ from evaluation.rcaeval_contract import (
 )
 from evaluation.rcaeval_features import FeatureArm, LocalizationContext, ServiceFeature
 from evaluation.rcaeval_provider import LocalizationInvocation, RcaEvalLocalizationProvider
-from evaluation.run_rcaeval_pair import run_pair
-from evaluation.score_rcaeval_confirmation import score_confirmation
-
-SOURCES = (
-    "evaluation/rcaeval_contract.py",
-    "evaluation/rcaeval_features.py",
-    "evaluation/rcaeval_provider.py",
-    "evaluation/run_rcaeval_pair.py",
-    "evaluation/score_rcaeval_confirmation.py",
-    "evaluation/score_rcaeval_pair.py",
+from evaluation.run_rcaeval_pair import (
+    RcaEvalRunPlan,
+    ResourceCeilings,
+    _verify_publication,
+    run_pair,
 )
-
-
-def _digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest()
+from evaluation.score_rcaeval_confirmation import score_confirmation
 
 
 def _missing_files() -> tuple[FileBinding, ...]:
@@ -109,29 +101,8 @@ def _files(tmp_path: Path) -> tuple[Path, Path, Path, tuple[TaskManifest, ...]]:
     task_index_path = tmp_path / "task-index.json"
     task_index_path.write_text(task_index.model_dump_json(indent=2) + "\n", "utf-8")
     plan_path = tmp_path / "plan.json"
-    plan = {
-        "schema_version": "rcaeval-run-plan/1.0.0",
-        "status": "FROZEN_BEFORE_PROVIDER_CALLS",
-        "run_id": "unit-run",
-        "implementation_commit": subprocess.check_output(
-            ["git", "rev-parse", "HEAD"], text=True
-        ).strip(),
-        "protocol_sha256": protocol_hash,
-        "task_index_sha256": _digest(task_index_path),
-        "source_hashes": {path: _digest(Path(path)) for path in SOURCES},
-        "split_role": "HOLDOUT",
-        "expected_cases": 90,
-        "arms": ["BASELINE", "CANDIDATE"],
-        "interleaving": "ALTERNATE_BY_SORTED_CASE_INDEX",
-        "budget": protocol.budget.model_dump(mode="json"),
-        "provider": {
-            "model": "deepseek-flash",
-            "thinking": "disabled",
-            "temperature": 0,
-            "max_tokens": 512,
-            "max_repair_attempts": 1,
-        },
-        "resource_ceilings": {
+    ceilings = ResourceCeilings.model_validate(
+        {
             "maximum_candidate_failures": 0,
             "duration_median_increase_ms": 1000.0,
             "duration_p95_increase_ms": 3000.0,
@@ -141,13 +112,10 @@ def _files(tmp_path: Path) -> tuple[Path, Path, Path, tuple[TaskManifest, ...]]:
             "output_tokens_p95_increase": 1000.0,
             "cost_median_increase_nanousd": 1000000.0,
             "cost_p95_increase_nanousd": 2000000.0,
-        },
-        "failure_policy": (
-            "Retain every terminal outcome; interrupted or invalid cases are misses and are "
-            "never rerun."
-        ),
-    }
-    plan_path.write_text(json.dumps(plan, indent=2) + "\n", "utf-8")
+        }
+    )
+    plan = build_plan(protocol_path, tmp_path, "unit-run", ceilings)
+    plan_path.write_text(plan.model_dump_json(indent=2) + "\n", "utf-8")
     return protocol_path, task_index_path, plan_path, tasks
 
 
@@ -463,3 +431,81 @@ def test_final_scorer_reports_quality_resources_and_fail_closed_missing_values(
             plan_path=plan,
             run_root=run_root,
         )
+
+
+def test_live_publication_requires_matching_commit_and_origin(tmp_path: Path) -> None:
+    protocol, _, fixture, _ = _files(tmp_path)
+    repo = tmp_path / "repo"
+    repo.mkdir()
+
+    def git(*args: str) -> str:
+        return subprocess.check_output(
+            ["git", "-c", "user.name=Fixture", "-c", "user.email=fixture@example.invalid", *args],
+            cwd=repo,
+            text=True,
+            timeout=30,
+        ).strip()
+
+    git("init", "-q", "-b", "confirmation")
+    git("init", "-q", "--bare", "../origin.git")
+    git("remote", "add", "origin", "../origin.git")
+    data = json.loads(fixture.read_bytes())
+    data["export_audit"].update(available_file_count=539, unavailable_file_count=1)
+    (repo / "evaluation").mkdir()
+    (repo / ".gitattributes").write_text("* -text\n", "utf-8")
+    for path in data["source_hashes"]:
+        (repo / path).write_bytes(Path(path).read_bytes())
+    published_protocol = repo / "protocol.json"
+    published_protocol.write_bytes(protocol.read_bytes())
+    git("add", ".")
+    git("commit", "-qm", "implementation")
+    data["implementation_commit"] = git("rev-parse", "HEAD")
+    plan = RcaEvalRunPlan.model_validate_json(json.dumps(data))
+    plan_path = repo / "plan.json"
+    plan_path.write_bytes(plan.model_dump_json().encode())
+    git("add", "plan.json")
+    git("commit", "-qm", "freeze")
+    with pytest.raises(ValueError, match="pushed"):
+        _verify_publication(repo, plan, plan_path, published_protocol)
+    git("push", "-q", "origin", "HEAD")
+    _verify_publication(repo, plan, plan_path, published_protocol)
+    plan_path.write_bytes(plan_path.read_bytes() + b" ")
+    with pytest.raises(ValueError, match="published bytes"):
+        _verify_publication(repo, plan, plan_path, published_protocol)
+    data["source_hashes"]["evaluation/paired_comparison.py"] = "0" * 64
+    drift = RcaEvalRunPlan.model_validate_json(json.dumps(data))
+    with pytest.raises(ValueError, match="implementation commit"):
+        _verify_publication(repo, drift, plan_path, published_protocol)
+
+
+@pytest.mark.parametrize(
+    "defect", ["missing_files", "audit_drift", "nonzero_failures", "infinite_ceiling"]
+)
+def test_live_freeze_rejects_invalid_plan_before_manifest(tmp_path: Path, defect: str) -> None:
+    protocol, index, plan_path, _ = _files(tmp_path)
+    data = json.loads(plan_path.read_bytes())
+    if defect == "audit_drift":
+        data["export_audit"]["available_file_count"] = 1
+    if defect == "nonzero_failures":
+        data["resource_ceilings"]["maximum_candidate_failures"] = 1
+    if defect == "infinite_ceiling":
+        data["resource_ceilings"]["duration_median_increase_ms"] = float("inf")
+    plan_path.write_text(json.dumps(data), "utf-8")
+    with pytest.raises(
+        ValueError,
+        match={
+            "missing_files": "539 pinned",
+            "audit_drift": "frozen audit",
+            "nonzero_failures": "maximum_candidate_failures",
+            "infinite_ceiling": "duration_median",
+        }[defect],
+    ):
+        run_pair(
+            protocol_path=protocol,
+            task_index_path=index,
+            task_root=tmp_path,
+            plan_path=plan_path,
+            output_root=tmp_path / "run",
+            api_key="test-key",
+        )
+    assert not (tmp_path / "run").exists()

@@ -41,6 +41,30 @@ bounds and tool/model-call totals are retained. Existing artifacts must match ev
 plan, task-index, case and arm binding. The read-only path can record its critical-safety
 condition, but the resource gate remains false until the post-run scorer evaluates frozen limits.
 
+## Publishing a v2 plan
+
+Run the export in the evaluator environment. Keep the source index, source tree and
+`evaluator_only` directory outside the provider workspace. After exporting, generate
+the plan from the isolated task tree and the pinned source index. The freezer reads
+the index only to verify its digest and does not open answers or contact a provider.
+
+```text
+python -m evaluation.freeze_rcaeval_pair --protocol evaluation/rcaeval/v2/protocol.json --task-root EXPORT --source-index SOURCE/cases.parquet --ceilings CEILINGS.json --run-id run-001 --output evaluation/rcaeval/v2/plan.json
+```
+
+The ceilings file must contain every field in `ResourceCeilings`. All median and P95
+increase limits must be finite and nonnegative, with zero candidate failures allowed.
+The create-only plan includes the 90/90 split audit, file counts, label isolation,
+task-index digest, source hashes for the freezer, runner, feature and provider code,
+contract and all scorers, and the implementation commit. Commit and push the generated
+plan before running the pair. The live runner checks the exact plan and protocol bytes
+against HEAD, source files against the implementation commit and HEAD against the
+current branch on origin. Git lookup failure stops execution before a run manifest.
+The runner revalidates the export and requires 539 available files and one declared
+absence. A local test with an injected mock transport cannot establish publication.
+
+## Export and scoring checks
+
 Protocol v2 now performs a complete export validation before it creates the run manifest or
 constructs a provider. It compares all 180 runtime `task.json` files with the task index, enforces
 the frozen 90/90 systems and candidate sets, rechecks the midpoint rule, rejects extra task

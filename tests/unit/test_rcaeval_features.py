@@ -5,7 +5,13 @@ from pathlib import Path
 
 import pyarrow as pa  # type: ignore[import-untyped]
 import pyarrow.parquet as pq  # type: ignore[import-untyped]
-from evaluation.rcaeval_contract import FileBinding, Modality, TaskManifest
+from evaluation.rcaeval_contract import (
+    FileBinding,
+    Modality,
+    ReadOnlyTelemetryAdapter,
+    TaskManifest,
+    TelemetryQuery,
+)
 from evaluation.rcaeval_features import (
     FeatureArm,
     _aggregate_metric_scores,
@@ -133,3 +139,33 @@ def test_feature_builder_refuses_tampered_bound_telemetry(tmp_path: Path) -> Non
         assert "binding" in str(error) or "hash" in str(error)
     else:  # pragma: no cover
         raise AssertionError("tampered telemetry was accepted")
+
+
+def test_overfull_bucket_pass_restarts_and_keeps_late_rows(tmp_path: Path) -> None:
+    root = task_dir(tmp_path)
+    manifest = root / "task.json"
+    task = TaskManifest.model_validate_json(manifest.read_bytes())
+    timestamps = [100, 100, 106, 106, 112, 112, 119, 119, 120]
+    services = ["alpha", "bravo"] * 4 + ["outside"]
+    for _ in range(2):
+        binding = _write(
+            root / "logs.parquet", {"timestamp": list(timestamps), "container_name": list(services)}
+        )
+        updated = task.model_copy(update={"files": (task.files[0], binding, task.files[2])})
+        manifest.write_text(updated.model_dump_json(), "utf-8")
+        result = ReadOnlyTelemetryAdapter(root).query(
+            TelemetryQuery(
+                modality=Modality.LOGS,
+                columns=("container_name",),
+                start_unix_s=100,
+                end_unix_s=120,
+                limit=4,
+            )
+        )
+        assert (result.source_rows, result.represented_rows, result.excluded_rows) == (9, 8, 1)
+        assert result.time_bucket_count == result.populated_time_buckets == 2
+        assert [
+            (row["timestamp"], row["container_name"], row["__row_count"]) for row in result.rows
+        ] == [(100, "alpha", 2), (100, "bravo", 2), (110, "alpha", 2), (110, "bravo", 2)]
+        timestamps.reverse()
+        services.reverse()

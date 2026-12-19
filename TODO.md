@@ -640,6 +640,9 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     - [x] NE4g-b enforce the shared provider deadline and cumulative token
       budget before freezing. Cover exhausted repair budget, missing usage,
       cumulative overruns, late replies and untrusted response field names.
+    - [x] NE4g-c avoid repeated service normalization and discard overfull
+      bucket resolutions early. Verify complete coverage in both input orders
+      and unchanged feature hashes for both arms on the first development task.
   - [x] NE4h download only the exact pinned bytes, verify the declared index
     SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.

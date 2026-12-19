@@ -8,6 +8,7 @@ import json
 import math
 import os
 from enum import StrEnum
+from functools import lru_cache
 from pathlib import Path
 from typing import Any, Literal
 
@@ -586,12 +587,15 @@ class ReadOnlyTelemetryAdapter:
             if name not in numeric_columns and name not in {service_column, status_column}
         )
         span = end_value - start_value + 1
+        resolve_service = lru_cache(maxsize=256)(self._service_for)
 
         def aggregate(bucket_count: int) -> tuple[dict[tuple[Any, ...], dict[str, Any]], int]:
             groups: dict[tuple[Any, ...], dict[str, Any]] = {}
             excluded = 0
             for row in rows:
-                service = self._service_for(row.get(service_column, "")) if service_column else None
+                service = (
+                    resolve_service(str(row.get(service_column, ""))) if service_column else None
+                )
                 if service_column and service is None:
                     excluded += 1
                     continue
@@ -605,15 +609,20 @@ class ReadOnlyTelemetryAdapter:
                     )
                 timestamp = int(row[time_column])
                 bucket = min(bucket_count - 1, (timestamp - start_value) * bucket_count // span)
-                categories = tuple(str(row.get(name, "")) for name in categorical_columns)
-                key = (bucket, service, status, *categories)
-                group = groups.setdefault(
-                    key,
-                    {
-                        "count": 0,
-                        "values": {name: [] for name in numeric_columns},
-                    },
+                categories = (
+                    tuple(str(row.get(name, "")) for name in categorical_columns)
+                    if categorical_columns
+                    else ()
                 )
+                key = (bucket, service, status, *categories)
+                group = groups.get(key)
+                if group is None:
+                    group = {"count": 0, "values": {name: [] for name in numeric_columns}}
+                    groups[key] = group
+                    # Group count cannot decrease. Discard this resolution immediately;
+                    # the next pass starts from row zero and must represent the entire input.
+                    if len(groups) > request.limit:
+                        return groups, excluded
                 group["count"] += 1
                 for name in numeric_columns:
                     value = row.get(name)

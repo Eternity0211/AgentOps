@@ -105,6 +105,14 @@ absence. A local test with an injected mock transport cannot establish publicati
 
 ## Export and scoring checks
 
+The reader memoizes up to 256 service names within a single query. It stops a trial
+bucket resolution as soon as its group count exceeds the row limit. Counts cannot
+decrease as rows arrive. Each coarser pass starts again from the first row, so only
+a complete pass supplies the reported aggregates. As a development replay check,
+the first RE2-OB task's serialized baseline and candidate contexts matched their
+respective SHA-256 digests from `09213f32` before the optimization. The regression
+fixture forces a coarser pass with an excluded row in both input orders.
+
 Protocol v2 now performs a complete export validation before it creates the run manifest or
 constructs a provider. It compares all 180 runtime `task.json` files with the task index, enforces
 the frozen 90/90 systems and candidate sets, rechecks the midpoint rule, rejects extra task

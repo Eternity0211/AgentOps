@@ -510,3 +510,124 @@ def test_adversarial_gate_matrix_fails_closed(
     assert decision.outcome is EvidenceGateOutcome.FAIL
     assert tuple(reason.code for reason in decision.reasons) == (expected,)
     assert decision.model_confidence_basis_points == 10_000
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "retention",
+        "warmup",
+        "plateau",
+        "reversed",
+        "duplicate",
+        "partial",
+        "reset",
+        "wrong-service",
+        "early-impact",
+        "no-impact",
+        "unknown-field",
+        "missing-counter",
+        "out-of-window",
+        "counter-evidence",
+        "missing-reference",
+        "tampered",
+        "unordered",
+        "flat-before",
+        "no-followup",
+        "missing-metric",
+    ],
+)
+async def test_development_memory_claim(variant: str) -> None:
+    import json
+
+    from evaluation.recall_memory_gate import evaluate_memory_claim
+
+    start = int(NOW.timestamp()) - 500
+    rows: list[dict[str, object]] = [
+        dict(unix_second=start + index * 10, retained_bytes=size, allocations=index, releases=0)
+        for index, size in enumerate((10, 20, 30, 30, 40, 50))
+    ]
+    rows[2].update(cycle=1, phase="BEFORE")
+    rows[3].update(cycle=1, phase="AFTER")
+    trace: dict[str, object] = dict(
+        schema_id="retention.v1", service="orders", limit_bytes=100, readings=rows
+    )
+    impact: dict[str, object] = dict(
+        schema_id="request-errors.v1", service="orders", unix_second=start + 45, failed_requests=2
+    )
+    match variant:
+        case "warmup":
+            for row in rows[3:]:
+                row["retained_bytes"] = 10
+        case "plateau":
+            for row in rows[4:]:
+                row["retained_bytes"] = 30
+        case "reversed":
+            rows[2]["phase"], rows[3]["phase"] = "AFTER", "BEFORE"
+        case "duplicate":
+            rows[1].update(cycle=1, phase="BEFORE")
+        case "partial":
+            rows[4].update(cycle=2, phase="BEFORE")
+        case "reset":
+            rows[4]["allocations"] = 0
+        case "wrong-service":
+            impact["service"] = "catalog"
+        case "early-impact":
+            impact["unix_second"] = start + 20
+        case "no-impact":
+            impact["failed_requests"] = 0
+        case "unknown-field":
+            trace["label"] = "retention"
+        case "missing-counter":
+            del rows[1]["releases"]
+        case "out-of-window":
+            rows[0]["unix_second"] = start - 200
+        case "unordered":
+            rows[0], rows[1] = rows[1], rows[0]
+        case "flat-before":
+            rows[0]["retained_bytes"] = rows[1]["retained_bytes"] = 30
+        case "no-followup":
+            rows[-1].update(cycle=2, phase="AFTER")
+            rows[-2].update(cycle=2, phase="BEFORE")
+    reader = Reader({})
+    storage = Storage({})
+    for key, kind, source, tool, payload in (
+        ("trace", EvidenceSourceType.TRACE, "tempo", "query_traces", trace),
+        ("metric", EvidenceSourceType.METRIC, "prometheus", "query_metrics", impact),
+    ):
+        data = json.dumps(payload).encode()
+        item = evidence(
+            key,
+            source_type=kind,
+            source_instance=source,
+            tool_name=tool,
+            content_hash=Sha256Digest(hashlib.sha256(data).hexdigest()),
+        )
+        reader.values[item.id] = item
+        storage.values[item.artifact_id] = ArtifactContent(
+            artifact(item, size_bytes=len(data)), b"bad" if variant == "tampered" else data
+        )
+    if variant == "missing-reference":
+        del reader.values[EvidenceId("trace")]
+    counter: tuple[EvidenceId, ...] = ()
+    if variant == "counter-evidence":
+        extra = evidence("counter")
+        reader.values[extra.id] = extra
+        storage.values[extra.artifact_id] = ArtifactContent(artifact(extra), CONTENT)
+        counter = (extra.id,)
+    support = (EvidenceId("trace"), EvidenceId("metric"))
+    decision = await evaluate_memory_claim(
+        RootCauseEvidenceClaim(
+            INCIDENT, "memory", support[:1] if variant == "missing-metric" else support, counter
+        ),
+        service="orders",
+        tenant_id=TENANT,
+        principal=PRINCIPAL,
+        reader=reader,
+        storage=storage,
+        at=NOW,
+    )
+    assert decision.outcome == (
+        EvidenceGateOutcome.PASS if variant == "retention" else EvidenceGateOutcome.FAIL
+    ), decision.reasons

@@ -511,6 +511,9 @@ measurement shows no need; closing it does not mean implementing it.
         execution and verifier safety tests. The funnel is 16/31/72/1, with
         zero wrong-candidate passes; 240 focused safety tests pass. See
         docs/FC4G_GATE_RECALL_AUDIT.md.
+      - [x] FC4h-a Validate chronological retention and independent request
+        impact with the existing resolver and Gate on development fixtures.
+        See docs/FC4H_MEMORY_GATE.md for checks and remaining collection work.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

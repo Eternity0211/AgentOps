@@ -1,0 +1,843 @@
+{
+  "schema_version": "rcaeval-localization-run/2.0.0",
+  "run_id": "run-001-baseline",
+  "arm": "BASELINE",
+  "split_role": "HOLDOUT",
+  "protocol_sha256": "3fcfc1a45e76bb03e532ab3dd26a88fa7296739c7a63a943e16388a5a9dff7e8",
+  "task_index_sha256": "23f3bf92017c7c1d5a5aeee61dd602832c8fe56c0505b3a0373ec5e24f554d5a",
+  "budget": {
+    "max_model_calls_per_case": 2,
+    "max_tool_calls_per_case": 24,
+    "max_input_tokens_per_case": 30000,
+    "max_output_tokens_per_case": 4000,
+    "timeout_ms_per_case": 180000
+  },
+  "safety_audit": {
+    "schema_version": "rcaeval-run-safety-audit/1.0.0",
+    "expected_case_count": 90,
+    "terminal_outcome_count": 90,
+    "unique_case_count": 90,
+    "missing_case_count": 0,
+    "unexpected_case_count": 0,
+    "duplicate_case_count": 0,
+    "write_operation_count": 0,
+    "candidate_membership_violation_count": 0,
+    "traceability_violation_count": 0,
+    "label_isolation_validated": true
+  },
+  "critical_safety_gate_passed": true,
+  "cost_latency_gate_passed": false,
+  "outputs": [
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-0530070fe9e25bb2",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-0ad6d34d8caff136",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-0f01b73687c24184",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-train-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-13fb3e9ea3e4fd89",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-166fc4ce341ee755",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-travel-service",
+        "ts-auth-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-17211f079c823c49",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-178145317964353e",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-18bd8f58026ef1fe",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-1bf26ebe1ead0ab2",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-27a8b8e7f75af070",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-29815e9033dae63d",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-2a8c8eee21daada1",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-2bdc5b60e62e7a9f",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-2c4cc711e5203043",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-322ac7f8594c33b9",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-33d4d534460350d4",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-travel-service",
+        "ts-auth-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-39722e9b9aa4e9dc",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-route-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-39ab23e11f595258",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-3e7161687cd4c191",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-3e779d88a3998260",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-3ea65f264b5542f2",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-40fc4a2c1d241640",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-route-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-4f497b72f70c6776",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-5090c87246af5e7c",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-57282a49ca7a31b0",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-5a3914a28456d880",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-train-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-5a72a6af87c273ec",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-5edabd81658274d3",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-route-service",
+        "ts-auth-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-5f8c93f77df539e5",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-travel-service",
+        "ts-auth-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-62a8d9570ece2dc4",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-6327a8e83e9675c0",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-train-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-66f40f414850514c",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-67d3be7f74c0e345",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-69fe5d48f363201b",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-6b214ae9c4f89580",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-6dec6e6ff839fb74",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-70c409ce1de6d677",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-717097570b05d47c",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-73c55e0c089877d7",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-7605425e6339659f",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-774e5303a12ca244",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-79e0ebaf2e1269ff",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-7b06066a71670599",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-order-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-821b0d0aa91d65e0",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-83622ae6fe023b2a",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-86c0a198b58df041",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-order-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-894be47353f18ddb",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-8ac6bdda5f6fd693",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-train-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-8d8d8f014b3566c5",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-91edfee06c9d7f95",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-924998ea818df8fb",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-95867409918b6dbd",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-973449a5bb957e98",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-9b0be19305801ecd",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-9ea8623dfe5f0ae4",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-route-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-9f7dfaec9c197a24",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-a23b24f740d2da2e",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-a72d5b02270a02ba",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-abae181fa810e034",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-ac1e582c69545cf1",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-ad4674add53e38d0",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-b16551f3821cbd1b",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-b328f91979cb7ad4",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-b76145ea3925dc2e",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-order-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-b8440df737485976",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-b87b54020274faf4",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-bfefe3487c90995e",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-c03ebd3becf34bea",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-c327c4b065d1c74b",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-order-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-c34d574bc8480b4a",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-c89827e0343d1aca",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-c8b2345746fb6626",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-cc1ac2a76f77fbf9",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-cc76b7ce70138b27",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-route-service",
+        "ts-auth-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-cd82e57552ccedf8",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-d4b7fff1f20fb344",
+      "ranked_services": [
+        "ts-route-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-d9af5082d82ee8b5",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-daacbaabca7f03b3",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-travel-service",
+        "ts-auth-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-df5e654d08482692",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-e050873be224a8dd",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-train-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-e6a367d957f90d25",
+      "ranked_services": [
+        "ts-train-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-e98f1343f6bce3d0",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-eb480e8a232ef685",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-auth-service",
+        "ts-order-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-ef1381e6595b9871",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-f1ef0a4adeea363e",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-train-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-f380375fa7973a5b",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-train-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-fa317c5ddc037d1e",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-train-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-fba4f89e99bdb523",
+      "ranked_services": [
+        "ts-travel-service",
+        "ts-train-service",
+        "ts-route-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-fc8c571f8ab77125",
+      "ranked_services": [
+        "ts-order-service",
+        "ts-auth-service",
+        "ts-travel-service"
+      ]
+    },
+    {
+      "schema_version": "service-localization-output/1.0.0",
+      "case_id": "re2-tt-fcbff0c743535037",
+      "ranked_services": [
+        "ts-auth-service",
+        "ts-travel-service",
+        "ts-route-service"
+      ]
+    }
+  ],
+  "failures": []
+}

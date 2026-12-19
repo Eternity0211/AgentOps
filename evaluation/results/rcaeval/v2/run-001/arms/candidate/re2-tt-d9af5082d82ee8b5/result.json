@@ -1,0 +1,27 @@
+{
+  "schema_version": "rcaeval-case-outcome/1.0.0",
+  "case_id": "re2-tt-d9af5082d82ee8b5",
+  "arm": "CANDIDATE",
+  "protocol_sha256": "3fcfc1a45e76bb03e532ab3dd26a88fa7296739c7a63a943e16388a5a9dff7e8",
+  "task_index_sha256": "23f3bf92017c7c1d5a5aeee61dd602832c8fe56c0505b3a0373ec5e24f554d5a",
+  "plan_sha256": "cb4df0ab16bf822438cb6310dc2437fbb5c9848f9d5f679c1d9a69ea1df5c4cb",
+  "context_sha256": "fd17295b9aaaa9726c4c63a76efa8591be217ebd7ef4d0a0490347faf1434904",
+  "output": {
+    "schema_version": "service-localization-output/1.0.0",
+    "case_id": "re2-tt-d9af5082d82ee8b5",
+    "ranked_services": [
+      "ts-auth-service",
+      "ts-order-service",
+      "ts-travel-service"
+    ]
+  },
+  "failure": null,
+  "model_calls": 1,
+  "tool_calls": 14,
+  "write_operations": 0,
+  "truncated_queries": 0,
+  "duration_ms": 610,
+  "input_tokens": 1748,
+  "output_tokens": 54,
+  "cost_upper_bound_nanousd": 589200
+}

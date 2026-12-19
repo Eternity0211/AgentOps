@@ -72,7 +72,7 @@ correct-but-not-passed, 72 without candidates and one wrong candidate.
 
 Read this file, `TODO.md`, `docs/FC4G_GATE_RECALL_AUDIT.md`,
 `docs/PROJECT_EFFECT_SCORECARD.md` and `AGENTS.md`; inspect branch, tree and
-remotes. Start with the first unchecked item under "Next evaluation phase" in
+remotes. NE4 run-001 closed after 90 pairs. Continue with synthetic retrieval FC5a–e in
 `TODO.md`. Preserve the unrelated pre-existing modification to
 `tests/unit/test_autonomous_live_runner.py` and untracked
 `evaluation/results/deepseek/v3/` unless separately authorized. Never use

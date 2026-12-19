@@ -1,0 +1,14 @@
+{
+  "schema_version": "rcaeval-resource-summary/1.0.0",
+  "case_count": 90,
+  "baseline_model_calls": 90,
+  "candidate_model_calls": 90,
+  "baseline_tool_calls": 1258,
+  "candidate_tool_calls": 1258,
+  "baseline_input_tokens": 149471,
+  "candidate_input_tokens": 156644,
+  "baseline_output_tokens": 4825,
+  "candidate_output_tokens": 4817,
+  "baseline_cost_upper_bound_nanousd": 50631300,
+  "candidate_cost_upper_bound_nanousd": 52773600
+}

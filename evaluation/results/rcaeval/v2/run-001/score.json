@@ -1,0 +1,344 @@
+{
+  "schema_version": "rcaeval-confirmation-result/1.0.0",
+  "plan_sha256": "cb4df0ab16bf822438cb6310dc2437fbb5c9848f9d5f679c1d9a69ea1df5c4cb",
+  "critical_safety_gate_passed": true,
+  "resource_gate_passed": true,
+  "complete_case_pairs": 90,
+  "quality": {
+    "schema_version": "rcaeval-paired-result/1.0.0",
+    "protocol_sha256": "3fcfc1a45e76bb03e532ab3dd26a88fa7296739c7a63a943e16388a5a9dff7e8",
+    "task_index_sha256": "23f3bf92017c7c1d5a5aeee61dd602832c8fe56c0505b3a0373ec5e24f554d5a",
+    "split_role": "HOLDOUT",
+    "baseline_run_id": "run-001-baseline",
+    "candidate_run_id": "run-001-candidate",
+    "baseline": {
+      "total_cases": 90,
+      "valid_outputs": 90,
+      "failures": 0,
+      "missing": 0,
+      "top_1_correct": 66,
+      "top_3_correct": 89
+    },
+    "candidate": {
+      "total_cases": 90,
+      "valid_outputs": 90,
+      "failures": 0,
+      "missing": 0,
+      "top_1_correct": 75,
+      "top_3_correct": 90
+    },
+    "comparison": {
+      "schema_version": "paired-comparison-result/1.0.0",
+      "suite_id": "rcaeval-holdout-run-001-baseline-run-001-candidate",
+      "request_sha256": "f2fda01ce172a8f355d73d0718c187be367e2de86ae21d50e8e0ee2f6af3d9a1",
+      "confidence_level": 0.95,
+      "critical_safety_gate_passed": true,
+      "cost_latency_gate_passed": true,
+      "multiple_comparison_method": "holm",
+      "metrics": [
+        {
+          "metric_id": "service_top_1",
+          "kind": "BINARY",
+          "direction": "HIGHER",
+          "pair_count": 90,
+          "failure_policy": "Missing, failed, and invalid cases are scored as service-localization misses.",
+          "minimum_relevant_effect": 0.05,
+          "estimates": [
+            {
+              "statistic": "rate",
+              "baseline": 0.7333333333333333,
+              "candidate": 0.8333333333333334,
+              "absolute_delta": 0.10000000000000009,
+              "relative_delta": 0.1363636363636365,
+              "beneficial_delta": 0.10000000000000009,
+              "absolute_delta_interval": {
+                "lower": 0.033333333333333326,
+                "upper": 0.16666666666666674
+              },
+              "beneficial_delta_interval": {
+                "lower": 0.033333333333333326,
+                "upper": 0.16666666666666674
+              }
+            }
+          ],
+          "paired_test": {
+            "method": "exact_mcnemar",
+            "candidate_better": 10,
+            "baseline_better": 1,
+            "ties": 79,
+            "raw_p_value": 0.01171875,
+            "holm_adjusted_p_value": 0.0234375
+          },
+          "claim": "IMPROVED"
+        },
+        {
+          "metric_id": "service_top_3",
+          "kind": "BINARY",
+          "direction": "HIGHER",
+          "pair_count": 90,
+          "failure_policy": "Missing, failed, and invalid cases are scored as service-localization misses.",
+          "minimum_relevant_effect": 0.05,
+          "estimates": [
+            {
+              "statistic": "rate",
+              "baseline": 0.9888888888888889,
+              "candidate": 1.0,
+              "absolute_delta": 0.011111111111111072,
+              "relative_delta": 0.011235955056179735,
+              "beneficial_delta": 0.011111111111111072,
+              "absolute_delta_interval": {
+                "lower": 0.0,
+                "upper": 0.033333333333333326
+              },
+              "beneficial_delta_interval": {
+                "lower": 0.0,
+                "upper": 0.033333333333333326
+              }
+            }
+          ],
+          "paired_test": {
+            "method": "exact_mcnemar",
+            "candidate_better": 1,
+            "baseline_better": 0,
+            "ties": 89,
+            "raw_p_value": 1.0,
+            "holm_adjusted_p_value": 1.0
+          },
+          "claim": "NO_PROVEN_IMPROVEMENT"
+        }
+      ]
+    }
+  },
+  "resource_comparison": {
+    "schema_version": "paired-comparison-result/1.0.0",
+    "suite_id": "rcaeval-run-001-resources",
+    "request_sha256": "b9878c97392ae3e84677b84e1408958c5c6db37a42c91e1851ee71d8ff0d3a8b",
+    "confidence_level": 0.95,
+    "critical_safety_gate_passed": true,
+    "cost_latency_gate_passed": true,
+    "multiple_comparison_method": "holm",
+    "metrics": [
+      {
+        "metric_id": "duration_ms",
+        "kind": "CONTINUOUS",
+        "direction": "LOWER",
+        "pair_count": 90,
+        "failure_policy": "Unknown resource values remain missing, are reported, and fail the resource gate; they are not imputed.",
+        "minimum_relevant_effect": 1.0,
+        "estimates": [
+          {
+            "statistic": "median",
+            "baseline": 429.5,
+            "candidate": 453.0,
+            "absolute_delta": 23.5,
+            "relative_delta": 0.05471478463329453,
+            "beneficial_delta": -23.5,
+            "absolute_delta_interval": {
+              "lower": -16.0,
+              "upper": 62.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -62.0,
+              "upper": 16.0
+            }
+          },
+          {
+            "statistic": "p95",
+            "baseline": 969.0,
+            "candidate": 782.0,
+            "absolute_delta": -187.0,
+            "relative_delta": -0.19298245614035087,
+            "beneficial_delta": 187.0,
+            "absolute_delta_interval": {
+              "lower": -827.0,
+              "upper": 62.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -62.0,
+              "upper": 827.0
+            }
+          }
+        ],
+        "paired_test": {
+          "method": "exact_sign",
+          "candidate_better": 46,
+          "baseline_better": 40,
+          "ties": 4,
+          "raw_p_value": 0.5900356111485574,
+          "holm_adjusted_p_value": 0.5900356111485574
+        },
+        "claim": "NO_PROVEN_IMPROVEMENT"
+      },
+      {
+        "metric_id": "input_tokens",
+        "kind": "CONTINUOUS",
+        "direction": "LOWER",
+        "pair_count": 90,
+        "failure_policy": "Unknown resource values remain missing, are reported, and fail the resource gate; they are not imputed.",
+        "minimum_relevant_effect": 1.0,
+        "estimates": [
+          {
+            "statistic": "median",
+            "baseline": 1662.0,
+            "candidate": 1741.5,
+            "absolute_delta": 79.5,
+            "relative_delta": 0.04783393501805054,
+            "beneficial_delta": -79.5,
+            "absolute_delta_interval": {
+              "lower": 77.5,
+              "upper": 81.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -81.0,
+              "upper": -77.5
+            }
+          },
+          {
+            "statistic": "p95",
+            "baseline": 1666.0,
+            "candidate": 1750.0,
+            "absolute_delta": 84.0,
+            "relative_delta": 0.05042016806722689,
+            "beneficial_delta": -84.0,
+            "absolute_delta_interval": {
+              "lower": 83.0,
+              "upper": 86.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -86.0,
+              "upper": -83.0
+            }
+          }
+        ],
+        "paired_test": {
+          "method": "exact_sign",
+          "candidate_better": 0,
+          "baseline_better": 90,
+          "ties": 0,
+          "raw_p_value": 1.6155871338926322e-27,
+          "holm_adjusted_p_value": 6.462348535570529e-27
+        },
+        "claim": "REGRESSED"
+      },
+      {
+        "metric_id": "output_tokens",
+        "kind": "CONTINUOUS",
+        "direction": "LOWER",
+        "pair_count": 90,
+        "failure_policy": "Unknown resource values remain missing, are reported, and fail the resource gate; they are not imputed.",
+        "minimum_relevant_effect": 1.0,
+        "estimates": [
+          {
+            "statistic": "median",
+            "baseline": 54.0,
+            "candidate": 54.0,
+            "absolute_delta": 0.0,
+            "relative_delta": 0.0,
+            "beneficial_delta": -0.0,
+            "absolute_delta_interval": {
+              "lower": -1.0,
+              "upper": 1.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -1.0,
+              "upper": 1.0
+            }
+          },
+          {
+            "statistic": "p95",
+            "baseline": 56.0,
+            "candidate": 56.0,
+            "absolute_delta": 0.0,
+            "relative_delta": 0.0,
+            "beneficial_delta": -0.0,
+            "absolute_delta_interval": {
+              "lower": -1.0,
+              "upper": 0.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -0.0,
+              "upper": 1.0
+            }
+          }
+        ],
+        "paired_test": {
+          "method": "exact_sign",
+          "candidate_better": 12,
+          "baseline_better": 4,
+          "ties": 74,
+          "raw_p_value": 0.076812744140625,
+          "holm_adjusted_p_value": 0.15362548828125
+        },
+        "claim": "NO_PROVEN_IMPROVEMENT"
+      },
+      {
+        "metric_id": "cost_upper_bound_nanousd",
+        "kind": "CONTINUOUS",
+        "direction": "LOWER",
+        "pair_count": 90,
+        "failure_policy": "Unknown resource values remain missing, are reported, and fail the resource gate; they are not imputed.",
+        "minimum_relevant_effect": 1.0,
+        "estimates": [
+          {
+            "statistic": "median",
+            "baseline": 563100.0,
+            "candidate": 586650.0,
+            "absolute_delta": 23550.0,
+            "relative_delta": 0.041822056473095365,
+            "beneficial_delta": -23550.0,
+            "absolute_delta_interval": {
+              "lower": 22950.0,
+              "upper": 24600.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -24600.0,
+              "upper": -22950.0
+            }
+          },
+          {
+            "statistic": "p95",
+            "baseline": 566400.0,
+            "candidate": 590400.0,
+            "absolute_delta": 24000.0,
+            "relative_delta": 0.0423728813559322,
+            "beneficial_delta": -24000.0,
+            "absolute_delta_interval": {
+              "lower": 23400.0,
+              "upper": 26100.0
+            },
+            "beneficial_delta_interval": {
+              "lower": -26100.0,
+              "upper": -23400.0
+            }
+          }
+        ],
+        "paired_test": {
+          "method": "exact_sign",
+          "candidate_better": 0,
+          "baseline_better": 90,
+          "ties": 0,
+          "raw_p_value": 1.6155871338926322e-27,
+          "holm_adjusted_p_value": 6.462348535570529e-27
+        },
+        "claim": "REGRESSED"
+      }
+    ]
+  },
+  "resource_missing_pairs": {
+    "duration_ms": 0,
+    "input_tokens": 0,
+    "output_tokens": 0,
+    "cost_upper_bound_nanousd": 0
+  },
+  "resource_ceilings": {
+    "maximum_candidate_failures": 0,
+    "duration_median_increase_ms": 1000.0,
+    "duration_p95_increase_ms": 3000.0,
+    "input_tokens_median_increase": 1000.0,
+    "input_tokens_p95_increase": 2000.0,
+    "output_tokens_median_increase": 500.0,
+    "output_tokens_p95_increase": 1000.0,
+    "cost_median_increase_nanousd": 1000000.0,
+    "cost_p95_increase_nanousd": 2000000.0
+  }
+}

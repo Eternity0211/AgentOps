@@ -17,3 +17,6 @@ evaluation/results/structured-reliability/v1/** -text -eol
 evaluation/results/structured-reliability/v3/** -text -eol
 evaluation/results/diagnosis-quality/v1/** -text -eol
 evaluation/results/diagnosis-generalization/v1/** -text -eol
+
+# Preserve original RCAEval v2 ledgers and score bytes.
+evaluation/results/rcaeval/v2/run-001/** -text -eol whitespace=cr-at-eol

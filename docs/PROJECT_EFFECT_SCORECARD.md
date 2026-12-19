@@ -113,14 +113,15 @@ pass. Median latency and estimated rate-card cost nevertheless worsen, and P95 o
 larger. This proves a bounded synthetic lab diagnosis-quality gain, not reduced human diagnosis
 time, stable recovery time or actual spending. See the [complete report](FC4F4_CONFIRMATION_RESULT.md).
 
-## 2026-11-24 external-evaluation continuation
+## Independent RCAEval comparison
 
-The RCAEval contract maps 90 RE2-OB development and 90 RE2-TT holdout cases to typed service
-Top-1/Top-3 output. Provider-run protocol v2 removes the injection timestamp from runtime tasks and
-uses a fixed observation-window midpoint, but the independent comparison was not run. The authoritative pinned index and
-telemetry could not be downloaded, and the fail-closed preflight records the missing source,
-telemetry and task export. External accuracy, provider latency, token use and cost remain
-unmeasured.
+The [RE2-TT holdout](RCAEVAL_V2_RESULT.md) measured five-service localization with
+and without earlier-window changes. Top-1 rose from 66/90 to 75/90 (+10 percentage
+points, paired 95% interval +3.33 to +16.67). Top-3 changed from 89/90 to 90/90
+with no proven gain. All 180 outputs were valid. Both gates passed. Median input tokens
+rose 79.5 and median rate-card estimate rose 23,550 nUSD. Median provider duration rose
+23.5 ms with an interval spanning zero. This comparison does not establish general
+fault-family diagnosis, Evidence Gate recall or recovery performance.
 
 The deterministic NE2 matrix verified 13/13 semantic fixtures with zero unapproved execution,
 duplicate execution and false closure in their applicable fixtures. The constructed NE3 readiness

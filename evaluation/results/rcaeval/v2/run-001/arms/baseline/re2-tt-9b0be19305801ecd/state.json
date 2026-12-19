@@ -1,0 +1,7 @@
+{
+  "schema_version": "rcaeval-case-state/1.0.0",
+  "status": "STARTED",
+  "case_id": "re2-tt-9b0be19305801ecd",
+  "arm": "BASELINE",
+  "plan_sha256": "cb4df0ab16bf822438cb6310dc2437fbb5c9848f9d5f679c1d9a69ea1df5c4cb"
+}

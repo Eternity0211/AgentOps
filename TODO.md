@@ -570,7 +570,7 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
   +12.5 to +87.5), but exact p=0.125 keeps the claim `NO_PROVEN_IMPROVEMENT`.
   This is constructed evidence-acquisition development, not model accuracy or
   independent confirmation. See docs/NE3_RECALL_DEVELOPMENT.md.
-- [ ] NE4 Freeze and run new independent paired confirmation. Acceptance:
+- [x] NE4 Freeze and run new independent paired confirmation. Acceptance:
   baseline/candidate values, absolute deltas, 95% intervals, all safety gates
   and resource ceilings predeclared; keep every result and the old 480 intact.
   Test plan: source-bound preflight, full scoring/audit, relevant regression.
@@ -657,18 +657,23 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
       source index. Exported the 90/90 task split, isolated answers and retained
       one missing holdout log. The published v2 task index, download receipt
       and first v2 preflight reproduce the census. Label isolation passed.
-      Provider readiness remains blocked by the missing credential.
-  - [ ] NE4i execute all 90 holdout pairs once after the complete preflight,
+      The first preflight lacked a credential. NE4g-d cleared that blocker.
+  - [x] NE4i execute all 90 holdout pairs once after the complete preflight,
     retain every success/failure/interruption without selective reruns, score
     only after both ledgers close, and publish the independent result.
-  - [ ] NE4j regenerate NE5, the project scorecard and TODO from the final
+    - Run-001 completed 90 pairs after freeze e9881958. All 180 outputs
+      were valid. Top-1 was 66/90 to 75/90 (+10 points, 95% +3.33 to +16.67).
+      Top-3 was 89/90 to 90/90 without proven improvement. Both gates passed
+      despite increased input tokens and rate-card estimates. See
+      [the paired report](docs/RCAEVAL_V2_RESULT.md).
+  - [x] NE4j regenerate NE5, the project scorecard and TODO from the final
     external result, including null/adverse findings and missing outcomes.
 - [x] NE5 Publish external and lab findings plus FC5/FC8 feasibility. Acceptance:
   no public-data substitution for human labor, actual approval, MTTR or bills;
   explicit null/adverse and missing metrics. Test plan: report/scorecard
   consistency and archive Git-object audit.
   The summary preserves the established +27.5-point synthetic lab result and
-  its adverse resource deltas, reports RCAEval as not run, keeps the NE3
+  its adverse resource deltas, reports RCAEval Top-1 +10 points, keeps the NE3
   statistical claim null, and leaves human, approved-recovery, MTTR, FC5 and
   actual-billing outcomes unmeasured. Git-object audits bind NE1-NE4 artifacts.
   See docs/NEXT_EVALUATION_SUMMARY.md.

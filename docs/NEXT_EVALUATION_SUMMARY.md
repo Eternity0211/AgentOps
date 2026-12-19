@@ -2,17 +2,17 @@
 
 ## Outcome
 
-The phase produced a frozen RCAEval service-localization contract, a measured deterministic
-safety matrix, and a new development-only evidence-readiness result. It did not produce an
-external benchmark score because the exact pinned RCAEval bytes were unreachable. No result is
-backfilled, inferred, or replaced with synthetic data.
+On the independent RCAEval RE2-TT split, adding earlier-window changes to the same
+later-window summaries improved service Top-1 from 66/90 to 75/90 (+10 percentage points).
+The paired 95% interval was +3.33 to +16.67 points. Top-3 changed from 89/90 to 90/90
+without proven improvement. See the [full paired report](RCAEVAL_V2_RESULT.md).
 
 | Work item | Measured outcome | Claim boundary |
 | --- | --- | --- |
-| NE1 RCAEval contract | 90 RE2-OB development and 90 RE2-TT holdout tasks specified; service Top-1/Top-3 mapping frozen | Feasibility and tooling only; no task outcomes |
+| NE1 RCAEval contract | 90 RE2-OB development and 90 RE2-TT holdout tasks specified; service Top-1/Top-3 mapping frozen | Service localization only |
 | NE2 safety matrix | 13/13 semantic cases verified; 0/5 unapproved execution, 0/3 duplicate execution, 0/3 false closure | Deterministic fixtures, not a production or human rate |
 | NE3 recall development | readiness recall 0/4 to 4/4; precision 4/4; negative-control safety 4/4; zero failures | Constructed eight-case development set; paired p=0.125, so `NO_PROVEN_IMPROVEMENT` |
-| NE4 independent confirmation | Not run; v2 removes the runtime injection-time oracle, while pinned index, telemetry and task export remain missing | No external accuracy, latency, tokens or cost may be reported |
+| NE4 independent confirmation | 90 pairs, 180 valid outputs, both gates passed | Median input tokens rose 79.5 and median rate-card estimate rose 23,550 nUSD. No proven latency change. |
 
 The established disjoint synthetic-lab result remains 14/120 to 47/120 Top-1/Top-3 (+27.5
 points; paired 95% +18.33 to +36.67). Median latency, input tokens and rate-card cost remain
@@ -43,7 +43,6 @@ simulated operators cannot substitute for either measurement.
 
 Regression tests compare the historical NE1 contract, NE2 result, NE3 result and NE4 preflight with
 their exact committed Git objects. Published-result tests continue to protect the existing 480
-outcomes. The current safe resume point is the remaining NE4 protocol-correction work: complete
-preflight, audit-derived safety Gate, unit-safe features and order-independent aggregation. Source
-download and the one-time holdout may begin only after those corrections are frozen and authoritative
-source access is restored.
+outcomes. The [v2 manifest](../evaluation/results/rcaeval/v2/run-001.sha256.json)
+binds all 545 run files. Never rerun selected holdout cases. The next offline comparison
+is synthetic historical retrieval under FC5a–e, separate from real confirmed history.

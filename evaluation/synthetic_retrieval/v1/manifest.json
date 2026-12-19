@@ -1,0 +1,10 @@
+{
+  "files": {
+    "evaluator_only/development.json": "05a93b5518f1596e8eb4e76f47eb85b27543a7759137b74f40ec0e0e245e1a82",
+    "evaluator_only/holdout.json": "e2a1944682445d50f0f1400714a6b93b1c7464657349226ffde9df2cf484a1b4",
+    "inputs/development.json": "e5e978a9af82cf414b71afed531f4f1745a0efb62f9ded88adf71a2f2dda43a2",
+    "inputs/holdout.json": "f1eab123690649e32a93e0590bd26cb29340ace62504e3461e5518943ffe4897"
+  },
+  "schema_version": "synthetic-retrieval-freeze/1.0.0",
+  "synthetic": true
+}

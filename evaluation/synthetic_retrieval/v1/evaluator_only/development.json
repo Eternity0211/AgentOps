@@ -1,0 +1,226 @@
+{
+  "input_sha256": "e5e978a9af82cf414b71afed531f4f1745a0efb62f9ded88adf71a2f2dda43a2",
+  "judgments": {
+    "0e4efa37c0e1d500613a": {
+      "family": "volume_full",
+      "grades": {
+        "32d94db541918bbf0c70": 1,
+        "4223c491a759c61649e3": 3,
+        "7b77d2780187954749d3": 2
+      },
+      "template": "b61d18c3491f29378f51"
+    },
+    "1184d5cc08ca47f1b0da": {
+      "family": "clock_skew",
+      "grades": {},
+      "template": "dd527db160a360c6073b"
+    },
+    "1841ca4ec32551b5e784": {
+      "family": "connection_pool",
+      "grades": {
+        "6786cd99da42e7af3573": 3,
+        "e9e1c9625232e52ec11c": 2,
+        "f7956f297ecc9c9d7ad3": 1
+      },
+      "template": "3f90b1488fb402546b6d"
+    },
+    "239ee1174f423f5f4057": {
+      "family": "clock_skew",
+      "grades": {},
+      "template": "2b447447ff3870d0a84e"
+    },
+    "24ed0815962370b77f58": {
+      "family": "bad_route",
+      "grades": {
+        "7cbec6cd12286ae22646": 3,
+        "d6cc93342d095bbcc9af": 1,
+        "f8f99d5900ff00ddbdf3": 2
+      },
+      "template": "6ff49ab2554868d7d801"
+    },
+    "25c75bd342129f320599": {
+      "family": "cache_eviction",
+      "grades": {
+        "5901c1db8d470b5e391d": 1,
+        "9e89a246d122bc944e1c": 3,
+        "f783bc4eeef26dca8758": 2
+      },
+      "template": "23d2244dc79f1528ab1a"
+    },
+    "3048bc21657edc1e867c": {
+      "family": "volume_full",
+      "grades": {
+        "64869549477f4be165c7": 2,
+        "721684da4742f02e0581": 1,
+        "77edb741d2975d361c04": 3
+      },
+      "template": "8686a03ce771603a8728"
+    },
+    "3293ba27a6388ee9607e": {
+      "family": "consumer_lag",
+      "grades": {
+        "043ad688c854525a0edf": 3,
+        "1acad471c4a67222cfc2": 1,
+        "4a5611ad4bc1a55ba3b3": 2
+      },
+      "template": "b3b63505f1d3f501aeeb"
+    },
+    "34c2bcfe31839be2e3a7": {
+      "family": "connection_pool",
+      "grades": {
+        "1ba577b2aabf0a899ef2": 3,
+        "46b96ad1f5472825e37a": 2,
+        "d5d001b929e8abb4ab81": 1
+      },
+      "template": "3f90b1488fb402546b6d"
+    },
+    "643571d79a84a6e39b28": {
+      "family": "packet_loss",
+      "grades": {},
+      "template": "5794be03e7b5f6730d6b"
+    },
+    "76c9ffbeac4c97997e13": {
+      "family": "bad_route",
+      "grades": {
+        "031a3528708c3a610a8b": 3,
+        "155e83a5eb5599b4edd3": 1,
+        "7974eaf76f237e214d6a": 2
+      },
+      "template": "0daf2db17c5af378f5af"
+    },
+    "78bf01181a21a2d3040e": {
+      "family": "cache_eviction",
+      "grades": {
+        "2595fda4cb6f80111a0d": 2,
+        "a4835c072c4153bef392": 3,
+        "e33733c151199954f205": 1
+      },
+      "template": "23d2244dc79f1528ab1a"
+    },
+    "8b9588231643436a73df": {
+      "family": "consumer_lag",
+      "grades": {
+        "043ad688c854525a0edf": 3,
+        "1acad471c4a67222cfc2": 1,
+        "4a5611ad4bc1a55ba3b3": 2
+      },
+      "template": "056510a47fe7131eec22"
+    },
+    "8db89e7e746603f1784e": {
+      "family": "connection_pool",
+      "grades": {
+        "6786cd99da42e7af3573": 3,
+        "e9e1c9625232e52ec11c": 2,
+        "f7956f297ecc9c9d7ad3": 1
+      },
+      "template": "2b6d8dec68bd338e7e33"
+    },
+    "8ec1879c4ff6fbd11e0d": {
+      "family": "bad_route",
+      "grades": {
+        "031a3528708c3a610a8b": 3,
+        "155e83a5eb5599b4edd3": 1,
+        "7974eaf76f237e214d6a": 2
+      },
+      "template": "6ff49ab2554868d7d801"
+    },
+    "91039dd981db6588ddbf": {
+      "family": "volume_full",
+      "grades": {
+        "32d94db541918bbf0c70": 1,
+        "4223c491a759c61649e3": 3,
+        "7b77d2780187954749d3": 2
+      },
+      "template": "8686a03ce771603a8728"
+    },
+    "9265769f99583b907b7d": {
+      "family": "volume_full",
+      "grades": {
+        "64869549477f4be165c7": 2,
+        "721684da4742f02e0581": 1,
+        "77edb741d2975d361c04": 3
+      },
+      "template": "b61d18c3491f29378f51"
+    },
+    "aded8f205491c8205a41": {
+      "family": "bad_route",
+      "grades": {
+        "7cbec6cd12286ae22646": 3,
+        "d6cc93342d095bbcc9af": 1,
+        "f8f99d5900ff00ddbdf3": 2
+      },
+      "template": "0daf2db17c5af378f5af"
+    },
+    "bec5d4a379df5595a0bf": {
+      "family": "packet_loss",
+      "grades": {},
+      "template": "7e744f9c17bcc782ccd6"
+    },
+    "bf3ace347d2cc6f03345": {
+      "family": "connection_pool",
+      "grades": {
+        "1ba577b2aabf0a899ef2": 3,
+        "46b96ad1f5472825e37a": 2,
+        "d5d001b929e8abb4ab81": 1
+      },
+      "template": "2b6d8dec68bd338e7e33"
+    },
+    "c9a6f729caf3c7163be1": {
+      "family": "packet_loss",
+      "grades": {},
+      "template": "7e744f9c17bcc782ccd6"
+    },
+    "cac6cf616f0b94942728": {
+      "family": "clock_skew",
+      "grades": {},
+      "template": "2b447447ff3870d0a84e"
+    },
+    "d2789afe3d074036df73": {
+      "family": "consumer_lag",
+      "grades": {
+        "4ef0642ac300abdc2280": 3,
+        "4ff7ae1f6d38899dee0b": 2,
+        "54cf725038b90243964d": 1
+      },
+      "template": "056510a47fe7131eec22"
+    },
+    "d8457be67eca2fa83ccd": {
+      "family": "clock_skew",
+      "grades": {},
+      "template": "dd527db160a360c6073b"
+    },
+    "e0760a185c3c965463f7": {
+      "family": "cache_eviction",
+      "grades": {
+        "5901c1db8d470b5e391d": 1,
+        "9e89a246d122bc944e1c": 3,
+        "f783bc4eeef26dca8758": 2
+      },
+      "template": "0f45a9cc56e10e07e389"
+    },
+    "e5566616085488b5641d": {
+      "family": "cache_eviction",
+      "grades": {
+        "2595fda4cb6f80111a0d": 2,
+        "a4835c072c4153bef392": 3,
+        "e33733c151199954f205": 1
+      },
+      "template": "0f45a9cc56e10e07e389"
+    },
+    "e56bf8f84fbc1dc4c9be": {
+      "family": "packet_loss",
+      "grades": {},
+      "template": "5794be03e7b5f6730d6b"
+    },
+    "eed7b4a5322de1808662": {
+      "family": "consumer_lag",
+      "grades": {
+        "4ef0642ac300abdc2280": 3,
+        "4ff7ae1f6d38899dee0b": 2,
+        "54cf725038b90243964d": 1
+      },
+      "template": "b3b63505f1d3f501aeeb"
+    }
+  },
+  "schema_version": "synthetic-qrels/1.0.0"
+}

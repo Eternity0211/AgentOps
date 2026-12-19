@@ -1,0 +1,1230 @@
+{
+  "histories": [
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "023733eb4690ba6e8b65",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-04T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "031a3528708c3a610a8b",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "A missing route caused 404 responses for item requests",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "03b7320e5944ab0d8aac",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-05T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "043ad688c854525a0edf",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "A stalled worker reduced throughput and grew the event backlog",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "04ec18425cb43ebf2a33",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "0f0e82cf4ac93b2aaff6",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "13202cf23a25d05c9c84",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "13c8889c189ddc39bb70",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-22T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "155e83a5eb5599b4edd3",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Proxy configuration changed request routing for new URLs",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "16a66f89315e3662f1b3",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1887c9c17a6d1fc6c73f",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-27T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1acad471c4a67222cfc2",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Uneven queue partitions delayed order processing",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1ba577b2aabf0a899ef2",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Database connections stayed leased after cancelled checkouts",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "1e7e8745472b380d2659",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "remote probes drop packets and network retries increase",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "1ee50ddab971edcc4338",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "201357c4c951fb052558",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "remote probes drop packets and network retries increase",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "228351ab8859887f074c",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "229eba9f65c1cbf0d125",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "GET requests return 404 only on the new route",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "2388f53b2b1fddd58d33",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-11T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "2595fda4cb6f80111a0d",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Read misses followed rapid turnover of cached entries",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-24T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "32d94db541918bbf0c70",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Slow cleanup delayed writes on a nearly full disk",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "379027069392853e44f8",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "389b514981f2864690f3",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "3dd32ef3761826396f8a",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "3eb91a35183cc08705eb",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "3f2a3262b3c0cae8fe94",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "3fd5979dc054bdb05dfe",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-13T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "4223c491a759c61649e3",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Temporary exports exhausted disk space and blocked writes",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-17T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "46b96ad1f5472825e37a",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "SQL session pool ran out of idle slots under load",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-21T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "4a5611ad4bc1a55ba3b3",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Paused consumers left unprocessed messages on the queue",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-25T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "4ef0642ac300abdc2280",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "A stalled worker reduced throughput and grew the event backlog",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-26T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "4ff7ae1f6d38899dee0b",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Paused consumers left unprocessed messages on the queue",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "547baa87705847b0d3ff",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-04T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "54cf725038b90243964d",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Uneven queue partitions delayed order processing",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "54fca9498f713d3d4fe9",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-09T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "5901c1db8d470b5e391d",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Cache warming traffic displaced frequently requested items",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "5ef6473ff11f5168b49b",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "5fb321c1f958852d5454",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "event backlog grows while worker throughput drops",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-20T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "64869549477f4be165c7",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Unrotated journal files consumed all available volume capacity",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "6690284018834a244321",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "event backlog grows while worker throughput drops",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "66ed0af7720266c74344",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "GET requests return 404 only on the new route",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "676c9ff7109bde31710a",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-23T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "6786cd99da42e7af3573",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Database connections stayed leased after cancelled checkouts",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "696e922c97f12473ab24",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-07T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "721684da4742f02e0581",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Slow cleanup delayed writes on a nearly full disk",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "74545998b1f695284b0c",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-12T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "77edb741d2975d361c04",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Temporary exports exhausted disk space and blocked writes",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-14T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "7974eaf76f237e214d6a",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Gateway path rewriting stripped the version prefix",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "7a2cdc425716dc4d0c70",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "7acacf00f852f03a04ae",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "event backlog grows while worker throughput drops",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-16T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "7b77d2780187954749d3",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Unrotated journal files consumed all available volume capacity",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-17T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "7cbec6cd12286ae22646",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "A missing route caused 404 responses for item requests",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "7e77046e1e6e43827f19",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "800eec5238c219ee7e66",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "8059e8273eca81084530",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "81f817bcea959aba7871",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "8a72263741235e38f501",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "8a8a7c9d513e6c6311ae",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "8c3f31192c1937caf7c5",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "90883332adecf316dd63",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "GET requests return 404 only on the new route",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "94a7f939833fe27a8c82",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "991eaa1aa96f9288a095",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "remote probes drop packets and network retries increase",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "9e6e49777d805ffe1faa",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-24T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "9e89a246d122bc944e1c",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Small cache memory cap evicted hot keys and reduced hit ratio",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "a0ad39b619ce31fe8b54",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "event backlog grows while worker throughput drops",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "a177a4b9251c8d2bfceb",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "a312d1a1a0ffbecfd9f6",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "remote probes drop packets and network retries increase",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "a32a46ae6d7bd652b890",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "GET requests return 404 only on the new route",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "a33e5b0d4027141cf727",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "remote probes drop packets and network retries increase",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "a37b0168f17bf6e4c942",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-03T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "a4835c072c4153bef392",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Small cache memory cap evicted hot keys and reduced hit ratio",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "a50e5fb2f17a020dbc74",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "remote probes drop packets and network retries increase",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "a5d10aa739ab9bc20c40",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "a87b59ff2e6998a3b57f",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "ab4ed877e74ef50a9e69",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "ad4aacb1c46bf2e3ffa1",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "af66f359d1dd83baf107",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "b13ee4273810f7882d67",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "b2f729e821f8bcab8ae0",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "b65ae31cba1ce788e3c5",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "b9140e2f65e70c9e7991",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "bb26f927f4f21fd1b96d",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "bb527d7b7d74b0120efd",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "bca4fc699b8d204d0f30",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "c016571af5acb6bb52b7",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "c300259efc7dad4aeedd",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "c3125ed6f321cc868670",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "c4c2b997c42e3c6b5fc9",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "c776fc2fefe598d847fe",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "cb61b1ec68423bf9a06f",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "GET requests return 404 only on the new route",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "d1af013ae39ab16f853b",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "d23e1fe782afd48fbfff",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "d597b460b2abb671eb74",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "event backlog grows while worker throughput drops",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-25T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "d5d001b929e8abb4ab81",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Long transactions delayed database checkout requests",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-26T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "d6cc93342d095bbcc9af",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Proxy configuration changed request routing for new URLs",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "d88ae92434a04773f276",
+      "service": "orders",
+      "state": "RESOLVED",
+      "summary": "event backlog grows while worker throughput drops",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "ded881fe773bd0e43595",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-12T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e33733c151199954f205",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Cache warming traffic displaced frequently requested items",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e81fe7b0f335f6e661f3",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "GET requests return 404 only on the new route",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "e84848794de5e6d7ce96",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e9b5a787d25819ada979",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-18T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e9e1c9625232e52ec11c",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "SQL session pool ran out of idle slots under load",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "eb201771a6425c4ee356",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "ec72eafc56a744e39be7",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "ecb67ced2516baf89f3c",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "ed679497c97e2739bd30",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "eecd92d8fa9017fd9f3c",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "f588d0f4bdfa7595ab3b",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "f6a57aad00a98a2ce2bf",
+      "service": "catalog",
+      "state": "RESOLVED",
+      "summary": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-05T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "f783bc4eeef26dca8758",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Read misses followed rapid turnover of cached entries",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-05T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "f7956f297ecc9c9d7ad3",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "Long transactions delayed database checkout requests",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-06T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "f8f99d5900ff00ddbdf3",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "Gateway path rewriting stripped the version prefix",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "faca125ad1c82a909089",
+      "service": "orders",
+      "state": "CLOSED",
+      "summary": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "fe6a11d8038c52b8b7a6",
+      "service": "catalog",
+      "state": "CLOSED",
+      "summary": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-a"
+    }
+  ],
+  "queries": [
+    {
+      "incident_id": "0e4efa37c0e1d500613a",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "1184d5cc08ca47f1b0da",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "1841ca4ec32551b5e784",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "239ee1174f423f5f4057",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "24ed0815962370b77f58",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "GET requests return 404 only on the new route",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "25c75bd342129f320599",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "3048bc21657edc1e867c",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "3293ba27a6388ee9607e",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "event backlog grows while worker throughput drops",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "34c2bcfe31839be2e3a7",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "idle sessions drop to zero and SQL acquisition timeouts increase",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "643571d79a84a6e39b28",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "76c9ffbeac4c97997e13",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "78bf01181a21a2d3040e",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "cache hit ratio halves as eviction counters climb",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "8b9588231643436a73df",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "8db89e7e746603f1784e",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "8ec1879c4ff6fbd11e0d",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "GET requests return 404 only on the new route",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "91039dd981db6588ddbf",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "write requests fail with no space left and available bytes near zero",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "9265769f99583b907b7d",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "disk usage reaches capacity and journal appends stop",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "aded8f205491c8205a41",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "gateway reports unmatched paths for versioned item URLs",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "bec5d4a379df5595a0bf",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "remote probes drop packets and network retries increase",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "bf3ace347d2cc6f03345",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "checkout requests queue while all database connections stay leased",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "c9a6f729caf3c7163be1",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "remote probes drop packets and network retries increase",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "cac6cf616f0b94942728",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "time offset alarms coincide with rejected authentication challenges",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "d2789afe3d074036df73",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "oldest unprocessed message age rises and queue depth doubles",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "d8457be67eca2fa83ccd",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "timestamps differ by minutes between hosts and signed calls expire",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "e0760a185c3c965463f7",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "e5566616085488b5641d",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "catalog",
+      "symptoms": "repeated reads miss hot keys and memory stays near its limit",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "e56bf8f84fbc1dc4c9be",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "TCP retransmits rise across zones while local pings succeed",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "eed7b4a5322de1808662",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "orders",
+      "symptoms": "event backlog grows while worker throughput drops",
+      "tenant": "shop-a"
+    }
+  ],
+  "schema_version": "synthetic-retrieval/1.0.0",
+  "split": "development"
+}

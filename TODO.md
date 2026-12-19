@@ -691,9 +691,12 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     Top-1/Top-3, controls, failures, latency, tokens and cost with paired deltas.
   - If authorized history cannot be supplied, status remains `BLOCKED_EXTERNAL_DATA`, not done and
     not zero benefit. Record exactly what dataset/consent/retention decision is missing.
-  - [ ] FC5a freeze a clearly synthetic historical-incident retrieval corpus,
+  - [x] FC5a freeze a clearly synthetic historical-incident retrieval corpus,
     observable-only queries, graded qrels and template/fault-family-isolated
     development/holdout split. Synthetic evidence cannot complete FC5.
+    Each split has 28 queries (eight empty), 114 records and seven disjoint
+    families. Six tests verify reproducibility, isolation, admission traps
+    and strict schema rejection. See [corpus design](docs/SYNTHETIC_RETRIEVAL.md).
   - [ ] FC5b implement a retrieval-only runner and scorer with no diagnosis
     model generation. Report Recall@3/5, Hit@3/5, MRR, nDCG@5, latency and
     returned-context size; score empty-qrel queries separately.

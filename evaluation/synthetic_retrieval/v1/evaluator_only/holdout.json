@@ -1,0 +1,226 @@
+{
+  "input_sha256": "f1eab123690649e32a93e0590bd26cb29340ace62504e3461e5518943ffe4897",
+  "judgments": {
+    "12309f321687d5f83040": {
+      "family": "heap_retention",
+      "grades": {
+        "0b06284529f04ce1fa47": 2,
+        "13d1d476605d39b20fd2": 1,
+        "84631d07c75a6ae03da8": 3
+      },
+      "template": "3ca726c4d0add106e947"
+    },
+    "1a83b214e4b3212388ce": {
+      "family": "index_staleness",
+      "grades": {},
+      "template": "ec206b302986d1a7baf5"
+    },
+    "1e15168f966acaf29240": {
+      "family": "certificate_expiry",
+      "grades": {
+        "14ef74a72a8a502c73fc": 3,
+        "73c046f267e6dcebcfba": 1,
+        "957930fdadf2c5ba1fe3": 2
+      },
+      "template": "5928279668d5d5eb88ce"
+    },
+    "213d9e8e0ff3ca3d6dbd": {
+      "family": "row_lock",
+      "grades": {
+        "1172aae555d40b3a8bc3": 1,
+        "36dd76963090a095a84f": 3,
+        "ec1c4bef3feda75639cd": 2
+      },
+      "template": "f7ca69a7a091ab6102e4"
+    },
+    "22fa8cd567b8626c56bb": {
+      "family": "dns",
+      "grades": {
+        "afe7751c5323e1139197": 3,
+        "c158fec09fb3895e8ab2": 1,
+        "c6c10aa867e60d4a4bbf": 2
+      },
+      "template": "9ddaea7e88ebb8973a1b"
+    },
+    "3b588b5ab31a6f4c9655": {
+      "family": "certificate_expiry",
+      "grades": {
+        "14ef74a72a8a502c73fc": 3,
+        "73c046f267e6dcebcfba": 1,
+        "957930fdadf2c5ba1fe3": 2
+      },
+      "template": "e93b1ab30cb20d44cc1e"
+    },
+    "3fd2d95e66e113bc4cdc": {
+      "family": "bad_currency",
+      "grades": {},
+      "template": "4529c0d7995c7d18d164"
+    },
+    "43bb789519ffc0d390c3": {
+      "family": "index_staleness",
+      "grades": {},
+      "template": "0e890a28e4b8d1ddcc9a"
+    },
+    "4625feae98c918e1b670": {
+      "family": "row_lock",
+      "grades": {
+        "01b8ba415f689390519a": 2,
+        "0bee05478cbe5da58eac": 1,
+        "43b47ceb48c88a4df5f0": 3
+      },
+      "template": "dac5685170c7956db0f3"
+    },
+    "4e33de3e64ea8d2ad185": {
+      "family": "bad_currency",
+      "grades": {},
+      "template": "4529c0d7995c7d18d164"
+    },
+    "53797f5a367eb85762c7": {
+      "family": "heap_retention",
+      "grades": {
+        "722e6ce243e3d1d6a58e": 3,
+        "b42bbbd57714f65d5b11": 2,
+        "e23d497c7eb380ddba30": 1
+      },
+      "template": "920d0b39ae47205d73c9"
+    },
+    "55725a628ff1083f31ef": {
+      "family": "quota",
+      "grades": {
+        "806f3137f8b6780715f9": 2,
+        "9fb2d11728d77d313ecf": 3,
+        "bf5f84537b744359808c": 1
+      },
+      "template": "c375c3afc6bb5a2d5d55"
+    },
+    "572a8c03aba968abc0a5": {
+      "family": "dns",
+      "grades": {
+        "afe7751c5323e1139197": 3,
+        "c158fec09fb3895e8ab2": 1,
+        "c6c10aa867e60d4a4bbf": 2
+      },
+      "template": "11ded363273ac57c86dc"
+    },
+    "591cb269cd27ad771d5a": {
+      "family": "row_lock",
+      "grades": {
+        "01b8ba415f689390519a": 2,
+        "0bee05478cbe5da58eac": 1,
+        "43b47ceb48c88a4df5f0": 3
+      },
+      "template": "f7ca69a7a091ab6102e4"
+    },
+    "5e16c80fee0af392d9a4": {
+      "family": "quota",
+      "grades": {
+        "1e8bdb6db253d318c9ad": 3,
+        "1e8fbc6eb712b80ea58f": 2,
+        "d69d1cbec1835cb588ef": 1
+      },
+      "template": "c375c3afc6bb5a2d5d55"
+    },
+    "6304f3bd63e8ec1b295f": {
+      "family": "quota",
+      "grades": {
+        "806f3137f8b6780715f9": 2,
+        "9fb2d11728d77d313ecf": 3,
+        "bf5f84537b744359808c": 1
+      },
+      "template": "2cbe40f68385a0d21c3d"
+    },
+    "63fd23701b175e05aba6": {
+      "family": "bad_currency",
+      "grades": {},
+      "template": "3ad6d3a5aa0ad4d3d583"
+    },
+    "64becfe041397969962f": {
+      "family": "heap_retention",
+      "grades": {
+        "722e6ce243e3d1d6a58e": 3,
+        "b42bbbd57714f65d5b11": 2,
+        "e23d497c7eb380ddba30": 1
+      },
+      "template": "3ca726c4d0add106e947"
+    },
+    "6c6ba6af656f2cba42f6": {
+      "family": "dns",
+      "grades": {
+        "3e9f07c1e15d4d410b8c": 2,
+        "688975615e822d487207": 3,
+        "90c8396cdaa0cff0b474": 1
+      },
+      "template": "11ded363273ac57c86dc"
+    },
+    "88dcad155897895cd733": {
+      "family": "quota",
+      "grades": {
+        "1e8bdb6db253d318c9ad": 3,
+        "1e8fbc6eb712b80ea58f": 2,
+        "d69d1cbec1835cb588ef": 1
+      },
+      "template": "2cbe40f68385a0d21c3d"
+    },
+    "91936b5b381b62ac8792": {
+      "family": "dns",
+      "grades": {
+        "3e9f07c1e15d4d410b8c": 2,
+        "688975615e822d487207": 3,
+        "90c8396cdaa0cff0b474": 1
+      },
+      "template": "9ddaea7e88ebb8973a1b"
+    },
+    "9911c0926e45ab5c2301": {
+      "family": "heap_retention",
+      "grades": {
+        "0b06284529f04ce1fa47": 2,
+        "13d1d476605d39b20fd2": 1,
+        "84631d07c75a6ae03da8": 3
+      },
+      "template": "920d0b39ae47205d73c9"
+    },
+    "a5a3cdd068381571206b": {
+      "family": "bad_currency",
+      "grades": {},
+      "template": "3ad6d3a5aa0ad4d3d583"
+    },
+    "a9a8c84f93330e9b97df": {
+      "family": "certificate_expiry",
+      "grades": {
+        "04c75e0d7a7babdc3cf6": 3,
+        "5a0598d62e9538009802": 1,
+        "a93ce3a0886b9b379a37": 2
+      },
+      "template": "5928279668d5d5eb88ce"
+    },
+    "b90a3c31568b7d7909b6": {
+      "family": "index_staleness",
+      "grades": {},
+      "template": "ec206b302986d1a7baf5"
+    },
+    "dccd76e34abdf79b69ec": {
+      "family": "certificate_expiry",
+      "grades": {
+        "04c75e0d7a7babdc3cf6": 3,
+        "5a0598d62e9538009802": 1,
+        "a93ce3a0886b9b379a37": 2
+      },
+      "template": "e93b1ab30cb20d44cc1e"
+    },
+    "f49179c1ace953713bde": {
+      "family": "index_staleness",
+      "grades": {},
+      "template": "0e890a28e4b8d1ddcc9a"
+    },
+    "fc4b3ca6ff8f188bfb3d": {
+      "family": "row_lock",
+      "grades": {
+        "1172aae555d40b3a8bc3": 1,
+        "36dd76963090a095a84f": 3,
+        "ec1c4bef3feda75639cd": 2
+      },
+      "template": "dac5685170c7956db0f3"
+    }
+  },
+  "schema_version": "synthetic-qrels/1.0.0"
+}

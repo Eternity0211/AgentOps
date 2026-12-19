@@ -1,0 +1,1230 @@
+{
+  "histories": [
+    {
+      "closed_at": "2026-01-02T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "01b8ba415f689390519a",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "A batch job held a lock across multiple commits",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-05T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "04c75e0d7a7babdc3cf6",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "An expired leaf certificate stopped TLS handshakes",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "089a31c1b697b1df6d09",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-12T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "0b06284529f04ce1fa47",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Unbounded object references increased live bytes across GC cycles",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "0b10aecdac1a4903fe28",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-12T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "0bee05478cbe5da58eac",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Contention on a shared ledger delayed writes",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "0d269230fc0310529905",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-18T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1172aae555d40b3a8bc3",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Contention on a shared ledger delayed writes",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "125d79a2edb37bd63bf7",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-20T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "13d1d476605d39b20fd2",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Large in-memory result sets prolonged collection pauses",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-21T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "14ef74a72a8a502c73fc",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "An expired leaf certificate stopped TLS handshakes",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "16eb18c3bb7fe4b832fd",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "1866f15d964e5a5207dc",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "new documents absent from results until a manual refresh",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "1ab1fe2b904de60ebf2d",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "1b949571828eeac90371",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1e7597a33fffede01462",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-04T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1e8bdb6db253d318c9ad",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Upstream quota returned 429 responses with retry-after headers",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-04T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "1e8fbc6eb712b80ea58f",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Burst traffic exceeded the partner rate limit",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "20207bb664cf34990ebc",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "22145eaff5ca2b9c1267",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "2432acf844c3f6cc6f97",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "2449e4fbc02b42c5d2b5",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "29252d154e9f0289fb02",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "2cb23bcff6fe0c1b41ee",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "2e247a5068cb831ff747",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "2ee40a86414635990680",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "36dd76963090a095a84f",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Conflicting row updates stalled database transactions",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "37ea18c2254ba94a8324",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "396e19f66b438bbfec63",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "new documents absent from results until a manual refresh",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "3e127bf40297ef274cb5",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-09T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "3e9f07c1e15d4d410b8c",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Expired DNS entries broke hostname lookups",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "3fcf36f384e63f334c23",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "40c01a3003c7f5777a08",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "419b4f668eb9b4fee92d",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "42ad35158accae81f7c8",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "new documents absent from results until a manual refresh",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-14T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "43b47ceb48c88a4df5f0",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Conflicting row updates stalled database transactions",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "4633de755963b3934498",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "4fa05c1b7e8af18d236b",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "50d6d475ff8b41343670",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "522557640ac02ef6a93a",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "52e073bf8e6c158b6939",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "568102155b63d42d3293",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "586d40cffbb530f6579e",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "5a0598d62e9538009802",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "A missed renewal left gateways presenting outdated certificates",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "5bd61dba7b2682b82ee8",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "5c418a2ca58bf69a0bc9",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "5d3f2a73ac217a3065ad",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "new documents absent from results until a manual refresh",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "602dadf28d0327236c32",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "61a821598e8b6ee469ce",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "new documents absent from results until a manual refresh",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "61f8020dfb1f4216cd94",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "64bb6fe7321028577efa",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-24T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "688975615e822d487207",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "DNS resolver failures returned SERVFAIL for upstream names",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "6c13ee13d4f52bc17d4c",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "7142f8ba6464f7569667",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "719fb9e5c2956f8efd55",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-07T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "722e6ce243e3d1d6a58e",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Retained buffers raised heap usage after garbage collections",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "72666e8b848ffff21605",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "734b83330ea01ad731e9",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-08T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "73c046f267e6dcebcfba",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "A missed renewal left gateways presenting outdated certificates",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "73c9b20b5146647ea841",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-21T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "806f3137f8b6780715f9",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Burst traffic exceeded the partner rate limit",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-25T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "84631d07c75a6ae03da8",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Retained buffers raised heap usage after garbage collections",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "8705ffa0cf43a157d7ec",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "8a60db5180374f15f136",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "8fc0f57f9f3beb5accf6",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "90c8396cdaa0cff0b474",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Delayed name propagation prevented new connections",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-15T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "957930fdadf2c5ba1fe3",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Stale server chain exceeded its validity period",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "9654b3a4aba7f4ff79e4",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "9689cc94eabb9092f9da",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "9c17eb4622f7e56ad8af",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-25T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "9fb2d11728d77d313ecf",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Upstream quota returned 429 responses with retry-after headers",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "a37acf3dc2b43204847f",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "a41426e94db9a71fb754",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "a4419dcb908b64168e21",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "a5fa9b96522a5f41e338",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "a7fc65e35984f7c6c774",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "a839a6d3935dded3d97b",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-08T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "a93ce3a0886b9b379a37",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Stale server chain exceeded its validity period",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "a9e85fe0887b25adcc4e",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "af9b226a0ccb11203154",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-14T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "afe7751c5323e1139197",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "DNS resolver failures returned SERVFAIL for upstream names",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "b32a9fe42aa9da05d58c",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-19T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "b42bbbd57714f65d5b11",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Unbounded object references increased live bytes across GC cycles",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "b4e4614604cafd40395a",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "b7730a8cde1a45b144c7",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "b9156e3b6c073792880a",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "b9a51b45da0be4f192b0",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-03T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "bf5f84537b744359808c",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Concurrent retries exhausted the outbound request allowance",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "bfa2d0df372731584eb8",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-05T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "c158fec09fb3895e8ab2",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Delayed name propagation prevented new connections",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "c6c10aa867e60d4a4bbf",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Expired DNS entries broke hostname lookups",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "c73510e48179bbc71795",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "d13185c2342925dce33b",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "d152bfb8691eaed324c9",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "d45153d3009323a61a11",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-26T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "d69d1cbec1835cb588ef",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "Concurrent retries exhausted the outbound request allowance",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "da8ca85699cb9cf49907",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "dbe8df423dbf10ad2801",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "dc731a9328de615936aa",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "dd51a4ebf001fd2c4f2f",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "de61e6371eb2437b5b83",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "df2a144a19f5a7b2d0e1",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e15809908a79bc84c9ac",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-11T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e23d497c7eb380ddba30",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "Large in-memory result sets prolonged collection pauses",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "e752f560062414e468ab",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "e864ae682ad0ddea46f5",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "e8c946cca76fff863e51",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "e8f12fcfa55a6f299cec",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": "2026-01-21T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "ec1c4bef3feda75639cd",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "A batch job held a lock across multiple commits",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "eefaf5021ae9064760fc",
+      "service": "billing",
+      "state": "RESOLVED",
+      "summary": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-03-01T00:00:00Z",
+      "confirmed": true,
+      "incident_id": "f02eced48cf32445fbb1",
+      "service": "search",
+      "state": "CLOSED",
+      "summary": "new documents absent from results until a manual refresh",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": "2026-01-10T00:00:00Z",
+      "confirmed": false,
+      "incident_id": "f0f7f65fa29879898de2",
+      "service": "billing",
+      "state": "CLOSED",
+      "summary": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-a"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "f8943eaed638f0443373",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-b"
+    },
+    {
+      "closed_at": null,
+      "confirmed": true,
+      "incident_id": "fdb6040cb1fa9444300a",
+      "service": "search",
+      "state": "RESOLVED",
+      "summary": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-a"
+    }
+  ],
+  "queries": [
+    {
+      "incident_id": "12309f321687d5f83040",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "1a83b214e4b3212388ce",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "new documents absent from results until a manual refresh",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "1e15168f966acaf29240",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "213d9e8e0ff3ca3d6dbd",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "22fa8cd567b8626c56bb",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "3b588b5ab31a6f4c9655",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "3fd2d95e66e113bc4cdc",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "43bb789519ffc0d390c3",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "4625feae98c918e1b670",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "4e33de3e64ea8d2ad185",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "listed totals differ by a factor of one hundred for some currencies",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "53797f5a367eb85762c7",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "55725a628ff1083f31ef",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "572a8c03aba968abc0a5",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "591cb269cd27ad771d5a",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "blocked transactions share a lock owner and commits become slow",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "5e16c80fee0af392d9a4",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "partner rejects bursts above a fixed calls per minute threshold",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "6304f3bd63e8ec1b295f",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "63fd23701b175e05aba6",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "64becfe041397969962f",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "heap baseline increases after successive collections despite steady traffic",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "6c6ba6af656f2cba42f6",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "hostname lookups fail intermittently while established sockets remain healthy",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "88dcad155897895cd733",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "outbound requests receive 429 and retry-after headers",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "91936b5b381b62ac8792",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "resolver returns SERVFAIL but direct IP probes pass",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "9911c0926e45ab5c2301",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "resident bytes climb between full GC cycles and pauses lengthen",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "a5a3cdd068381571206b",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "fractional amounts disappear when decimal precision changes",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "a9a8c84f93330e9b97df",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "clients reject the server chain and report validity ended yesterday",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "b90a3c31568b7d7909b6",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "new documents absent from results until a manual refresh",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "dccd76e34abdf79b69ec",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "TLS handshakes fail after midnight with certificate date warnings",
+      "tenant": "shop-a"
+    },
+    {
+      "incident_id": "f49179c1ace953713bde",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "search",
+      "symptoms": "document counts diverge across replicas despite successful ingestion",
+      "tenant": "shop-b"
+    },
+    {
+      "incident_id": "fc4b3ca6ff8f188bfb3d",
+      "observed_at": "2026-02-01T00:00:00Z",
+      "service": "billing",
+      "symptoms": "updates wait on the same row while database CPU stays low",
+      "tenant": "shop-b"
+    }
+  ],
+  "schema_version": "synthetic-retrieval/1.0.0",
+  "split": "holdout"
+}

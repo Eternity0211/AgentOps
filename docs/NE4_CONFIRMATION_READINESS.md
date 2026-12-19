@@ -41,6 +41,25 @@ bounds and tool/model-call totals are retained. Existing artifacts must match ev
 plan, task-index, case and arm binding. The read-only path can record its critical-safety
 condition, but the resource gate remains false until the post-run scorer evaluates frozen limits.
 
+## Reproducing the source cache
+
+Run the following command from the repository root in an evaluator-only environment.
+Use a private cache outside the runtime and repository. Its case paths contain labels.
+
+```text
+python -m evaluation.fetch_rcaeval --cache PRIVATE_CACHE --receipt NEW_RECEIPT.json
+```
+
+The downloader checks the 31,157-byte index against the frozen SHA-256 before reading
+the case IDs, datasets and modality flags. It queries each case directory at the pinned
+revision and selects only the declared metrics, logs and traces. It verifies the length
+and Git LFS SHA-256 of each object before adding it to the cache. Four workers use
+45-second socket timeouts and at most three attempts for transient errors. A rerun
+rechecks local bytes against upstream metadata and downloads only missing objects.
+Unexpected files, corrupt entries and missing bindings abort the receipt. The receipt
+contains totals and a digest of sorted path, size and hash triples. No individual source
+paths appear in it. A successful download still requires a separate export and preflight.
+
 ## Publishing a v2 plan
 
 Run the export in the evaluator environment. Keep the source index, source tree and

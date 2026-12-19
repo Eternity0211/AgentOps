@@ -641,6 +641,11 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
   - [ ] NE4h download only the exact pinned bytes, verify the declared index
     SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.
+    - [x] NE4h-a add reproducible evaluator-only acquisition with bounded
+      retries, cache verification and an aggregate receipt. Sixteen downloader
+      and contract tests cover the 539-file fixture, missing logs, corrupted
+      bytes, unexpected metadata and retry limits. The receipt and real export
+      remain separate acceptance evidence.
   - [ ] NE4i execute all 90 holdout pairs once after the complete preflight,
     retain every success/failure/interruption without selective reruns, score
     only after both ledgers close, and publish the independent result.

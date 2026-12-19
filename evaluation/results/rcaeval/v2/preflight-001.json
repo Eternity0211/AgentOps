@@ -1,0 +1,19 @@
+{
+  "schema_version": "rcaeval-confirmation-preflight/2.0.0",
+  "status": "BLOCKED",
+  "protocol_sha256": "3fcfc1a45e76bb03e532ab3dd26a88fa7296739c7a63a943e16388a5a9dff7e8",
+  "source_revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "blockers": [
+    "PROVIDER_CREDENTIAL_MISSING"
+  ],
+  "source_index_present": true,
+  "source_index_hash_matches": true,
+  "telemetry_root_present": true,
+  "task_export_present": true,
+  "task_export_case_count": 180,
+  "task_export_available_file_count": 539,
+  "task_export_unavailable_file_count": 1,
+  "task_export_label_isolation_validated": true,
+  "provider_credential_present": false,
+  "old_confirmation_outcomes_touched": false
+}

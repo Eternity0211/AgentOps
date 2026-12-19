@@ -2,11 +2,19 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections import Counter
 from pathlib import Path
 
 import pytest
-from evaluation.rcaeval_confirmation_preflight import Blocker, Status, audit
-from evaluation.rcaeval_contract import SourcePin, load_protocol
+from evaluation.fetch_rcaeval import Receipt
+from evaluation.rcaeval_confirmation_preflight import Blocker, PreflightReport, Status, audit
+from evaluation.rcaeval_contract import (
+    Modality,
+    SourcePin,
+    TaskIndex,
+    load_protocol,
+    protocol_sha256,
+)
 
 
 def test_preflight_reports_every_missing_external_prerequisite(
@@ -89,3 +97,35 @@ def test_published_preflight_is_fail_closed_and_does_not_touch_old_outcomes() ->
     ]
     assert report["provider_credential_present"] is True
     assert report["old_confirmation_outcomes_touched"] is False
+
+
+def test_pinned_export_matches_download_and_offline_preflight() -> None:
+    results = Path("evaluation/results/rcaeval/v2")
+    receipt = Receipt.model_validate_json((results / "download-receipt.json").read_bytes())
+    report = PreflightReport.model_validate_json((results / "preflight-001.json").read_bytes())
+    raw = Path("evaluation/rcaeval/v2/task-index.json").read_bytes()
+    assert hashlib.sha256(raw).hexdigest() == (
+        "23f3bf92017c7c1d5a5aeee61dd602832c8fe56c0505b3a0373ec5e24f554d5a"
+    )
+    index = TaskIndex.model_validate_json(raw)
+    protocol = load_protocol()
+    assert receipt.revision == report.source_revision == protocol.source.revision
+    assert receipt.index_sha256 == index.source_index_sha256 == protocol.source.index_sha256
+    assert report.protocol_sha256 == index.protocol_sha256 == protocol_sha256(protocol)
+    assert report.source_index_hash_matches and report.task_export_label_isolation_validated
+    assert report.blockers == (Blocker.PROVIDER_CREDENTIAL_MISSING,)
+    assert report.status is Status.BLOCKED and not report.provider_credential_present
+    assert len(index.tasks) == receipt.cases == report.task_export_case_count == 180
+    assert Counter(t.split_role for t in index.tasks) == {"DEVELOPMENT": 90, "HOLDOUT": 90}
+    for task in index.tasks:
+        split = next(s for s in protocol.splits if s.role == task.split_role)
+        assert task.candidate_services == split.candidate_services
+        assert task.protocol_sha256 == index.protocol_sha256
+    available = [f for t in index.tasks for f in t.files if f.available]
+    missing = [(t.split_role, f.modality) for t in index.tasks for f in t.files if not f.available]
+    assert missing == [("HOLDOUT", Modality.LOGS)]
+    assert report.task_export_unavailable_file_count == 1
+    assert (
+        len(available) == receipt.verified_files == report.task_export_available_file_count == 539
+    )
+    assert sum(f.size_bytes for f in available) == receipt.telemetry_bytes == 2888230929

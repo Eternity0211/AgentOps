@@ -1,0 +1,9 @@
+{
+  "schema_version": "rcaeval-download/1.0.0",
+  "revision": "8b6c06a7a15bcecdbf70b611a13b789c5925dc17",
+  "index_sha256": "ec0008c90d0c97076bc98370ac824c3c5a49be95d00bd6d6044ea8061861d271",
+  "cases": 180,
+  "verified_files": 539,
+  "telemetry_bytes": 2888230929,
+  "bindings_sha256": "0a2d4e200a20d3db39a70a63d55cb014c1147e39014fda9f72fa220ac4584a09"
+}

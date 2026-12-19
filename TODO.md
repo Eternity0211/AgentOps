@@ -636,16 +636,19 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
       check. Bind all eight sources and the export audit, require finite
       ceilings and zero candidate failures, and reject unpublished or modified
       artifacts before dispatch. The 38 RCAEval tests include a local Git
-      origin, missing files, audit drift and unsafe limits. The actual freeze
-      still depends on the complete NE4h export.
-  - [ ] NE4h download only the exact pinned bytes, verify the declared index
+      origin, missing files, audit drift and unsafe limits.
+  - [x] NE4h download only the exact pinned bytes, verify the declared index
     SHA-256 and export 90 development plus 90 holdout tasks. Do not substitute
     a mirror, moving revision, synthetic cohort or prior lab outcomes.
     - [x] NE4h-a add reproducible evaluator-only acquisition with bounded
       retries, cache verification and an aggregate receipt. Sixteen downloader
       and contract tests cover the 539-file fixture, missing logs, corrupted
-      bytes, unexpected metadata and retry limits. The receipt and real export
-      remain separate acceptance evidence.
+      bytes, unexpected metadata and retry limits.
+    - [x] NE4h-b verified 539 pinned objects (2,888,230,929 bytes) and the
+      source index. Exported the 90/90 task split, isolated answers and retained
+      one missing holdout log. The published v2 task index, download receipt
+      and first v2 preflight reproduce the census. Label isolation passed.
+      Provider readiness remains blocked by the missing credential.
   - [ ] NE4i execute all 90 holdout pairs once after the complete preflight,
     retain every success/failure/interruption without selective reruns, score
     only after both ledgers close, and publish the independent result.

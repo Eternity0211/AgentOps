@@ -1,7 +1,19 @@
 # NE4 independent confirmation readiness
 
-The pinned index has now been retrieved and verified locally. The run still requires
-all 539 declared telemetry files, the complete export audit and a published freeze.
+The [v2 export](../evaluation/rcaeval/v2/task-index.json) contains 90 RE2-OB development
+and 90 RE2-TT holdout tasks. All 539 available telemetry files passed the upstream Git
+LFS length and SHA-256 checks. The single unavailable RE2-TT log remains absent.
+The [download receipt](../evaluation/results/rcaeval/v2/download-receipt.json) records
+2,888,230,929 bytes. The exported task index SHA-256 is
+`23f3bf92017c7c1d5a5aeee61dd602832c8fe56c0505b3a0373ec5e24f554d5a`.
+
+The [first v2 preflight](../evaluation/results/rcaeval/v2/preflight-001.json)
+validated every runtime manifest, file binding and label-isolation check. Its only
+reported blocker was an absent provider credential. No holdout model calls or
+diagnosis measurements were made. A published run freeze and a fresh passing
+preflight remain necessary before dispatch.
+
+## Historical source check
 The required `cases.parquet` hash is
 `ec0008c90d0c97076bc98370ac824c3c5a49be95d00bd6d6044ea8061861d271`, and the
 180 RE2-OB/RE2-TT task files must be exported from revision
@@ -17,7 +29,7 @@ The versioned preflight reports all prerequisites without reading evaluator labe
 the provider credential. Its recorded blocked result confirms that the credential is available,
 while the source index, telemetry root, and task export are missing. It also records that the old
 480 confirmation outcomes were not touched. That report binds the historical v1 protocol and
-remains an immutable blocked observation; a new v2 preflight is required before any provider call.
+remains an immutable blocked observation.
 
 The label-free run path is now partially implemented independently of source availability.
 `rcaeval_features.py` verifies every bound Parquet file and emits a bounded five-service context.
@@ -59,6 +71,15 @@ rechecks local bytes against upstream metadata and downloads only missing object
 Unexpected files, corrupt entries and missing bindings abort the receipt. The receipt
 contains totals and a digest of sorted path, size and hash triples. No individual source
 paths appear in it. A successful download still requires a separate export and preflight.
+
+Recreate the task tree with the exporter below. Move the generated `evaluator_only`
+directory to private evaluator storage before making only `tasks/` and `task-index.json`
+available to the runner. Compare the exported index digest with the recorded value above.
+
+```text
+python -m evaluation.rcaeval_contract --protocol evaluation/rcaeval/v2/protocol.json --index PRIVATE_CACHE/cases.parquet --telemetry-root PRIVATE_CACHE/telemetry --output-root EXPORT
+python -m evaluation.rcaeval_confirmation_preflight --protocol evaluation/rcaeval/v2/protocol.json --source-index PRIVATE_CACHE/cases.parquet --telemetry-root PRIVATE_CACHE/telemetry --task-export EXPORT --output NEW_PREFLIGHT.json
+```
 
 ## Publishing a v2 plan
 

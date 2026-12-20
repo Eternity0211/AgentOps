@@ -748,6 +748,9 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     recalled 22/60 versus lexical 18/60 with two additional false matches
     across eight empty queries. No proven improvement. See the
     [holdout report](docs/SYNTHETIC_RETRIEVAL.md#one-time-holdout).
+  - [x] FC5f-a Add an offline [confirmed-history preflight](docs/CONFIRMED_HISTORY_PREFLIGHT.md)
+    for permission scope, closed-record integrity, tenant and temporal
+    isolation and independent review coverage. Synthetic tests only.
   - [ ] FC5f repeat retrieval evaluation only after authorized, redacted,
     immutable confirmed history is available, with independent human-reviewed
     qrels and temporal/tenant isolation.

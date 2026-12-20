@@ -1,0 +1,60 @@
+{"instance_id": "instance-0460b73967b97448", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "redis-timeout", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-0460b73967b97448", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "redis-timeout", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-060c3401765e141f", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-060c3401765e141f", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-077fc762c1113e26", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "downstream-latency", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-077fc762c1113e26", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "downstream-latency", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-07e673f4134f8b6a", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "downstream-latency", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-07e673f4134f8b6a", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "downstream-latency", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-11f50b556a7bc9a3", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-11f50b556a7bc9a3", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-2045c64cf167eee9", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-2045c64cf167eee9", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-2454a70fe4a8a3d7", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-2454a70fe4a8a3d7", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-26677fb7bfd10e5a", "phase": "HUMAN_HANDOFF", "reads": 8, "calls": 4, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}], []], "max_replans": 1}
+{"instance_id": "instance-26677fb7bfd10e5a", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-28fe6f9e54b11ff1", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-28fe6f9e54b11ff1", "phase": "COMPLETE", "reads": 8, "calls": 4, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}], [{"candidate": "memory-leak", "outcome": "PASS", "reasons": [], "references": 3}]], "max_replans": 1}
+{"instance_id": "instance-2956e88c5242d873", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-2956e88c5242d873", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-4581c30fe85b3768", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-4581c30fe85b3768", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-491cc7bd6376f9ff", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "db-pool-exhaustion", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-491cc7bd6376f9ff", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "db-pool-exhaustion", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-57f1cc9731c09a38", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-57f1cc9731c09a38", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-6113baac3c61d128", "phase": "HUMAN_HANDOFF", "reads": 8, "calls": 4, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}], []], "max_replans": 1}
+{"instance_id": "instance-6113baac3c61d128", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-6697327e5a488e4c", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "bad-configuration", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-6697327e5a488e4c", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "bad-configuration", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-6e192f8f957777c2", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "bad-configuration", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-6e192f8f957777c2", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "bad-configuration", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-7019296f9d922fa7", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "http-500", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-7019296f9d922fa7", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "http-500", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-734eb8d69ee1fc80", "phase": "COMPLETE", "reads": 8, "calls": 4, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}], [{"candidate": "memory-leak", "outcome": "PASS", "reasons": [], "references": 3}]], "max_replans": 1}
+{"instance_id": "instance-734eb8d69ee1fc80", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-833e5c08431b7500", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "db-pool-exhaustion", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-833e5c08431b7500", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "db-pool-exhaustion", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-85a171811e89af4b", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "redis-timeout", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-85a171811e89af4b", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "redis-timeout", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-8f12bb6092451b74", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "http-500", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-8f12bb6092451b74", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "http-500", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-9cea795483034b97", "phase": "COMPLETE", "reads": 8, "calls": 4, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}], [{"candidate": "memory-leak", "outcome": "PASS", "reasons": [], "references": 3}]], "max_replans": 1}
+{"instance_id": "instance-9cea795483034b97", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-a8bf0743edfbfaae", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "http-500", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-a8bf0743edfbfaae", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "http-500", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-aceafc0a1ca2a3cc", "phase": "HUMAN_HANDOFF", "reads": 8, "calls": 4, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}], []], "max_replans": 1}
+{"instance_id": "instance-aceafc0a1ca2a3cc", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[{"candidate": "memory-leak", "outcome": "FAIL", "reasons": ["MISSING_EVIDENCE_DECLARED"], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-b345182bf4273142", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "db-pool-exhaustion", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-b345182bf4273142", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "db-pool-exhaustion", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-b9e9ae9df18b0a26", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "downstream-latency", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-b9e9ae9df18b0a26", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "downstream-latency", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-c90a8dbcd02b1639", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "bad-configuration", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-c90a8dbcd02b1639", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "bad-configuration", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-cdfdffc4a15ce5ca", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-cdfdffc4a15ce5ca", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}
+{"instance_id": "instance-d6a5c621dac7a055", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "redis-timeout", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 0}
+{"instance_id": "instance-d6a5c621dac7a055", "phase": "COMPLETE", "reads": 7, "calls": 2, "rounds": [[{"candidate": "redis-timeout", "outcome": "PASS", "reasons": [], "references": 2}]], "max_replans": 1}
+{"instance_id": "instance-d7440045031bea5a", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 1}
+{"instance_id": "instance-d7440045031bea5a", "phase": "HUMAN_HANDOFF", "reads": 7, "calls": 2, "rounds": [[]], "max_replans": 0}

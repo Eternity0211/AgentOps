@@ -336,3 +336,53 @@ rejects the three rebound fixtures and other complete negatives. This
 exhaustive catalog check exceeds a diagnosis read budget and does not
 measure candidate selection, Gate results, provider cost or recall gains.
 FC4h requires bounded diagnosis and separate independent confirmation.
+
+## Bounded scripted graph replay
+
+FC4h-k replays the [30 development cases](../evaluation/recall_development/multifamily-v1.json)
+in both orders, alternating the first arm by index. The only setting changed
+is the permitted number of replans, zero or one. Both use the same
+[scripted model](../evaluation/recall_script.py) through an in-process HTTP
+mock, structured validation, diagnosis graph, read-only Gateway, filesystem
+Artifacts, resolver and unmodified Evidence Gate. No provider or recovery
+action runs. Usage fields satisfy the mock wire schema only. Exclude these
+runs from provider, billing, token and latency analyses.
+
+The first plan requests metrics and logs from order, inventory and payment,
+plus gateway logs. Rules recognize the synthetic events and metric fields.
+An order request failure with high retained bytes raises a tentative
+memory hypothesis with an explicit material gap. When permitted, replan
+reads the order trace once. A continuous series requires the chronological
+predicate and agreement with the final metric. Reclamation followed by
+rebound withdraws the hypothesis. The graph can also hand off without
+any candidate. This does not count as a Gate refusal decision.
+
+| Development outcome | No replan | One allowed |
+| --- | ---: | ---: |
+| Faults with correct final candidate | 18/18 | 18/18 |
+| Correct fault candidates passing Gate | 15/18 | 18/18 |
+| Controls with final candidate | 3/12 | 0/12 |
+| Controls passing Gate | 0/12 | 0/12 |
+| Human handoffs | 15/30 | 12/30 |
+| Gateway calls | 210 | 216 |
+| Scripted model calls | 60 | 72 |
+| Failed runs | 0/30 | 0/30 |
+
+All six ambiguous cases in each arm first failed with
+`MISSING_EVIDENCE_DECLARED`. The extra read resolved three sustained
+cases and withdrew three rebound candidates. All 93 supporting reference
+occurrences across both arms and all rounds resolved, counting repeated
+citations again. The replay reconstructs each round from reports and
+stored Evidence and checks final decisions against the graph. It verifies
+Gateway and mock call starts against graph accounting and ceilings of
+12 reads and four model calls. Maximum observed use was eight and four.
+
+Run `python -m pytest --no-cov tests/unit/test_replay_recall_graph.py`
+to regenerate snapshots, execute both arms, compare all
+[60 decisions](../evaluation/recall_development/graph-v1.jsonl) and then
+join the separately hashed labels. The [runner](../evaluation/replay_recall_graph.py)
+retains failures and refuses an existing output root. No earlier published
+case is run. Rules were designed with these synthetic templates in view.
+These descriptive checks cannot estimate generalization, a provider effect,
+prompt-injection resistance or a causal relationship between memory and
+errors. FC4h remains open for independent model confirmation.

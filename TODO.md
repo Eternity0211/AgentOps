@@ -542,6 +542,9 @@ measurement shows no need; closing it does not mean implementing it.
         set covering six fault families and four control strata. Verify matched
         GC rebound controls, common alerts and label isolation. See
         [development catalog](docs/FC4H_MEMORY_GATE.md#multi-family-development-catalog).
+      - [x] FC4h-k Replay zero versus one replan through the diagnosis graph
+        on all 30 development cases. Audit read budgets, citation resolution,
+        refusal reasons and handoffs. See [scripted results](docs/FC4H_MEMORY_GATE.md#bounded-scripted-graph-replay).
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

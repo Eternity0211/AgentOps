@@ -1,0 +1,37 @@
+{
+  "schema_version": "fc8-census/1.0.0",
+  "run": "rcaeval-v2",
+  "archive_sha256": "0070f22cac83e679d40f4f041f3104cc7eb63c931998e100695739f9ef1abbed",
+  "scope_basis": null,
+  "statement": null,
+  "arms": {
+    "baseline": {
+      "requests": 90,
+      "failed": 0,
+      "input_tokens": 149471,
+      "output_tokens": 4825,
+      "shared_request_hash": 0,
+      "ambiguous_with_usage": 0,
+      "matched_requests": null,
+      "unmatched_requests": null,
+      "matched_nanousd": null,
+      "reconciled_model_nanousd": null,
+      "infrastructure_nanousd": null,
+      "labor_nanousd": null
+    },
+    "candidate": {
+      "requests": 90,
+      "failed": 0,
+      "input_tokens": 156644,
+      "output_tokens": 4817,
+      "shared_request_hash": 0,
+      "ambiguous_with_usage": 0,
+      "matched_requests": null,
+      "unmatched_requests": null,
+      "matched_nanousd": null,
+      "reconciled_model_nanousd": null,
+      "infrastructure_nanousd": null,
+      "labor_nanousd": null
+    }
+  }
+}

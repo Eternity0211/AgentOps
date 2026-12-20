@@ -782,6 +782,10 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     performance result may still be null or worse and must be reported as measured.
 
 - [ ] FC8 Reconcile actual provider and infrastructure cost for every comparison group.
+  - [x] FC8a Verify provider call inventories for confirmation-v2 and RCAEval v2
+    and implement conservative request-to-invoice joins. See docs/FC8_BILLING.md.
+    Acceptance covers archive integrity, ambiguous calls, amount conservation,
+    failed requests and missing-input nulls. Actual billing remains open.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

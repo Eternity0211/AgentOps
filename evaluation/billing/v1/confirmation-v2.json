@@ -1,0 +1,51 @@
+{
+  "schema_version": "fc8-census/1.0.0",
+  "run": "confirmation-v2",
+  "archive_sha256": "b2591cd04f8f3ecae3f2d7fdd1e84d4b81db833f156ca776dff97eca9089206c",
+  "scope_basis": null,
+  "statement": null,
+  "arms": {
+    "controlled-graph": {
+      "requests": 438,
+      "failed": 5,
+      "input_tokens": 1060037,
+      "output_tokens": 144639,
+      "shared_request_hash": 240,
+      "ambiguous_with_usage": 33,
+      "matched_requests": null,
+      "unmatched_requests": null,
+      "matched_nanousd": null,
+      "reconciled_model_nanousd": null,
+      "infrastructure_nanousd": null,
+      "labor_nanousd": null
+    },
+    "rules-only": {
+      "requests": 0,
+      "failed": 0,
+      "input_tokens": 0,
+      "output_tokens": 0,
+      "shared_request_hash": 0,
+      "ambiguous_with_usage": 0,
+      "matched_requests": null,
+      "unmatched_requests": null,
+      "matched_nanousd": null,
+      "reconciled_model_nanousd": null,
+      "infrastructure_nanousd": null,
+      "labor_nanousd": null
+    },
+    "single-agent": {
+      "requests": 322,
+      "failed": 2,
+      "input_tokens": 698290,
+      "output_tokens": 97302,
+      "shared_request_hash": 240,
+      "ambiguous_with_usage": 33,
+      "matched_requests": null,
+      "unmatched_requests": null,
+      "matched_nanousd": null,
+      "reconciled_model_nanousd": null,
+      "infrastructure_nanousd": null,
+      "labor_nanousd": null
+    }
+  }
+}

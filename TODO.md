@@ -532,6 +532,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-g Compare retention rules on allocator controls with
         release, plateau and incomplete traces. Replay all four development
         pairs and smoke-test v2 on the local simulator. See docs/FC4H_MEMORY_GATE.md.
+      - [x] FC4h-h Freeze the single-use local retention comparison in
+        evaluation/recall_confirmation/v1/plan.json. Test source and image
+        drift, sample reuse, paired losses and incomplete runs before dispatch.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

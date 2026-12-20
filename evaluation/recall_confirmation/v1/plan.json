@@ -1,0 +1,59 @@
+{
+  "schema": "resident-confirmation/1.0.0",
+  "base": "ca84b1c86bb75433d70bc19c172b8ce2bc99bf07",
+  "runner_sha256": "18bc6e73069daebedbb2dce73cea9509fda20fec4e13340b7c57d8a8bb41ace6",
+  "image": "sha256:b56bef3ac46f5ec56789a0c8247d6066c302d3bb278c63194ebbaa252c02d347",
+  "pairs": [
+    [
+      5,
+      false
+    ],
+    [
+      6,
+      true
+    ],
+    [
+      6,
+      false
+    ],
+    [
+      5,
+      true
+    ]
+  ],
+  "pair_fields": [
+    "checkout_count",
+    "fault_first"
+  ],
+  "baseline": "process-retention-v1",
+  "candidate": "process-retention-v2",
+  "scope": "Order simulator resource retention only",
+  "evidence": "One shared capture per incident at the original UTC decision time",
+  "order": "Candidate first on odd controls and even faults, baseline first otherwise",
+  "primary": "Lost baseline fault passes and newly accepted controls, target zero observed for both",
+  "secondary": [
+    "Gate precision",
+    "Gate recall",
+    "control refusal",
+    "shared capture elapsed ms",
+    "references",
+    "acquisition failures"
+  ],
+  "intervals": "Wilson 95 percent for rates, exact enumerated paired percentile bootstrap for recall and refusal differences",
+  "failure_policy": "No replacement. Unavailable faults count against recall, unavailable controls receive no refusal credit. Stop on unverified cleanup.",
+  "limits": {
+    "provider_calls": 0,
+    "checkouts_per_arm": 6,
+    "tool_calls_per_arm": 3,
+    "trace_search_limit": 8,
+    "export_wait_seconds": 30,
+    "attempts_per_pair": 1
+  },
+  "unavailable": [
+    "Top-1",
+    "Top-3",
+    "separate end-to-end arm latency",
+    "billed infrastructure cost",
+    "recovery effect"
+  ]
+}

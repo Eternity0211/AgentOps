@@ -229,3 +229,44 @@ was refused and the injected case passed. Each referenced three artifacts
 and completed six HTTP 200 checkouts. Cleanup restored version 1.0.0 and
 a successful checkout. The smoke run stays separate from the original
 cohort. No independent confirmation or improvement claim follows from it.
+
+## Independent retention check protocol
+
+The [plan](../evaluation/recall_confirmation/v1/plan.json) fixes a local
+regression check on four fresh simulator pairs. V2 only adds refusals to
+v1. Its recall cannot increase on identical observations. The primary
+questions are whether v2 loses a v1 fault pass or accepts a previously
+refused control. Report all losses, including adverse results. A clean
+sample does not demonstrate equivalence. This check leaves FC4h open.
+
+The plan pins the parent tree, comparison runner and simulator image.
+Dispatch requires the plan's introducing commit at both HEAD and its
+upstream, a clean tracked evaluation and runtime tree, and the pinned
+local image. The fixed archive directory is created exclusively before
+the first call. The acquisition harness retains its development schema
+but writes into a separate confirmation archive. Never delete or replace
+it to retry. A failed cleanup stops collection.
+
+The two workloads cross five and six checkout requests with both incident
+orders. The harness performs the same three bounded reads per complete
+incident. The first and last metrics bracket the checkout window. Tempo
+reads are delayed by 30 seconds for export. Each pair recreates the
+simulator order container. Run only on the isolated Compose simulator.
+
+After the freeze is pushed, dispatch once with
+`python -m evaluation.resident_confirmation dispatch`. For offline replay
+use `python -m evaluation.resident_confirmation verify`. The verifier checks
+the plan, original v1 audit and artifact integrity, rejects development ID
+reuse and observations predating dispatch, then runs both rules against the
+same immutable store and clock. The candidate runs first on odd controls
+and even faults. Each available arm must resolve exactly three references.
+Replay rejects any additional candidate pass or changed input.
+
+Report 95% Wilson intervals for observed rates. Undefined precision stays
+null. For recall and control refusal enumerate all 256 resamples of four
+paired differences and use the 2.5th and 97.5th percentile order statistics.
+Repeated workloads on one lab limit generalization. Capture time is shared,
+includes the export delay and ends at the original decision. No model calls,
+execution authority, recovery credit or provider charges are involved.
+Top-k diagnosis, separate end-to-end latency, actual infrastructure cost and
+the wider multi-family comparison remain unmeasured by this protocol.

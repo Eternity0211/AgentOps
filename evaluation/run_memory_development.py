@@ -61,7 +61,7 @@ def _probe(root: Path, client: httpx.Client) -> dict[str, Any]:
         json.dump(
             {"start": start.isoformat(), "end": end.isoformat(), "statuses": statuses}, window
         )
-    time.sleep(8)
+    time.sleep(30)
     with (directory / "audit.jsonl").open("x", encoding="utf8") as stream:
 
         def journal(event: dict[str, Any]) -> None:
@@ -90,7 +90,8 @@ def capture(root: Path) -> dict[str, Any]:
     env = {**os.environ, **ENVIRONMENT}
     run = "run-" + uuid4().hex[:12]
     report: dict[str, Any] = {
-        "schema": "memory-development/1.0.0",
+        "schema": "memory-development/1.1.0",
+        "export_wait_seconds": 30,
         "run": run,
         "recovery_credit": False,
     }

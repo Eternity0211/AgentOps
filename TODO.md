@@ -520,6 +520,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-c Run one local development pair through the Gateway and
         retain the failed acquisition and false negative. Verify cleanup.
         See docs/FC4H_MEMORY_GATE.md for the observed truncation and HTTP 200s.
+      - [x] FC4h-d Project memory fields before trace summary sizing and
+        verify acquisition on local pairs. Keep the export miss and the
+        empty post-GC metric window in docs/FC4H_MEMORY_GATE.md.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

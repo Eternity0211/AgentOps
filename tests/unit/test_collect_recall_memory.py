@@ -1,5 +1,6 @@
 """Exercise acquisition with the real Gateway, filesystem and Gate, using HTTP fixtures."""
 
+import json
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -83,6 +84,10 @@ async def test_gateway_memory_probe(tmp_path: Path, variant: str) -> None:
                 spans.append(
                     {"name": "GET /order", "endTimeUnixNano": str(ns), "attributes": attrs}
                 )
+            # A large unrelated attribute and unrelated spans must consume no memory budget.
+            spans.append(
+                {"attributes": [{"key": "untrusted", "value": {"stringValue": "x" * 15000}}]}
+            )
             resource = "inventory" if variant == "wrong-service" else "order"
             return httpx.Response(
                 200,
@@ -142,6 +147,19 @@ async def test_gateway_memory_probe(tmp_path: Path, variant: str) -> None:
     assert len(result.evaluated_evidence_ids) == calls
     assert len(list(tmp_path.glob("evidence-records*.json"))) == calls
 
+    artifacts = [
+        json.loads(path.read_bytes())
+        for path in tmp_path.rglob("*")
+        if path.is_file() and not path.suffix
+    ]
+    provenance = next(
+        json.loads(row["provenance"])
+        for row in artifacts
+        if json.loads(row["provenance"])["tool"] == "query_traces"
+    )
+    assert provenance["spans_scanned"] == (5 if variant == "no-followup" else 7)
+    assert provenance["out_of_scope"] == (7 if variant == "wrong-service" else 1)
+    assert provenance["dropped_records"] == 0
     assert journal[-1]["outcome"] == result.outcome.value
     assert journal[-1]["evidence_ids"] == [e.value for e in result.evaluated_evidence_ids]
 
@@ -172,3 +190,49 @@ async def test_timeout_retained_without_retry_or_decision(tmp_path: Path) -> Non
     assert reads == ["/api/search"]
     assert len(events) >= 2 and all(e["kind"] == "tool-audit" for e in events)
     assert not list(tmp_path.glob("evidence-records*.json"))
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("variant", ["overflow", "duplicate", "too-many", "ambiguous"])
+async def test_projection_refuses_partial_or_replayed_input(tmp_path: Path, variant: str) -> None:
+    from agentops_incident_commander.application import ToolGatewayError
+
+    def serve(request: httpx.Request) -> httpx.Response:
+        if request.url.path == "/api/search":
+            ids = {"too-many": [str(i) for i in range(1, 10)], "duplicate": ["1", "01"]}.get(
+                variant, ["1"]
+            )
+            return httpx.Response(200, json={"traces": [{"traceID": str(i)} for i in ids]})
+        resource = {"key": "service.name", "value": {"stringValue": "agentops-simulator-order"}}
+        attr = {
+            "key": "process.memory.retained_bytes",
+            "value": {"intValue": "1" * 13000 if variant == "overflow" else "1"},
+        }
+        return httpx.Response(
+            200,
+            json={
+                "batches": [
+                    {
+                        "resource": {
+                            "attributes": [resource] * (2 if variant == "ambiguous" else 1)
+                        },
+                        "scopeSpans": [{"spans": [{"attributes": [attr], "endTimeUnixNano": "1"}]}],
+                    }
+                ]
+            },
+        )
+
+    now = datetime.now(UTC)
+    events: list[dict[str, Any]] = []
+    with pytest.raises(ToolGatewayError):
+        await collect_memory_evidence(
+            tmp_path,
+            IncidentId("incident-3"),
+            Principal(ActorId("operator"), TenantId("tenant-1"), frozenset({Role.OPERATOR})),
+            "order",
+            now - timedelta(minutes=1),
+            now,
+            events.append,
+            transport=httpx.MockTransport(serve),
+        )
+    assert len(events) >= 2 and not list(tmp_path.glob("evidence-records*.json"))

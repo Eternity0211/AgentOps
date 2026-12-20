@@ -79,7 +79,30 @@ refused and the injected fault was missed. Cleanup exited zero and restored
 1.0.0 with a successful checkout. These observations establish neither
 recall improvement nor the absence of errors across all requests.
 
-Next, isolate bounded memory attributes at collection before summary
-truncation, account for discarded rows and verify an independent signal
-for successful requests. Keep every existing Gate refusal. A larger
-development cohort and frozen disjoint confirmation remain open.
+## Scoped acquisition on 2026-12-20
+
+The development adapter applies `memory-attributes/1.0.0` to each returned
+trace before enforcing the 12,000-character budget. It keeps the requested
+service's memory fields and span end, counts out-of-scope spans separately,
+and refuses oversized projections, replayed IDs or ambiguous service names.
+The parser checks that scanned spans equal excluded spans plus retained
+records. An eight-trace search never proves full coverage.
+
+In `run-381267f32284` both searches returned no spans after eight seconds.
+A later diagnostic check found seven and eight trace IDs in those windows.
+Both refusals stand. Version 1.1.0 waits 30 seconds in both arms before
+acquisition. This adds development harness time and gives no latency credit.
+
+In `run-4b91752c4fe4` the baseline excluded 57 of 57 spans and failed the
+Gate. The injected arm excluded 48 of 54 spans and retained six readings
+with zero summary drops. The Gate resolved two references and refused for
+missing evidence. The 109 ms post-GC Prometheus window returned no request
+series. An empty series cannot establish zero errors. Both runs had six
+successful checkouts per arm, zero cleanup exit status, restored version
+1.0.0 and HTTP 200 after cleanup. Both fault cases remain misses.
+
+The local resident memory series belongs to Prometheus itself. The next
+development check needs an independent measurement of the order process,
+bound to its identity and observation window. Preserve the Gate rules and
+keep resource growth separate from claims of user-visible failures.
+A larger development cohort and frozen disjoint confirmation remain open.

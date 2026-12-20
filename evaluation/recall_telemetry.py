@@ -9,6 +9,7 @@ from typing import Any
 
 from agentops_incident_commander.domain import Evidence
 from evaluation.memory_evidence import GcPhase, MemorySample
+from evaluation.memory_trace_adapter import POLICY
 
 
 def nanos(value: datetime) -> int:
@@ -40,6 +41,12 @@ def _records(item: Evidence, content: bytes, service: str, source: str) -> list[
         and all(isinstance(row, dict) for row in rows)
     ):
         raise ValueError("invalid gateway provenance")
+    if source == "traces" and not (
+        spec["summary_policy"] == POLICY
+        and spec["out_of_scope"] >= 0
+        and spec["spans_scanned"] == len(rows) + spec["out_of_scope"]
+    ):
+        raise ValueError("invalid projection accounting")
     return rows
 
 

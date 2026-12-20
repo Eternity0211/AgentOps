@@ -28,6 +28,7 @@ from evaluation.autonomous_diagnosis import JournalAudit
 from evaluation.live_evidence import ExperimentEvidence
 from evaluation.live_gateway import VERSION, LocalReadAdapter, local_definitions
 from evaluation.memory_evidence import GcPhase
+from evaluation.memory_trace_adapter import MemoryTraceAdapter
 from evaluation.recall_memory_gate import chronological, evaluate_memory_claim
 from evaluation.recall_telemetry import nanos, trace_samples
 
@@ -53,9 +54,10 @@ async def collect_memory_evidence(
         tool: str, left: datetime, right: datetime, existing: ExperimentEvidence | None = None
     ) -> ExperimentEvidence:
         definition = next(d for d in local_definitions() if d.name == tool)
+        adapter = MemoryTraceAdapter if tool == "query_traces" else LocalReadAdapter
         gateway = ToolGateway(
             ToolRegistry((definition,)),
-            {definition.identity: LocalReadAdapter(tool, left, right, transport=transport)},
+            {definition.identity: adapter(tool, left, right, transport=transport)},
             JournalAudit(journal),
             audit_id_factory=lambda: "audit-" + uuid4().hex,
         )

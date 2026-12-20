@@ -85,6 +85,7 @@ def test_failed_probe_preserves_window(tmp_path: Path, monkeypatch: pytest.Monke
     with httpx.Client() as client, pytest.raises(RuntimeError, match="read"):
         runner._probe(tmp_path, client)
     data = json.loads(next(tmp_path.glob("*/window.json")).read_bytes())
+    assert clock.now.return_value - datetime.fromisoformat(data["end"]) == timedelta(seconds=30)
     assert data["statuses"] == [200] * 6
     assert datetime.fromisoformat(data["end"]) - datetime.fromisoformat(data["start"]) >= timedelta(
         seconds=1

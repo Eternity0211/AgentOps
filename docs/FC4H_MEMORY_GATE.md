@@ -138,3 +138,57 @@ Cleanup exited zero, restored 1.0.0 and returned HTTP 200 on the follow-up
 checkout. This is a single development observation with a fixed arm order.
 The HTTP experiment's earlier misses remain recorded. A larger paired cohort
 and frozen disjoint confirmation are still required before claiming gains.
+
+## Four paired development runs
+
+The [resident development results](../evaluation/recall_development/resident-v1.json)
+exclude the earlier pilot. The runner wrote the schedule before injection.
+Each row below uses a separate control incident and fault incident. All 44
+workload checkouts returned HTTP 200. All four cleanup checks observed
+version 1.0.0 and a successful checkout. Acquisition failures were zero.
+
+| Pair | Requests per arm | First arm | Control Gate | Fault Gate | Fault anonymous growth (bytes) | Trace growth (bytes) |
+| --- | ---: | --- | --- | --- | ---: | ---: |
+| 1 | 5 | Control | FAIL | FAIL | 3,411,968 | 4,194,304 |
+| 2 | 6 | Fault | FAIL | PASS | 5,795,840 | 5,242,880 |
+| 3 | 6 | Control | FAIL | PASS | 5,795,840 | 5,242,880 |
+| 4 | 5 | Fault | FAIL | PASS | 4,730,880 | 4,194,304 |
+
+The first fault missed the resident threshold by 782,336 bytes. The same
+workload passed in the reverse order. No case was retried. The sample is too
+small to isolate an order effect. The four controls had no retention readings,
+so the cohort cannot estimate false positives on benign retention.
+
+| Descriptive measure | Observed | Wilson 95% interval |
+| --- | ---: | ---: |
+| Gate recall | 3/4 | 30.1% to 95.4% |
+| Gate precision | 3/3 | 43.9% to 100% |
+| Control refusal | 4/4 | 51.0% to 100% |
+
+These intervals describe repeated simulator runs subject to shared lab
+conditions. Median times from the first probe to Gate evaluation were
+33,558 ms for controls and 33,609.5 ms for faults. They include the fixed
+export wait. No provider calls were made. Infrastructure cost was unmeasured.
+These data do not measure Top-1 accuracy, recovery, or a change in recall.
+
+### Reproduction
+
+Run `python -m pytest --no-cov tests/unit/test_resident_cohort.py` to
+recalculate the committed score. The full replay test requires the private
+archive. With that archive, run the following from the repository root.
+
+```powershell
+python -m evaluation.score_resident_cohort artifacts/recall-dev/63387b2eda5343b6ae2b28da269047c0 --verify evaluation/recall_development/resident-v1.json
+```
+
+Replay checks all 24 references at each decision's original UTC time,
+including the call events, ownership, artifact integrity, outcome and
+refusal reasons. The published report binds each pair to its local files
+by digest. Raw telemetry stays outside Git. To collect a new development
+cohort in the isolated simulator, run `python -m evaluation.run_resident_cohort`.
+It recreates the order container and writes a new directory. Score that
+directory without `--verify`. Stop on an unverified cleanup. Missing fault
+observations count against recall and missing controls earn no refusal credit.
+
+Next, exercise benign retention with observed allocations and releases
+before freezing a disjoint confirmation. Do not tune on confirmation data.

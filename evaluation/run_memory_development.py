@@ -57,7 +57,9 @@ def _checkout(client: httpx.Client, sku: str) -> int:
     ).status_code
 
 
-def _probe(root: Path, client: httpx.Client, resident: bool = False) -> dict[str, Any]:
+def _probe(
+    root: Path, client: httpx.Client, resident: bool = False, requests: int = 6
+) -> dict[str, Any]:
     incident = IncidentId("dev-" + uuid4().hex)
     directory = root / incident.value
     directory.mkdir()
@@ -82,7 +84,7 @@ def _probe(root: Path, client: httpx.Client, resident: bool = False) -> dict[str
             )
         )
     start = datetime.now(UTC)
-    statuses = [_checkout(client, f"dev-{i}") for i in range(6)]
+    statuses = [_checkout(client, f"dev-{i}") for i in range(requests)]
     # Tempo uses integer seconds. Include the final checkout and allow OTLP export.
     time.sleep(2)
     end = datetime.now(UTC)
@@ -136,7 +138,11 @@ def _probe(root: Path, client: httpx.Client, resident: bool = False) -> dict[str
     }
 
 
-def capture(root: Path, *, resident: bool = False) -> dict[str, Any]:
+def capture(
+    root: Path, *, resident: bool = False, requests: int = 6, fault_first: bool = False
+) -> dict[str, Any]:
+    if type(requests) is not int or requests not in (5, 6):
+        raise ValueError("invalid workload")
     if (ROOT / RUNTIME_DIRECTORY / STATE_FILENAME).exists() or deployment_observation("order").get(
         "version"
     ) != "1.0.0":
@@ -145,7 +151,9 @@ def capture(root: Path, *, resident: bool = False) -> dict[str, Any]:
     env = {**os.environ, **ENVIRONMENT}
     run = "run-" + uuid4().hex[:12]
     report: dict[str, Any] = {
-        "schema": "memory-development/1.2.0",
+        "schema": "memory-development/1.3.0",
+        "requests": requests,
+        "fault_first": fault_first,
         "hypothesis": "process-retention-v1" if resident else "memory-retention",
         "export_wait_seconds": 30,
         "run": run,
@@ -154,14 +162,15 @@ def capture(root: Path, *, resident: bool = False) -> dict[str, Any]:
     try:
         with httpx.Client(base_url=_gateway(), timeout=10, trust_env=False) as client:
             client.get("/healthz").raise_for_status()
-            report["control"] = _probe(root, client, resident)
+            if not fault_first:
+                report["control"] = _probe(root, client, resident, requests)
             try:
                 if inject("memory-leak", run_id=run, root=ROOT, environment=env) != 0:
                     raise RuntimeError("injection failed")
                 wait_target("order", env)
                 if deployment_observation("order").get("version") != "2.0.0":
                     raise RuntimeError("fault version unavailable")
-                report["fault"] = _probe(root, client, resident)
+                report["fault"] = _probe(root, client, resident, requests)
             finally:
                 report["cleanup_exit"] = clean(run_id=run, root=ROOT, environment=env)
                 if report["cleanup_exit"] != 0:
@@ -171,6 +180,8 @@ def capture(root: Path, *, resident: bool = False) -> dict[str, Any]:
                 report["after_cleanup"] = _checkout(client, "dev-clean")
                 if report["restored_version"] != "1.0.0" or report["after_cleanup"] != 200:
                     raise RuntimeError("baseline restoration failed")
+            if fault_first:
+                report["control"] = _probe(root, client, resident, requests)
     except Exception as exc:
         report["failure"] = type(exc).__name__
         raise

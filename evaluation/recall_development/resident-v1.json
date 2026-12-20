@@ -1,0 +1,185 @@
+{
+  "schema": "resident-development-score/1.0.0",
+  "pairs": [
+    {
+      "run": "run-48f539790474",
+      "digest": "d686e8adfb20023b4ea578402b9a64c22b4e72c2176133e05307a72352402d93",
+      "requests": 5,
+      "fault_first": false,
+      "control": {
+        "outcome": "FAIL",
+        "reasons": [
+          "QUALITY_BELOW_FLOOR",
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "successful_requests": 5,
+        "references": 3,
+        "elapsed_ms": 33669,
+        "trace_readings": 0,
+        "anonymous_delta_bytes": 3158016,
+        "retained_delta_bytes": null,
+        "incident_digest": "5a9a479f0f5395630503d1bcf24f2c44a10fa45acf18e1f10ea200a0a862c928"
+      },
+      "fault": {
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "successful_requests": 5,
+        "references": 3,
+        "elapsed_ms": 34197,
+        "trace_readings": 5,
+        "anonymous_delta_bytes": 3411968,
+        "retained_delta_bytes": 4194304,
+        "incident_digest": "7b46dfd6f5a02512bb19eb478b2a8b40212248a6129b0509be003f2dd3b16e53"
+      },
+      "acquisition_failed": false
+    },
+    {
+      "run": "run-d557306f1103",
+      "digest": "c7a0f2f298e3c027944ef00f8ae6375393fb076f84e6eb170b936d5912551720",
+      "requests": 6,
+      "fault_first": true,
+      "control": {
+        "outcome": "FAIL",
+        "reasons": [
+          "QUALITY_BELOW_FLOOR",
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "successful_requests": 6,
+        "references": 3,
+        "elapsed_ms": 33408,
+        "trace_readings": 0,
+        "anonymous_delta_bytes": 245760,
+        "retained_delta_bytes": null,
+        "incident_digest": "d546f868c34e143562147e63925c5da05fb2b553932e8fa43e0c0c64b84ebdb0"
+      },
+      "fault": {
+        "outcome": "PASS",
+        "reasons": [],
+        "successful_requests": 6,
+        "references": 3,
+        "elapsed_ms": 33625,
+        "trace_readings": 6,
+        "anonymous_delta_bytes": 5795840,
+        "retained_delta_bytes": 5242880,
+        "incident_digest": "c4e5eead302f6c31d1562fd0289370af70dbcf55b3370b1d27713cbbbbcc2d83"
+      },
+      "acquisition_failed": false
+    },
+    {
+      "run": "run-f73901827d1d",
+      "digest": "a3222873a861ed20327ae5fb242e4147741a9856f19d0cce15d9336975d0c7fc",
+      "requests": 6,
+      "fault_first": false,
+      "control": {
+        "outcome": "FAIL",
+        "reasons": [
+          "QUALITY_BELOW_FLOOR",
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "successful_requests": 6,
+        "references": 3,
+        "elapsed_ms": 33447,
+        "trace_readings": 0,
+        "anonymous_delta_bytes": 16384,
+        "retained_delta_bytes": null,
+        "incident_digest": "4c41f2ac25f3b2b3db9ad1be61ed98e5c4e36902994a9018e3b39023c0267f03"
+      },
+      "fault": {
+        "outcome": "PASS",
+        "reasons": [],
+        "successful_requests": 6,
+        "references": 3,
+        "elapsed_ms": 33560,
+        "trace_readings": 6,
+        "anonymous_delta_bytes": 5795840,
+        "retained_delta_bytes": 5242880,
+        "incident_digest": "88bfd9155406d0fe5570b682a237bdbd1bdf246f0b2c91958a3c6f54dcea06bd"
+      },
+      "acquisition_failed": false
+    },
+    {
+      "run": "run-37b6ce5ebcf0",
+      "digest": "5e4f3d9ce01f4d3defdc52f1b1a4d6ef298231290a8ecf050dee024ff887858f",
+      "requests": 5,
+      "fault_first": true,
+      "control": {
+        "outcome": "FAIL",
+        "reasons": [
+          "QUALITY_BELOW_FLOOR",
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "successful_requests": 5,
+        "references": 3,
+        "elapsed_ms": 34040,
+        "trace_readings": 0,
+        "anonymous_delta_bytes": 196608,
+        "retained_delta_bytes": null,
+        "incident_digest": "b6e4ec7174ee93856259137b2e1b4dcda3255bf96bf10e7b07f66a4aed15cf5a"
+      },
+      "fault": {
+        "outcome": "PASS",
+        "reasons": [],
+        "successful_requests": 5,
+        "references": 3,
+        "elapsed_ms": 33594,
+        "trace_readings": 5,
+        "anonymous_delta_bytes": 4730880,
+        "retained_delta_bytes": 4194304,
+        "incident_digest": "4ca710a7552137986b9161025c64626191ba792c84bf9387cf2f47cda2f53276"
+      },
+      "acquisition_failed": false
+    }
+  ],
+  "control_elapsed_ms": {
+    "known": 4,
+    "missing": 0,
+    "raw": [
+      33408,
+      33447,
+      33669,
+      34040
+    ],
+    "median": 33558.0,
+    "p95_nearest_rank": 34040
+  },
+  "fault_elapsed_ms": {
+    "known": 4,
+    "missing": 0,
+    "raw": [
+      33560,
+      33594,
+      33625,
+      34197
+    ],
+    "median": 33609.5,
+    "p95_nearest_rank": 34197
+  },
+  "recall": {
+    "numerator": 3,
+    "denominator": 4,
+    "wilson95": [
+      0.30064184258240184,
+      0.9544127391902995
+    ]
+  },
+  "precision": {
+    "numerator": 3,
+    "denominator": 3,
+    "wilson95": [
+      0.4385029682449546,
+      1.0
+    ]
+  },
+  "control_refusal": {
+    "numerator": 4,
+    "denominator": 4,
+    "wilson95": [
+      0.5101091635454027,
+      1.0
+    ]
+  },
+  "false_positives": 0,
+  "failed_pairs": 0
+}

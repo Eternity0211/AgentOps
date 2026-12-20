@@ -69,7 +69,13 @@ def supports(items: tuple[Evidence, ...], capture: _Capture) -> bool:
 async def evaluate_resident(
     store: ExperimentEvidence, principal: Principal
 ) -> EvidenceGateDecision:
-    at = datetime.now(UTC)
+    return await replay_resident(store, principal, datetime.now(UTC))
+
+
+async def replay_resident(
+    store: ExperimentEvidence, principal: Principal, at: datetime
+) -> EvidenceGateDecision:
+    """Replay only archived development artifacts at their original decision time."""
     capture = _Capture(store.storage)
     claim = RootCauseEvidenceClaim(store.incident, "process-retention-v1", tuple(store.records))
     resolution = await resolve_gate_evidence_references(

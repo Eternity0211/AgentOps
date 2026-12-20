@@ -30,6 +30,7 @@ from agentops_incident_commander.domain import (
     TrustClassification,
 )
 from evaluation.memory_evidence import GcPhase, MemoryPattern, MemorySample, assess_memory_series
+from evaluation.recall_telemetry import nanos, request_errors, trace_samples
 
 
 class _Record(BaseModel):
@@ -87,11 +88,17 @@ class _Capture:
 def _supports(trace: Evidence, metric: Evidence, capture: _Capture, service: str) -> bool:
     for item in (trace, metric):
         if (
-            item.normalized_query.as_dict().get("service") != service
-            or item.trust != TrustClassification.DIRECT_OBSERVATION
+            item.trust != TrustClassification.DIRECT_OBSERVATION
             or item.prompt_injection_status != PromptInjectionStatus.NONE
         ):
             return False
+    if "request_spec_encoding" in trace.normalized_query.as_dict():
+        samples = trace_samples(trace, capture.payloads[trace.artifact_id], service)
+        return request_errors(
+            metric, capture.payloads[metric.artifact_id], service
+        ) and chronological(samples, nanos(metric.observed_from), nanos(metric.observed_to))
+    if any(e.normalized_query.as_dict().get("service") != service for e in (trace, metric)):
+        return False
     series = Retention.model_validate_json(capture.payloads[trace.artifact_id])
     impact = Impact.model_validate_json(capture.payloads[metric.artifact_id])
     rows = series.readings
@@ -100,13 +107,6 @@ def _supports(trace: Evidence, metric: Evidence, capture: _Capture, service: str
         and trace.observed_from.timestamp() <= rows[0].unix_second
         and rows[-1].unix_second <= trace.observed_to.timestamp()
         and metric.observed_from.timestamp() <= impact.unix_second <= metric.observed_to.timestamp()
-        and rows[0].phase is None
-        and rows[-1].phase is None
-    ):
-        return False
-    if any(
-        a.unix_second >= b.unix_second or a.allocations > b.allocations or a.releases > b.releases
-        for a, b in pairwise(rows)
     ):
         return False
     samples = tuple(
@@ -122,30 +122,45 @@ def _supports(trace: Evidence, metric: Evidence, capture: _Capture, service: str
         )
         for row in rows
     )
+    return chronological(samples, impact.unix_second * 10**9, impact.unix_second * 10**9)
+
+
+def chronological(rows: tuple[MemorySample, ...], start: int, end: int) -> bool:
+    if (
+        rows[0].gc_phase is not None
+        or rows[-1].gc_phase is not None
+        or any(
+            a.observed_at_unix_nano >= b.observed_at_unix_nano
+            or a.allocation_count > b.allocation_count
+            or a.release_count > b.release_count
+            for a, b in pairwise(rows)
+        )
+    ):
+        return False
     pending = None
     previous = -1
     after = None
     for row in rows:
-        if row.phase is GcPhase.BEFORE:
+        if row.gc_phase is GcPhase.BEFORE:
             if (
                 pending is not None
-                or row.cycle is None
-                or row.cycle <= previous
+                or row.gc_cycle is None
+                or row.gc_cycle <= previous
                 or row.retained_bytes <= rows[0].retained_bytes
             ):
                 return False
-            pending = row.cycle
-        elif row.phase is GcPhase.AFTER:
-            if pending is None or row.cycle != pending:
+            pending = row.gc_cycle
+        elif row.gc_phase is GcPhase.AFTER:
+            if pending is None or row.gc_cycle != pending:
                 return False
             previous, pending = pending, None
             after = row
     return (
         pending is None
         and after is not None
-        and after.unix_second < impact.unix_second <= rows[-1].unix_second
+        and after.observed_at_unix_nano < start <= end <= rows[-1].observed_at_unix_nano
         and rows[-1].retained_bytes > after.retained_bytes
-        and assess_memory_series(samples).pattern is MemoryPattern.SUSTAINED_RETENTION
+        and assess_memory_series(rows).pattern is MemoryPattern.SUSTAINED_RETENTION
     )
 
 
@@ -190,7 +205,7 @@ async def evaluate_memory_claim(
                 service,
             ):
                 return decision
-        except ValueError:
+        except (ValueError, TypeError, KeyError, AttributeError, OverflowError):
             pass  # Invalid normalized telemetry is a material gap.
     incomplete = replace(
         claim, missing_evidence=("Complete retention and post-GC impact required",)

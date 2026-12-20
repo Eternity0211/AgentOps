@@ -514,6 +514,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-a Validate chronological retention and independent request
         impact with the existing resolver and Gate on development fixtures.
         See docs/FC4H_MEMORY_GATE.md for checks and remaining collection work.
+      - [x] FC4h-b Acquire development retention and post-GC 5xx evidence
+        through the read-only Gateway. Verify filesystem resolution, refusal,
+        audit and timeout handling. Live positive cohort remains open.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

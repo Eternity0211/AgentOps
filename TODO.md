@@ -538,6 +538,10 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-i Publish the frozen local resource-retention comparison
         from 671a8e43. Both gates passed 4/4 injected cases and refused 4/4
         controls. No between-rule gain. See docs/FC4H_MEMORY_GATE.md.
+      - [x] FC4h-j Generate and replay a disjoint 30-case synthetic development
+        set covering six fault families and four control strata. Verify matched
+        GC rebound controls, common alerts and label isolation. See
+        [development catalog](docs/FC4H_MEMORY_GATE.md#multi-family-development-catalog).
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

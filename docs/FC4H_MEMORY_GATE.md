@@ -303,3 +303,36 @@ Run `python -m pytest --no-cov tests/unit/test_published_resident_confirmation.p
 to recompute the public metrics and check substitutions. With the original
 private archive present, the same suite also restores the evidence and
 checks every decision at its original timestamp. No test dispatches a fault.
+
+## Multi-family development catalog
+
+FC4h-j pins [30 synthetic development inputs](../evaluation/recall_development/multifamily-v1.json)
+and the SHA-256 of the separate evaluator label file. Regenerate them with
+`evaluation.generate_recall_development.generate(dataset, evaluator)` using
+two new, disjoint Path directories. Only mount the dataset for diagnosis.
+The generator contains scenario logic and belongs outside model execution.
+Exclude this index from future confirmation by checking both IDs and hashes.
+
+The generator reuses the published lab scenario templates without reading
+prior labels or changing the earlier generators. It checks exact IDs and
+input hashes against both lab holdouts and the evidence-strategy development
+set. This excludes exact repeats. Shared templates limit generalization.
+All alerts are identical. Three variants per family cover HTTP failures,
+database pool exhaustion, Redis timeouts, downstream latency, memory retention
+and configuration errors. Controls include normal warmup, missing sources,
+contradictory telemetry and untrusted instructions, each with three variants.
+
+Each memory fault and its rebound control share an initial rise, terminal
+byte count, error count, logs and deployment context. The control releases
+two allocations at GC before growing again. The fault keeps allocations
+through GC and grows further. No retained-after-GC flag supplies the answer.
+The full order trace contains six samples. A summary that drops part of
+the series cannot establish continuous growth.
+
+Run `python -m pytest --no-cov tests/unit/test_multifamily_development.py`.
+The adapter replay checks 540 successful reads and 60 withheld reads.
+The chronological predicate accepts all three sustained fixtures and
+rejects the three rebound fixtures and other complete negatives. This
+exhaustive catalog check exceeds a diagnosis read budget and does not
+measure candidate selection, Gate results, provider cost or recall gains.
+FC4h requires bounded diagnosis and separate independent confirmation.

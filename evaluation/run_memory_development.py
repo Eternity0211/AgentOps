@@ -27,7 +27,7 @@ from evaluation.collect_recall_memory import acquire, collect_memory_evidence
 from evaluation.live_gateway import deployment_observation
 from evaluation.memory_trace_adapter import MemoryTraceAdapter
 from evaluation.resident_adapter import ResidentAdapter
-from evaluation.resident_gate import evaluate_resident
+from evaluation.resident_gate import ResidentRule, evaluate_resident
 from evaluation.run_live_diagnosis import ENVIRONMENT, ROOT, wait_target
 
 
@@ -58,7 +58,11 @@ def _checkout(client: httpx.Client, sku: str) -> int:
 
 
 def _probe(
-    root: Path, client: httpx.Client, resident: bool = False, requests: int = 6
+    root: Path,
+    client: httpx.Client,
+    resident: bool = False,
+    requests: int = 6,
+    rule: ResidentRule = ResidentRule.ORIGINAL,
 ) -> dict[str, Any]:
     incident = IncidentId("dev-" + uuid4().hex)
     directory = root / incident.value
@@ -111,10 +115,10 @@ def _probe(
                 store,
             )
         )
-        decision = asyncio.run(evaluate_resident(store, principal))
+        decision = asyncio.run(evaluate_resident(store, principal, rule=rule))
         journal(
             {
-                "kind": "process-retention-v1",
+                "kind": rule.value,
                 "incident": incident.value,
                 "workflow": workflow.value,
                 "at": decision.evaluated_at.isoformat(),
@@ -139,7 +143,12 @@ def _probe(
 
 
 def capture(
-    root: Path, *, resident: bool = False, requests: int = 6, fault_first: bool = False
+    root: Path,
+    *,
+    resident: bool = False,
+    requests: int = 6,
+    rule: ResidentRule = ResidentRule.ORIGINAL,
+    fault_first: bool = False,
 ) -> dict[str, Any]:
     if type(requests) is not int or requests not in (5, 6):
         raise ValueError("invalid workload")
@@ -154,7 +163,7 @@ def capture(
         "schema": "memory-development/1.3.0",
         "requests": requests,
         "fault_first": fault_first,
-        "hypothesis": "process-retention-v1" if resident else "memory-retention",
+        "hypothesis": rule.value if resident else "memory-retention",
         "export_wait_seconds": 30,
         "run": run,
         "recovery_credit": False,
@@ -163,14 +172,14 @@ def capture(
         with httpx.Client(base_url=_gateway(), timeout=10, trust_env=False) as client:
             client.get("/healthz").raise_for_status()
             if not fault_first:
-                report["control"] = _probe(root, client, resident, requests)
+                report["control"] = _probe(root, client, resident, requests, rule)
             try:
                 if inject("memory-leak", run_id=run, root=ROOT, environment=env) != 0:
                     raise RuntimeError("injection failed")
                 wait_target("order", env)
                 if deployment_observation("order").get("version") != "2.0.0":
                     raise RuntimeError("fault version unavailable")
-                report["fault"] = _probe(root, client, resident, requests)
+                report["fault"] = _probe(root, client, resident, requests, rule)
             finally:
                 report["cleanup_exit"] = clean(run_id=run, root=ROOT, environment=env)
                 if report["cleanup_exit"] != 0:
@@ -181,7 +190,7 @@ def capture(
                 if report["restored_version"] != "1.0.0" or report["after_cleanup"] != 200:
                     raise RuntimeError("baseline restoration failed")
             if fault_first:
-                report["control"] = _probe(root, client, resident, requests)
+                report["control"] = _probe(root, client, resident, requests, rule)
     except Exception as exc:
         report["failure"] = type(exc).__name__
         raise
@@ -195,5 +204,16 @@ if __name__ == "__main__":
     output = ROOT / "artifacts" / "recall-dev" / uuid4().hex
     print(output, flush=True)
     parser = argparse.ArgumentParser()
-    parser.add_argument("--resident", action="store_true")
-    print(json.dumps(capture(output, resident=parser.parse_args().resident)))
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--resident", action="store_true")
+    mode.add_argument("--continuous", action="store_true")
+    args = parser.parse_args()
+    print(
+        json.dumps(
+            capture(
+                output,
+                resident=args.resident or args.continuous,
+                rule=ResidentRule.CONTINUOUS if args.continuous else ResidentRule.ORIGINAL,
+            )
+        )
+    )

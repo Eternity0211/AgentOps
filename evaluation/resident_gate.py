@@ -3,6 +3,8 @@
 import json
 from dataclasses import replace
 from datetime import UTC, datetime, timedelta
+from enum import StrEnum
+from itertools import pairwise
 
 from agentops_incident_commander.application import (
     evaluate_evidence_gate,
@@ -24,6 +26,11 @@ from evaluation.recall_telemetry import _records, trace_samples
 from evaluation.resident_adapter import PROBE, Resident
 
 
+class ResidentRule(StrEnum):
+    ORIGINAL = "process-retention-v1"
+    CONTINUOUS = "process-retention-v2"
+
+
 def _resident(item: Evidence, data: bytes) -> Resident:
     rows = _records(item, data, "order", "metrics")
     if len(rows) != 1 or json.loads(json.loads(data)["provenance"])["probe"] != PROBE:
@@ -31,7 +38,7 @@ def _resident(item: Evidence, data: bytes) -> Resident:
     return Resident.model_validate(rows[0])
 
 
-def supports(items: tuple[Evidence, ...], capture: _Capture) -> bool:
+def supports(items: tuple[Evidence, ...], capture: _Capture, rule: ResidentRule) -> bool:
     if (
         len(items) != 3
         or len({e.lineage.workflow_run_id for e in items}) != 1
@@ -56,6 +63,15 @@ def supports(items: tuple[Evidence, ...], capture: _Capture) -> bool:
     before = _resident(first, capture.payloads[first.artifact_id])
     after = _resident(last, capture.payloads[last.artifact_id])
     readings = trace_samples(trace, capture.payloads[trace.artifact_id], "order")
+    # One allocation per observation in the isolated simulator. A counter
+    # jump can hide a release even when retained bytes never visibly fall.
+    if rule is ResidentRule.CONTINUOUS and any(
+        right.release_count != left.release_count
+        or right.allocation_count != left.allocation_count + 1
+        or right.retained_bytes <= left.retained_bytes
+        for left, right in pairwise(readings)
+    ):
+        return False
     final = readings[-1].observed_at_unix_nano
     delta = readings[-1].retained_bytes - readings[0].retained_bytes
     return (
@@ -67,17 +83,21 @@ def supports(items: tuple[Evidence, ...], capture: _Capture) -> bool:
 
 
 async def evaluate_resident(
-    store: ExperimentEvidence, principal: Principal
+    store: ExperimentEvidence, principal: Principal, *, rule: ResidentRule = ResidentRule.ORIGINAL
 ) -> EvidenceGateDecision:
-    return await replay_resident(store, principal, datetime.now(UTC))
+    return await replay_resident(store, principal, datetime.now(UTC), rule=rule)
 
 
 async def replay_resident(
-    store: ExperimentEvidence, principal: Principal, at: datetime
+    store: ExperimentEvidence,
+    principal: Principal,
+    at: datetime,
+    *,
+    rule: ResidentRule = ResidentRule.ORIGINAL,
 ) -> EvidenceGateDecision:
     """Replay only archived development artifacts at their original decision time."""
     capture = _Capture(store.storage)
-    claim = RootCauseEvidenceClaim(store.incident, "process-retention-v1", tuple(store.records))
+    claim = RootCauseEvidenceClaim(store.incident, rule.value, tuple(store.records))
     resolution = await resolve_gate_evidence_references(
         claim,
         tenant_id=store.tenant,
@@ -87,7 +107,7 @@ async def replay_resident(
         at=at,
     )
     try:
-        supported = not resolution.reasons and supports(resolution.verified_evidence, capture)
+        supported = not resolution.reasons and supports(resolution.verified_evidence, capture, rule)
     except (ValueError, TypeError, AttributeError, KeyError, OverflowError):
         supported = False
     if not supported:

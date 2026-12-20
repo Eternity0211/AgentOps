@@ -190,5 +190,42 @@ It recreates the order container and writes a new directory. Score that
 directory without `--verify`. Stop on an unverified cleanup. Missing fault
 observations count against recall and missing controls earn no refusal credit.
 
-Next, exercise benign retention with observed allocations and releases
-before freezing a disjoint confirmation. Do not tune on confirmation data.
+## Continuous growth controls
+
+The optional `process-retention-v2` rule adds three checks for this bounded
+simulator. Each observation after the first must show one more allocation,
+a strictly larger retained byte count and an unchanged release counter.
+These checks preserve the existing RSS, GC chronology, provenance and Gate
+requirements. A plateau or missing allocation can also occur during a real
+leak, so v2 may sacrifice recall. The original `--resident` mode and the
+published v1 cohort remain unchanged.
+
+Run `python -m pytest --no-cov tests/unit/test_resident_controls.py`.
+The simulator allocates real 4 KiB and 64 KiB chunks and emits OpenTelemetry
+spans in process. Each case has seven operations. The test uses a local
+HTTP fixture for Tempo and a consistently favorable synthetic RSS increase
+of seven chunks to isolate trace checks. Both rules evaluate the same three
+stored references. Each row below was checked at both chunk sizes.
+
+| Operations | v1 | v2 |
+| --- | --- | --- |
+| Seven consecutive allocations | PASS | PASS |
+| Six allocations then release all | FAIL | FAIL |
+| Four allocations, one release, two allocations | FAIL | FAIL |
+| Five allocations then two observations at the cap | PASS | FAIL |
+| Release and rebound with the release span omitted | PASS | FAIL |
+| Seven allocations with the fifth span omitted | PASS | FAIL |
+
+A missing span makes a series incomplete. The last row is a refusal on
+insufficient evidence even though the process kept growing. These fixture
+results do not estimate a production false-positive rate.
+
+With the private archive available, the same test replays v2 against the
+four earlier development pairs. All eight decisions and reference sets
+match v1, including the first fault miss. On 2026-12-20 a fresh isolated
+Docker smoke run, `run-c15371a1756f`, used
+`python -m evaluation.run_memory_development --continuous`. The control
+was refused and the injected case passed. Each referenced three artifacts
+and completed six HTTP 200 checkouts. Cleanup restored version 1.0.0 and
+a successful checkout. The smoke run stays separate from the original
+cohort. No independent confirmation or improvement claim follows from it.

@@ -517,6 +517,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-b Acquire development retention and post-GC 5xx evidence
         through the read-only Gateway. Verify filesystem resolution, refusal,
         audit and timeout handling. Live positive cohort remains open.
+      - [x] FC4h-c Run one local development pair through the Gateway and
+        retain the failed acquisition and false negative. Verify cleanup.
+        See docs/FC4H_MEMORY_GATE.md for the observed truncation and HTTP 200s.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -45,6 +45,41 @@ returned eight spans with no retention readings. The Gate refused for
 missing evidence and insufficient independent sources. No fault was injected.
 
 The local search is capped at eight traces and assumes a single simulator
-instance. It cannot establish full-window coverage. A live paired development
-cohort and a fresh disjoint confirmation remain outstanding. Keep frozen
-classifiers, runtime behavior and published cohorts unchanged.
+instance. It cannot establish full-window coverage.
+
+## Local development pair on 2026-12-20
+
+Run `python -m evaluation.run_memory_development` only against the isolated
+Compose simulator. This creates checkout records and temporarily recreates
+the order container. The harness checks the published loopback gateway,
+requires a baseline version and no active injection, and uses a fresh
+directory under `artifacts/recall-dev`. It records checkout windows, Gateway
+audits, evidence and an evaluator-only summary outside Git. The collector
+sees an opaque incident and the same service for each arm. Cleanup is scoped
+to the injection run ID. A cleanup checkout carries no recovery credit.
+
+The first preflight used the legacy port and stopped before injection.
+In `run-374a2625ce61` the fault trace request raised ToolGatewayError after
+an HTTP error. Cleanup returned zero, version 1.0.0 and HTTP 200. The exact
+HTTP cause was not established. The revised harness extends the window by
+two seconds to avoid equal integer Tempo bounds and waits eight seconds for
+export. It preserves the window before reading telemetry.
+
+Development run `run-8e2b729383ff` produced the following observations.
+
+| Arm | Checkout 200 | Spans retained | Spans dropped | Retention readings | Gate |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Baseline | 6/6 | 25 | 2 | 0 | FAIL |
+| Injected | 6/6 | 21 | 34 | 6 | FAIL |
+
+Allocation counters 1 through 6 included BEFORE at 3 and AFTER at 4.
+Both summaries were truncated. The injected case also fell below the
+quality floor. Neither arm reached the metrics query. The control was
+refused and the injected fault was missed. Cleanup exited zero and restored
+1.0.0 with a successful checkout. These observations establish neither
+recall improvement nor the absence of errors across all requests.
+
+Next, isolate bounded memory attributes at collection before summary
+truncation, account for discarded rows and verify an independent signal
+for successful requests. Keep every existing Gate refusal. A larger
+development cohort and frozen disjoint confirmation remain open.

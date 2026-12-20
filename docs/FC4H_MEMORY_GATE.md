@@ -101,8 +101,40 @@ series. An empty series cannot establish zero errors. Both runs had six
 successful checkouts per arm, zero cleanup exit status, restored version
 1.0.0 and HTTP 200 after cleanup. Both fault cases remain misses.
 
-The local resident memory series belongs to Prometheus itself. The next
-development check needs an independent measurement of the order process,
-bound to its identity and observation window. Preserve the Gate rules and
-keep resource growth separate from claims of user-visible failures.
-A larger development cohort and frozen disjoint confirmation remain open.
+The local resident memory series belongs to Prometheus itself.
+
+## Process retention experiment
+
+Run `python -m evaluation.run_memory_development --resident` in the isolated
+simulator. Omitting the flag retains the HTTP error experiment. The new
+development hypothesis concerns process resource growth only. It gives no
+credit for request impact, attribution to a deployment or recovery.
+
+The fixed read-only `order-rss-anon/1.0.0` query samples Linux RssAnon from
+the single Python child of docker-init in the order container. The caller
+cannot supply code, paths or a process ID. The two Gateway calls bracket
+the checkout window, including the final two-second settling period. A third
+call retrieves memory trace attributes after the export wait. Each call
+has its own immutable artifact, tool audit and reference. The resolver
+checks all three before the standard Gate evaluates the claim.
+
+The development rule requires matching PID namespace, PID and process
+start ticks, one workflow, distinct calls and at most 30 seconds from
+the start of the first probe to the end of the last. The chronological
+retention test still requires continued growth after GC. Anonymous resident
+growth must cover at least the increase between the first and last retained
+byte readings. This conservative threshold can miss growth if unrelated
+memory is freed. Other allocations can also contribute to resident growth.
+
+Local run `run-25fa6e7c243c` on 2026-12-20 produced one development pair.
+
+| Arm | RssAnon change (bytes) | Trace readings | Retained change (bytes) | Gate |
+| --- | ---: | ---: | ---: | --- |
+| Normal | +2,482,176 | 0 | unavailable | FAIL |
+| Injected | +5,853,184 | 6 | +5,242,880 | PASS |
+
+All twelve checkouts returned HTTP 200. Both arms referenced three artifacts.
+Cleanup exited zero, restored 1.0.0 and returned HTTP 200 on the follow-up
+checkout. This is a single development observation with a fixed arm order.
+The HTTP experiment's earlier misses remain recorded. A larger paired cohort
+and frozen disjoint confirmation are still required before claiming gains.

@@ -31,6 +31,7 @@ from evaluation.memory_evidence import GcPhase
 from evaluation.memory_trace_adapter import MemoryTraceAdapter
 from evaluation.recall_memory_gate import chronological, evaluate_memory_claim
 from evaluation.recall_telemetry import nanos, trace_samples
+from evaluation.resident_adapter import ResidentAdapter
 
 
 async def collect_memory_evidence(
@@ -53,50 +54,19 @@ async def collect_memory_evidence(
     async def read(
         tool: str, left: datetime, right: datetime, existing: ExperimentEvidence | None = None
     ) -> ExperimentEvidence:
-        definition = next(d for d in local_definitions() if d.name == tool)
         adapter = MemoryTraceAdapter if tool == "query_traces" else LocalReadAdapter
-        gateway = ToolGateway(
-            ToolRegistry((definition,)),
-            {definition.identity: adapter(tool, left, right, transport=transport)},
-            JournalAudit(journal),
-            audit_id_factory=lambda: "audit-" + uuid4().hex,
-        )
-        call = ToolCallId("call-" + uuid4().hex)
-        response = await gateway.invoke_diagnosis(
-            ToolCallRequest(
-                call,
-                tool,
-                VERSION,
-                incident,
-                workflow,
-                principal,
-                correlation,
-                CausationId(workflow.value),
-                json.dumps({"service": service}, separators=(",", ":")),
-            )
-        )
-        value = response.result()
-        eid = "evidence-" + call.value
-        store = ExperimentEvidence(
+        return await acquire(
             root,
-            incident.value,
-            [{"id": eid, "source": value["source"], "summary": value["summary"]}],
-            observed_from=as_utc(left),
-            observed_to=as_utc(right),
-            provenance_by_id={
-                eid: {
-                    **json.loads(value["provenance"]),
-                    "call_id": call.value,
-                    "records_seen": value["records_seen"],
-                }
-            },
-            existing=existing,
-            tenant=principal.tenant_id.value,
-            workflow=workflow.value,
+            incident,
+            principal,
+            service,
+            workflow,
+            correlation,
+            journal,
+            tool,
+            adapter(tool, left, right, transport=transport),
+            existing,
         )
-        if EvidenceId(eid) not in store.records:
-            raise ValueError("telemetry refused by evidence inspection")
-        return store
 
     store = await read("query_traces", start, end)
     trace = next(iter(store.records.values()))
@@ -146,3 +116,70 @@ async def collect_memory_evidence(
         }
     )
     return decision
+
+
+async def acquire(
+    root: Path,
+    incident: IncidentId,
+    principal: Principal,
+    service: str,
+    workflow: WorkflowRunId,
+    correlation: CorrelationId,
+    journal: Callable[[dict[str, Any]], None],
+    tool: str,
+    adapter: LocalReadAdapter | ResidentAdapter,
+    existing: ExperimentEvidence | None = None,
+) -> ExperimentEvidence:
+    expected = "query_metrics" if isinstance(adapter, ResidentAdapter) else adapter.tool
+    if tool != expected or tool not in {"query_metrics", "query_traces"}:
+        raise ValueError("unexpected acquisition tool")
+    definition = next(d for d in local_definitions() if d.name == tool)
+
+    gateway = ToolGateway(
+        ToolRegistry((definition,)),
+        {definition.identity: adapter},
+        JournalAudit(journal),
+        audit_id_factory=lambda: "audit-" + uuid4().hex,
+    )
+    call = ToolCallId("call-" + uuid4().hex)
+    response = await gateway.invoke_diagnosis(
+        ToolCallRequest(
+            call,
+            tool,
+            VERSION,
+            incident,
+            workflow,
+            principal,
+            correlation,
+            CausationId(workflow.value),
+            json.dumps({"service": service}, separators=(",", ":")),
+        )
+    )
+    value = response.result()
+    spec = json.loads(value["provenance"])
+    if isinstance(adapter, ResidentAdapter):
+        left = datetime.fromisoformat(spec["window_start"])
+        right = datetime.fromisoformat(spec["window_end"])
+    else:
+        left, right = adapter.start, adapter.end
+    eid = "evidence-" + call.value
+    store = ExperimentEvidence(
+        root,
+        incident.value,
+        [{"id": eid, "source": value["source"], "summary": value["summary"]}],
+        observed_from=as_utc(left),
+        observed_to=as_utc(right),
+        provenance_by_id={
+            eid: {
+                **spec,
+                "call_id": call.value,
+                "records_seen": value["records_seen"],
+            }
+        },
+        existing=existing,
+        tenant=principal.tenant_id.value,
+        workflow=workflow.value,
+    )
+    if EvidenceId(eid) not in store.records:
+        raise ValueError("telemetry refused by evidence inspection")
+    return store

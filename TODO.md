@@ -523,6 +523,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-d Project memory fields before trace summary sizing and
         verify acquisition on local pairs. Keep the export miss and the
         empty post-GC metric window in docs/FC4H_MEMORY_GATE.md.
+      - [x] FC4h-e Bind anonymous resident growth to a single order process
+        and the GC trace window. Check one local development pair and refusal
+        cases. This tests resource retention only. See docs/FC4H_MEMORY_GATE.md.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

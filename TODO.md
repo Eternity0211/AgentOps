@@ -535,6 +535,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-h Freeze the single-use local retention comparison in
         evaluation/recall_confirmation/v1/plan.json. Test source and image
         drift, sample reuse, paired losses and incomplete runs before dispatch.
+      - [x] FC4h-i Publish the frozen local resource-retention comparison
+        from 671a8e43. Both gates passed 4/4 injected cases and refused 4/4
+        controls. No between-rule gain. See docs/FC4H_MEMORY_GATE.md.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

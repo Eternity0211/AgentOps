@@ -253,8 +253,7 @@ incident. The first and last metrics bracket the checkout window. Tempo
 reads are delayed by 30 seconds for export. Each pair recreates the
 simulator order container. Run only on the isolated Compose simulator.
 
-After the freeze is pushed, dispatch once with
-`python -m evaluation.resident_confirmation dispatch`. For offline replay
+Dispatch ran once after the freeze was pushed. The cohort is closed. For offline replay
 use `python -m evaluation.resident_confirmation verify`. The verifier checks
 the plan, original v1 audit and artifact integrity, rejects development ID
 reuse and observations predating dispatch, then runs both rules against the
@@ -270,3 +269,37 @@ includes the export delay and ends at the original decision. No model calls,
 execution authority, recovery credit or provider charges are involved.
 Top-k diagnosis, separate end-to-end latency, actual infrastructure cost and
 the wider multi-family comparison remain unmeasured by this protocol.
+
+## Independent retention check results
+
+Commit `671a8e43` was pushed before dispatch. The [published comparison](../evaluation/recall_confirmation/v1/result.json)
+retains all four new pairs and both sets of decisions. All eight incidents
+postdate dispatch and have distinct identifiers from the development cohort.
+Both rules resolved the same three references per incident, 24 in total.
+All 44 workload checkouts succeeded. No acquisition failed or required
+replacement. Each cleanup restored version 1.0.0 with HTTP 200.
+
+| Outcome | Original | Continuous | Wilson 95% interval for each |
+| --- | ---: | ---: | ---: |
+| Fault recall | 4/4 | 4/4 | 51.0% to 100% |
+| Precision | 4/4 | 4/4 | 51.0% to 100% |
+| Control refusal | 4/4 | 4/4 | 51.0% to 100% |
+
+No v1 fault pass was lost and no control was accepted by v2. Both paired
+changes were zero percentage points. All 256 resamples also gave zero
+because every pair tied. This degenerate interval cannot establish
+equivalence or exclude a regression in another workload. Normal controls
+had zero retention readings. Only the development fixtures tested benign
+plateaus and hidden releases. The earlier development miss remains recorded
+separately. Comparing 3/4 on development with 4/4 here would confound rule
+and cohort changes.
+
+Shared capture medians were 33,347 ms for controls and 33,457.5 ms for
+faults, including the export delay. The experiment invoked no models.
+There is no measured Top-1 effect, provider latency difference, infrastructure
+bill or recovery benefit. FC4h still requires broader diagnosis confirmation.
+
+Run `python -m pytest --no-cov tests/unit/test_published_resident_confirmation.py`
+to recompute the public metrics and check substitutions. With the original
+private archive present, the same suite also restores the evidence and
+checks every decision at its original timestamp. No test dispatches a fault.

@@ -155,3 +155,116 @@ def test_private_file_cli(
     assert "private-marker" not in captured.err and not captured.out
     with pytest.raises(ValueError):
         checked(export, "0" * 64)
+
+
+@pytest.mark.parametrize("name", [BENCH, LAB])
+def test_archive_cost_denominators(name: str) -> None:
+    from evaluation.compare_billing import compare_costs
+
+    report = compare_costs(name)
+    published = json.loads((ROOT / f"evaluation/billing/v1/{name}-denominators.json").read_bytes())
+    assert {k: report[k] for k in ("run", "archive_sha256", "task", "denominators")} == published
+    assert all(
+        value is None
+        for group in report["primary"]["amounts_nanousd"].values()
+        for value in group.values()
+    )
+    if name == LAB:
+        assert report["denominators"]["rules-only"] == dict(
+            attempt=160, valid_output=150, correct_top1=0, safe_recovery=None
+        )
+        assert report["denominators"]["controlled-graph"]["correct_top1"] == 47
+    else:
+        assert report["task"] == "service_localization"
+        assert report["denominators"]["candidate"]["correct_top1"] == 75
+
+
+def test_private_allocation_costs_and_deltas(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from evaluation.compare_billing import Allocation, ArmAllocation, Scenario, compare_costs
+    from evaluation.compare_billing import main as compare_main
+
+    inv = synthetic(BENCH, census(BENCH))
+    baseline = ArmAllocation(arm="baseline", infrastructure_nanousd=90, labor_seconds=0)
+    candidate = ArmAllocation(arm="candidate", infrastructure_nanousd=180, labor_seconds=90)
+    primary = Scenario(
+        allocation_rule_sha256="a" * 64,
+        labor_rate_nanousd_per_hour=3600,
+        arms=(candidate, baseline),
+    )
+    alternate = primary.model_copy(update={"labor_rate_nanousd_per_hour": 7200})
+    allocation = Allocation(
+        schema_version="fc8-allocation/1.0.0",
+        scope=inv.scope,
+        infrastructure_receipt_sha256="d" * 64,
+        labor_decision_sha256="e" * 64,
+        infrastructure_pool_nanousd=270,
+        primary=primary,
+        alternatives=(alternate,),
+    )
+    report = compare_costs(BENCH, inv.scope, inv, allocation)
+    units = report["primary"]["unit_nanousd"]
+    assert units["candidate"]["attempt"]["labor"] == "1"
+    assert units["candidate"]["correct_top1"]["labor"] == "1.2"
+    assert units["candidate"]["safe_recovery"]["total"] is None
+    assert (
+        report["sensitivity_scenarios"][0]["unit_nanousd"]["candidate"]["attempt"]["labor"] == "2"
+    )
+    diff = report["primary"]["differences"]["baseline-to-candidate"]["attempt"]
+    assert diff["labor"] == {"absolute_nanousd": "1", "relative_fraction": None}
+    assert diff["infrastructure"] == {"absolute_nanousd": "1", "relative_fraction": "1"}
+    assert (
+        sum(int(group["total"]) for group in report["primary"]["amounts_nanousd"].values())
+        == inv.total_nanousd + 270 + 90
+    )
+    for partial in (
+        compare_costs(BENCH, inv.scope, allocation=allocation),
+        compare_costs(BENCH, inv.scope, inv),
+    ):
+        assert partial["primary"]["unit_nanousd"]["candidate"]["attempt"]["total"] is None
+    args = ["compare", BENCH]
+    for key, obj in (("invoice", inv), ("scope", inv.scope), ("allocation", allocation)):
+        path = tmp_path / f"{key}.json"
+        path.write_text(obj.model_dump_json())
+        args.extend(["--" + key, str(path)])
+    monkeypatch.setattr(sys, "argv", args)
+    compare_main()
+    assert json.loads(capsys.readouterr().out) == report
+    for change in (
+        {"scope": inv.scope.model_copy(update={"account_sha256": "b" * 64})},
+        {"infrastructure_pool_nanousd": 269},
+        {"primary": primary.model_copy(update={"arms": (baseline, baseline, candidate)})},
+        {"alternatives": (primary.model_copy(update={"arms": (candidate,)}),)},
+    ):
+        with pytest.raises(ValueError):
+            compare_costs(BENCH, inv.scope, inv, allocation.model_copy(update=change))
+
+
+def test_zero_success_and_unresolved_provider_cost() -> None:
+    from evaluation.compare_billing import Allocation, ArmAllocation, Scenario, compare_costs
+
+    inv = synthetic(LAB, census(LAB))
+    primary = Scenario(
+        allocation_rule_sha256="1" * 64,
+        labor_rate_nanousd_per_hour=1,
+        arms=tuple(
+            ArmAllocation(arm=arm, infrastructure_nanousd=1, labor_seconds=1)
+            for arm in ("rules-only", "single-agent", "controlled-graph")
+        ),
+    )
+    allocation = Allocation(
+        schema_version="fc8-allocation/1.0.0",
+        scope=inv.scope,
+        infrastructure_receipt_sha256="2" * 64,
+        labor_decision_sha256="3" * 64,
+        infrastructure_pool_nanousd=3,
+        primary=primary,
+        alternatives=(),
+    )
+    report = compare_costs(LAB, inv.scope, inv, allocation)
+    assert report["statement"]["unmatched_lines"] == 66
+    units = report["primary"]["unit_nanousd"]
+    assert units["rules-only"]["correct_top1"]["infrastructure"] is None
+    assert units["rules-only"]["valid_output"]["infrastructure"] is not None
+    assert all(row["attempt"]["total"] is None for row in units.values())

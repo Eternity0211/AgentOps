@@ -1,0 +1,25 @@
+{
+  "run": "confirmation-v2",
+  "archive_sha256": "b2591cd04f8f3ecae3f2d7fdd1e84d4b81db833f156ca776dff97eca9089206c",
+  "task": "diagnosis",
+  "denominators": {
+    "rules-only": {
+      "attempt": 160,
+      "valid_output": 150,
+      "correct_top1": 0,
+      "safe_recovery": null
+    },
+    "single-agent": {
+      "attempt": 160,
+      "valid_output": 160,
+      "correct_top1": 14,
+      "safe_recovery": null
+    },
+    "controlled-graph": {
+      "attempt": 160,
+      "valid_output": 160,
+      "correct_top1": 47,
+      "safe_recovery": null
+    }
+  }
+}

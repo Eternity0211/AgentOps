@@ -1,0 +1,19 @@
+{
+  "run": "rcaeval-v2",
+  "archive_sha256": "0070f22cac83e679d40f4f041f3104cc7eb63c931998e100695739f9ef1abbed",
+  "task": "service_localization",
+  "denominators": {
+    "baseline": {
+      "attempt": 90,
+      "valid_output": 90,
+      "correct_top1": 66,
+      "safe_recovery": null
+    },
+    "candidate": {
+      "attempt": 90,
+      "valid_output": 90,
+      "correct_top1": 75,
+      "safe_recovery": null
+    }
+  }
+}

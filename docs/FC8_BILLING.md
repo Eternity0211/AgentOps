@@ -77,3 +77,58 @@ FC8 also requires an authorized allocation of shared infrastructure,
 a labor-rate decision, outcome denominators, paired costs and uncertainty.
 The rules arm has no provider calls. Its total cost is unknown. This step
 does not change frozen reports or authorize new provider requests.
+
+## Unit costs and allocation scenarios
+
+The offline comparison reads only the hash-verified aggregate scores and
+the call census. The [lab counts](../evaluation/billing/v1/confirmation-v2-denominators.json)
+include 120 faults and 40 controls per arm. The [RCAEval counts](../evaluation/billing/v1/rcaeval-v2-denominators.json)
+measure service localization. Compare arms within each experiment.
+
+| Arm | Attempts | Valid outputs | Correct Top-1 |
+| --- | ---: | ---: | ---: |
+| Lab rules | 160 | 150 | 0 |
+| Lab single agent | 160 | 160 | 14 |
+| Lab controlled graph | 160 | 160 | 47 |
+| RCAEval baseline | 90 | 90 | 66 |
+| RCAEval candidate | 90 | 90 | 75 |
+
+The numerator includes the entire arm's expense, including failures and
+controls. The valid-output count follows the published scorer and includes
+valid abstentions. Correct Top-1 excludes safe abstentions. A zero denominator
+makes a unit cost undefined. Neither experiment measured safe recovery.
+
+Run `python -m evaluation.compare_billing confirmation-v2` or
+`python -m evaluation.compare_billing rcaeval-v2` to inspect missingness.
+With authorized private inputs use the corresponding run name and paths.
+
+```powershell
+python -m evaluation.compare_billing rcaeval-v2 --scope $ScopePath --invoice $InvoicePath --allocation $AllocationPath
+```
+
+Either private source can be omitted. The separate scope file is required
+when either source is supplied. The allocation JSON must include these fields.
+
+* Set `schema_version` to `fc8-allocation/1.0.0` and supply the matching
+  `scope`, `infrastructure_receipt_sha256`, `labor_decision_sha256` and
+  `infrastructure_pool_nanousd` for this experiment only.
+* Supply one `primary` object and an `alternatives` array, empty if no
+  alternatives are authorized. Each contains `allocation_rule_sha256`,
+  `labor_rate_nanousd_per_hour` and `arms`.
+* Each entry in `arms` contains `arm` using the exact denominator file key,
+  `infrastructure_nanousd` and `labor_seconds`. Every arm must appear once.
+  Infrastructure amounts must sum to the same measured pool in each scenario.
+  Labor is the declared rate times supplied seconds divided by 3,600. This
+  version supports one blended hourly rate per scenario. Zeros must be explicit.
+
+The comparison uses rational arithmetic before rendering decimal strings at
+18 significant digits. Differences subtract the first arm from the second.
+A relative fraction divides by the first arm and is undefined for a zero
+baseline. Each total requires all three components. The rules-only arm's
+absent provider charge stays unknown. An invoice mismatch suppresses full
+model costs even if infrastructure and labor have been reconciled.
+
+The public files contain denominators only. Alternative allocation scenarios
+express sensitivity to assumptions. Aggregate totals cannot identify paired
+sampling uncertainty. Those intervals require linked incident-level charges
+and outcomes, so `paired_confidence_intervals` remains null.

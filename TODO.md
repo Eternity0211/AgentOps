@@ -786,6 +786,11 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     and implement conservative request-to-invoice joins. See docs/FC8_BILLING.md.
     Acceptance covers archive integrity, ambiguous calls, amount conservation,
     failed requests and missing-input nulls. Actual billing remains open.
+  - [x] FC8b Bind five arms to frozen attempt, valid and Top-1 denominators.
+    Compute component and total unit costs, absolute and relative differences
+    and allocation sensitivity on supplied inputs. Test conservation, scope,
+    incomplete joins, zero baselines and missing recovery outcomes.
+    Actual allocation and paired statistical intervals remain outstanding.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

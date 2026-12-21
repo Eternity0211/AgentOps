@@ -826,6 +826,10 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     and allocation sensitivity on supplied inputs. Test conservation, scope,
     incomplete joins, zero baselines and missing recovery outcomes.
     Actual allocation and paired statistical intervals remain outstanding.
+  - [x] FC8c Verify 90 paired RCAEval outcomes against 180 archived requests.
+    Enable provider cost intervals per attempt and valid output only on a
+    complete private join. See [paired billing](docs/FC8_BILLING.md#rcaeval-paired-provider-cost).
+    Actual charges, full-cost intervals and recovery remain unavailable.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

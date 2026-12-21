@@ -132,3 +132,37 @@ The public files contain denominators only. Alternative allocation scenarios
 express sensitivity to assumptions. Aggregate totals cannot identify paired
 sampling uncertainty. Those intervals require linked incident-level charges
 and outcomes, so `paired_confidence_intervals` remains null.
+
+## RCAEval paired provider cost
+
+Run `python -m scripts.paired_provider_cost` from the repository root to
+verify the pinned holdout index, archive manifest, per-case results and
+request journals. Each of 90 cases has one successful model call per arm.
+All 180 usage keys are unique. Both arms returned 90 valid outputs, so
+provider cost per attempted case and per valid output coincide here.
+No authorized invoice was available during verification.
+
+For private use supply the same independently reviewed scope and line
+export as the aggregate comparison.
+
+```powershell
+python -m scripts.paired_provider_cost --scope $ScopePath --invoice $InvoicePath
+```
+
+The [offline report](../scripts/paired_provider_cost.py) requires a unique
+join for every request, zero unmatched invoice lines and conservation of
+both arm totals. It matches by request hash and both token counts, then
+pairs by case ID. It emits only aggregate statistics. Any incomplete join
+leaves the comparison null. Keep the report and inputs private.
+
+The effect is the difference in arithmetic mean charges, candidate minus
+baseline, in nanodollars. A zero baseline leaves the relative fraction
+undefined. Resample whole paired differences 10,000 times with seed
+20261222. Use order statistics 250 and 9750 for a descriptive 95% interval.
+The exact two-sided sign test excludes ties and tests directional balance,
+not the size of the mean difference. Related cases can reduce effective
+sample size. This interval concerns variability across sampled cases,
+not uncertainty in the invoiced total. Per-correct intervals need case-level
+correctness links. Total costs need linked infrastructure and labor data.
+Recovery was not measured. The synthetic charges in
+`tests/unit/test_paired_provider_cost.py` serve only to test the join.

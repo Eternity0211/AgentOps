@@ -550,6 +550,10 @@ measurement shows no need; closing it does not mean implementing it.
         normalized observation disjointness against 377 prior snapshots.
         See [input freeze](docs/FC4H_MEMORY_GATE.md#multi-family-confirmation-inputs).
         Protocol freeze, authorization and execution are still pending.
+      - [x] FC4h-m Implement per-candidate Gate auditing for the two model
+        arms and verify budgets, failed calls and citation repair on development
+        inputs. See [model interface](docs/FC4H_MEMORY_GATE.md#model-arm-audit).
+        No provider dispatch. Aggregate protocol and scoring remain open.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

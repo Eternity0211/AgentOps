@@ -427,3 +427,40 @@ runtime, scorer, preflight, model settings, budgets, interleaving, failure
 rules and analysis thresholds in a committed protocol and obtain separate
 spending authorization. The confirmed-history arm still needs authorized
 data. The earlier RCAEval authorization does not cover this cohort.
+
+## Model arm audit
+
+The [per-case model interface](../evaluation/recall_model_arm.py) runs
+single-pass or controlled-graph investigation against a hash-verified
+snapshot. Both use the public cause taxonomy, structured profile 1.12,
+GC-aware causal scope, the same read catalog and a clock fixed one second
+after capture. The graph can replan once. Each arm has ceilings of 12
+reads, four logical calls and six physical requests including repairs.
+The provider adapter restricts each context to 32,768 encoded bytes and
+requests at most 2,048 output tokens. Two model arms over 200 instances
+give a conservative ceiling of 2,400 requests. This arithmetic does not
+grant authority to spend. It excludes the blocked history arm.
+
+Each new arm directory holds read-only Evidence artifacts, an append-only
+journal and an exclusive result file. The journal records validated report
+hashes and candidate references before the next workflow transition. The
+result reconstructs every completed report's Gate decisions against stored
+Evidence at the fixed clock, checking the final round against the workflow.
+Score the final candidate and its own decision together. A provisional
+candidate or a pass on a different candidate cannot supply correct Gate
+credit. A workflow failure retains the journal and failed outcome. Do not
+redispatch an occupied directory. Duration covers investigation through
+the final route, excluding the successful post-run audit.
+
+Unknown-reference responses remain counted even after repair or handoff.
+Missing usage yields null estimates. The existing evaluation convention
+uses 300 and 1,200 nanodollars per input and output token respectively.
+These are comparison estimates. Mock wire values have no billing meaning.
+Require separate archive, transport and protocol checks before scoring.
+
+Run `python -m pytest --no-cov tests/unit/test_recall_model_arm.py`.
+Tests use the development template with a mock HTTP transport and exercise
+both routes, refusal, tampering, duplicate dispatch, budget checks, timeout
+and repeated fabricated references. No frozen confirmation case has been
+diagnosed. A batch runner, independent scorer, source-bound protocol and
+spending approval are still required before provider calls.

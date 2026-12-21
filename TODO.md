@@ -558,6 +558,10 @@ measurement shows no need; closing it does not mean implementing it.
         batch. Verify zero redispatch after interruption, archive checks and
         exclusive execution. See [batch replay](docs/FC4H_MEMORY_GATE.md#ordered-batch-replay).
         Scoring, protocol freeze and separate spending approval remain open.
+      - [x] FC4h-o Score paired arms after checking batch completeness,
+        journals and report bindings. Test correct-rank Gate attribution,
+        failure denominators, missing resources and variant-block intervals.
+        See [offline scoring](docs/FC4H_MEMORY_GATE.md#paired-recall-scoring).
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

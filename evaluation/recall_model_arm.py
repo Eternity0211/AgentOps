@@ -68,6 +68,7 @@ class Recorder(ComparisonModel):
                     "round": len(self.reports),
                     "report_hash": fingerprint(result.output.model_dump(mode="json")),
                     "disposition": result.output.disposition.value,
+                    "missing_count": len(result.output.missing_evidence),
                     "candidates": [
                         {
                             "rank": c.rank,
@@ -144,6 +145,7 @@ async def decisions(
             dict(
                 report_hash=fingerprint(report.model_dump(mode="json")),
                 disposition=report.disposition.value,
+                missing_count=len(report.missing_evidence),
                 candidates=candidates,
             )
         )

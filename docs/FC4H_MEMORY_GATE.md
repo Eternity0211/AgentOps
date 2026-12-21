@@ -502,3 +502,49 @@ A second invocation on the same root dispatched zero requests. No provider,
 confirmation inputs or historical records participated. These counts test
 execution and recovery only. Independent scoring and the committed protocol
 remain prerequisites for confirmation.
+
+## Paired recall scoring
+
+The [offline scorer](../evaluation/score_recall_batch.py) accepts the
+pinned index, protocol digest, transport kind and evaluator label digest.
+It verifies the schedule and archive seals, then checks model call journals,
+usage, report hashes, dispositions and per-candidate reference lists before
+opening the label file. It checks label bytes, identity order and the full
+stratum-by-variant grid. Run outside the diagnosis process. The caller must
+bind the expected hashes to the committed protocol. Local journal consistency
+does not establish independent authenticity.
+
+* Top-1 and Top-3 use final candidate ranks over all faults. Gate recall
+  additionally requires the correct first candidate itself to pass. Gate
+  precision uses that same numerator over incidents with any final pass,
+  including controls. Rules have no Gate. Empty denominators stay null.
+* A safe control requires handoff without final candidates or passes.
+  Insufficient evidence also requires an explicit report-level gap.
+  This stricter counter-evidence definition excludes tentative candidates.
+  Failed attempts and terminal schema fallbacks receive no quality credit.
+  Both remain in the attempted-case denominator for validity. Rules
+  validity means successful evaluation. Unsupported counts measure label
+  disagreement per valid result. Unknown-reference response counts include
+  repaired attempts. Unresolved citation counts cover all reported rounds
+  of valid model runs. These signals have different meanings.
+* Resource fields report observed totals, counts, means, medians and nearest
+  rank P95. Mock provider tokens and costs are suppressed. Interrupted
+  resources stay unknown. Mean differences for resources and conditional
+  counts use cases observed in both arms. Precision differences compare
+  each arm's own conditional rates.
+* All three pairwise contrasts use 10,000 common bootstrap draws with seed
+  20261221. Sample complete variant blocks with replacement across all ten
+  strata so matched memory and rebound controls travel together. Report
+  percentile 95% intervals for rates, means and their differences, and
+  counts of defined difference draws. Median and P95 are descriptive.
+  Few blocks or tied outcomes can yield degenerate intervals. These are
+  exploratory intervals without multiplicity correction. No acceptance
+  decision or benefit claim follows from this report alone.
+
+Run `python -m pytest --no-cov tests/unit/test_score_recall_batch.py`.
+A full 90-attempt development replay retains three rules failures and
+reproduces 15/18 versus 18/18 Gate recall and six initial graph refusals.
+Tests also cover a wrong passing rank, missing paired observations and
+tampering before label access. The mock rehearsal leaves all confirmation
+cases untouched. The final protocol must still bind analysis thresholds,
+implementation, inputs, outputs and authorization before paid execution.

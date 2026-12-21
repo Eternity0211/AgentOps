@@ -7,8 +7,10 @@ from typing import Any
 
 import httpx
 import pytest
+from evaluation import recall_batch
 from evaluation.generate_recall_development import generate
 from evaluation.recall_batch import GRAPH, RULES, SINGLE, execute
+from evaluation.recall_model_arm import run_case
 from evaluation.recall_script import respond
 from evaluation.score_recall_batch import audit, compare, measures, score
 
@@ -85,3 +87,47 @@ def test_full_development_score(tmp_path: Path) -> None:
     result_path.write_bytes(b"{}")
     with pytest.raises(ValueError, match="changed arm"):
         score(*args, tmp_path / "absent", pins["labels_sha256"], kind="MOCK")
+
+
+def test_interrupted_and_malformed_batch(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    dataset = tmp_path / "runtime"
+    root = tmp_path / "run"
+    labels = tmp_path / "score" / "labels.json"
+    generate(dataset, labels.parent)
+    pins = json.loads(Path("evaluation/recall_development/multifamily-v1.json").read_bytes())
+    args = dataset, root, pins["index"], "a" * 64
+
+    async def interrupt(*args: Any, **kwargs: Any) -> None:
+        raise InterruptedError
+
+    monkeypatch.setattr(recall_batch, "run_case", interrupt)
+    with pytest.raises(InterruptedError):
+        asyncio.run(
+            execute(*args, key="offline", transport=httpx.MockTransport(respond), request_limit=360)
+        )
+    with pytest.raises(ValueError, match="unfinished"):
+        score(*args, tmp_path / "absent", pins["labels_sha256"], kind="MOCK")
+    monkeypatch.setattr(recall_batch, "run_case", run_case)
+    calls = 0
+
+    def inject(request: httpx.Request) -> httpx.Response:
+        nonlocal calls
+        calls += 1
+        if calls == 1:
+            return httpx.Response(200, json={"usage": None})
+        if calls == 2:
+            raise httpx.ReadTimeout("offline")
+        return respond(request)
+
+    asyncio.run(
+        execute(*args, key="offline", transport=httpx.MockTransport(inject), request_limit=360)
+    )
+    report = score(*args, labels, pins["labels_sha256"], kind="MOCK")
+    assert report["attempts"] == 90
+    assert report["failures"] == {RULES: 3, SINGLE: 1, GRAPH: 2}
+    counts = report["metrics"]["physical"]
+    assert counts[SINGLE]["total"] + counts[GRAPH]["total"] == calls
+    assert counts[SINGLE]["n"] == 29
+    assert report["metrics"]["valid"][SINGLE]["n"] == 30
+    assert report["metrics"]["valid"][GRAPH]["total"] == 28
+    assert not report["primary"]["result"]["cost_latency_gate_passed"]

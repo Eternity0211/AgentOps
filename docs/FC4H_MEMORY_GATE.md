@@ -551,7 +551,7 @@ implementation, inputs, outputs and authorization before paid execution.
 
 ## Confirmation protocol
 
-The [frozen plan](../evaluation/recall_confirmation/protocol-v1.json)
+The [frozen plan](../evaluation/recall_confirmation/protocol-v2.json)
 binds 200 inputs, the six-order schedule, 600 outcomes, source tree,
 dependency lock, scorer, thresholds and one local run directory. Reproduce
 with the protocol commit in a clean checkout. Changes to any Python file
@@ -587,3 +587,22 @@ median latency and estimated cost may exceed single-pass by at most 10
 seconds and USD 0.006. Rules contrasts are descriptive. Audit independent
 safety evidence before making any claim. Publish failures and negative
 results without selective retries or tuning on this cohort.
+
+
+### Pre-dispatch accounting correction
+
+Protocol 1.0.1 supersedes the [original freeze](../evaluation/recall_confirmation/protocol-v1.json)
+before any paid dispatch. The shared adapter emits a duration in its final
+journal callback. A response with null or array usage could escape parsing
+with the original STARTED status still set. The first development probe
+counted two requests for one transport call and the scorer rejected the
+archive. The new recorder treats a terminal callback still marked STARTED
+as a failed call. The exception remains visible, the response stays private
+and missing usage remains unknown. The earlier shared adapter is unchanged.
+
+Tests cover five malformed usage types during planning and diagnosis,
+plus a 90-attempt development schedule with interruption, timeout and null
+usage. The scorer retains failures and observed calls. The original inputs,
+cost assumptions, analysis, arm order and single output root are unchanged.
+Existing prepared inputs can be verified without regeneration. Use only
+the new digest for dispatch with explicit authorization.

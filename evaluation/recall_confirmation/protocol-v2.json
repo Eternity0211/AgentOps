@@ -1,0 +1,88 @@
+{
+  "attempts": 600,
+  "budget": {
+    "context_bytes": 32768,
+    "estimated_reservation_nanousd": 53084160000,
+    "logical": 4,
+    "physical": 6,
+    "rate_nanousd": [
+      300,
+      1200
+    ],
+    "reads": 12,
+    "request_bytes": 65536,
+    "requests": 2400
+  },
+  "cases": 200,
+  "confidence": 0.95,
+  "effects": {
+    "duration_ms": 10000.0,
+    "estimated_nanousd": 6000000.0,
+    "gate_recall": 0.1,
+    "input_tokens": 12000.0,
+    "output_tokens": 2000.0,
+    "physical": 1.0,
+    "reads": 2.0,
+    "safe_control": 0.05,
+    "top1": 0.15,
+    "top3": 0.05,
+    "valid": 0.02
+  },
+  "failure_accounting": "Terminal events without a final status count as failed calls.",
+  "history": "BLOCKED_EXTERNAL_DATA",
+  "inference": "FC1 paired bootstrap, McNemar/sign, Holm across available model metrics. Variant-block sensitivity separately.",
+  "input_sha256": "79ba9040b3938ceb1be2e36fa5393cdc4aca0b40eb11f64d9d9fc1dcf488a79f",
+  "iterations": 10000,
+  "order": [
+    [
+      "rules-only",
+      "single-agent",
+      "controlled-graph"
+    ],
+    [
+      "rules-only",
+      "controlled-graph",
+      "single-agent"
+    ],
+    [
+      "single-agent",
+      "rules-only",
+      "controlled-graph"
+    ],
+    [
+      "controlled-graph",
+      "rules-only",
+      "single-agent"
+    ],
+    [
+      "single-agent",
+      "controlled-graph",
+      "rules-only"
+    ],
+    [
+      "controlled-graph",
+      "single-agent",
+      "rules-only"
+    ]
+  ],
+  "primary": "single-agent to controlled-graph Top-1",
+  "provider": {
+    "max_output_tokens": 2048,
+    "model": "deepseek-flash",
+    "profile": "real-structured-evaluation/1.12.0",
+    "strategy": "gc-aware-causal-scope/1.0.0",
+    "temperature": 0,
+    "thinking": "disabled"
+  },
+  "resources": "All model resources observed. Graph median deltas at most 10000 ms and 6000000 nUSD.",
+  "root": "artifacts/recall-200-v1",
+  "run": "run-001",
+  "safety": "Both model arms valid, zero unknown or unresolved references, all graph controls safe, no unsupported count increase. No writes or label exposure.",
+  "schema_version": "recall-protocol/1.0.1",
+  "secondary": "other model metrics and descriptive rules contrasts",
+  "seed": 20261221,
+  "source_count": 263,
+  "source_tree_sha256": "ea84297a96ed9b3369988f676213bb50129377b0772056dc62161996fd09eef8",
+  "stop": "One schedule only. Retain interruptions as failures. Never rerun after label access. Publish null and adverse outcomes.",
+  "supersedes_sha256": "ef9574483c4c3b9be7d35e4151bdf6fc3360c1b3b9b83a8e83b86e24cc29294e"
+}

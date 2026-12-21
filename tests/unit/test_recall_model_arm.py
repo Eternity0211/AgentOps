@@ -12,6 +12,7 @@ from evaluation.generate_recall_development import ALERT, _observations
 from evaluation.observation_snapshot import write_snapshot
 from evaluation.recall_model_arm import Arm, Recorder, run_case
 from evaluation.recall_script import respond
+from evaluation.score_recall_batch import audit
 from evaluation.structured_model import ModelPurpose, StructuredModelFailure
 
 IDENTITY = "instance-abcdef1234567890"
@@ -120,3 +121,28 @@ def test_model_limits(tmp_path: Path) -> None:
     with pytest.raises(StructuredModelFailure, match="MODEL_CALL_BUDGET_EXHAUSTED"):
         model.invoke(ModelPurpose.PLAN, {})
     assert not model.events
+
+
+@pytest.mark.parametrize("usage", [None, [], {}, False, "invalid"])
+@pytest.mark.parametrize("fail_at", [1, 2])
+def test_bad_usage_retained_once(
+    input_file: tuple[Path, str], tmp_path: Path, usage: object, fail_at: int
+) -> None:
+    count = 0
+
+    def malformed(request: httpx.Request) -> httpx.Response:
+        nonlocal count
+        count += 1
+        if count == fail_at:
+            return httpx.Response(200, json={"usage": usage, "message": "private-marker"})
+        return respond(request)
+
+    result = execute(input_file, tmp_path, "controlled-graph", malformed)
+    assert result["status"] == "FAILED"
+    assert count == result["usage"]["physical"] == fail_at
+    assert result["usage"]["estimated_nanousd"] is None
+    audit(tmp_path, result)
+    raw = (tmp_path / "controlled-graph" / IDENTITY / "events.jsonl").read_text()
+    assert "private-marker" not in raw
+    events = [json.loads(line) for line in raw.splitlines()]
+    assert [e["status"] for e in events if e.get("call_number") == fail_at] == ["STARTED", "FAILED"]

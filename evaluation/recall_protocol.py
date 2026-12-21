@@ -17,7 +17,7 @@ from evaluation.score_recall_batch import EFFECTS, score
 
 ROOT = Path(__file__).resolve().parents[1]
 PIN = ROOT / "evaluation/recall_confirmation/multifamily-v1.json"
-PLAN = PIN.with_name("protocol-v1.json")
+PLAN = PIN.with_name("protocol-v2.json")
 BASE = ROOT / "artifacts/recall-200-v1"
 DATA = BASE / "runtime"
 LABELS = BASE / "evaluator" / "labels.json"
@@ -39,7 +39,9 @@ def contract() -> dict[str, Any]:
         sources.extend(sorted((ROOT / tree).rglob("*.py")))
     files = {p.relative_to(ROOT).as_posix(): sha(p.read_bytes()) for p in sources}
     return dict(
-        schema_version="recall-protocol/1.0.0",
+        schema_version="recall-protocol/1.0.1",
+        supersedes_sha256=sha(PLAN.with_name("protocol-v1.json").read_bytes()),
+        failure_accounting="Terminal events without a final status count as failed calls.",
         input_sha256=sha(PIN.read_bytes()),
         source_tree_sha256=sha(encode(files)),
         source_count=len(files),

@@ -43,6 +43,11 @@ class Recorder(ComparisonModel):
         super().__init__(key, self.record, transport=transport, max_calls=PHYSICAL, profile=PROFILE)
 
     def record(self, event: dict[str, Any]) -> None:
+        # The shared adapter emits duration only from its finally block.
+        # Unexpected response shapes can escape with the original STARTED
+        # status. Preserve the exception and close that same attempt once.
+        if event.get("status") == "STARTED" and "duration_ms" in event:
+            event = {**event, "status": "FAILED", "error_code": "UNCLASSIFIED_CALL_FAILURE"}
         with (self.root / "events.jsonl").open("a", encoding="utf-8") as stream:
             stream.write(json.dumps(event, sort_keys=True) + "\n")
             stream.flush()

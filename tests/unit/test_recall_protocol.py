@@ -16,6 +16,11 @@ def test_protocol_binding(monkeypatch: pytest.MonkeyPatch) -> None:
     assert digest == protocol.sha(raw) and len(pins["index"]) == 200
     budget = json.loads(raw)["budget"]
     assert budget["requests"] == 2400 and budget["estimated_reservation_nanousd"] == 53084160000
+    previous = json.loads(protocol.PLAN.with_name("protocol-v1.json").read_bytes())
+    current = json.loads(raw)
+    for key, value in previous.items():
+        if key not in ("schema_version", "source_tree_sha256"):
+            assert current[key] == value
     monkeypatch.setattr(protocol, "contract", lambda: {"drift": True})
     with pytest.raises(ValueError, match="drift"):
         protocol.verify()

@@ -566,6 +566,10 @@ measurement shows no need; closing it does not mean implementing it.
         reservation and FC1 paired tests in the [protocol](docs/FC4H_MEMORY_GATE.md#confirmation-protocol).
         Require committed bytes, explicit authorization and offline verification.
         Dispatch and scoring remain open.
+      - [x] FC4h-q Correct duplicate STARTED records for malformed usage
+        before provider dispatch. Verify mixed interrupted, malformed and
+        timeout outcomes through scoring. Use the superseding
+        [protocol](docs/FC4H_MEMORY_GATE.md#confirmation-protocol) for authorization.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -1,0 +1,23 @@
+{
+  "schema_version": "recall-billing/1.0.0",
+  "archive_sha256": "977e68c8e39ea5ce888d5bec51c2ffe320d1e1b6ed412a75ebfb8b149e582882",
+  "arms": {
+    "single-agent": {
+      "requests": 421,
+      "failed": 26,
+      "shared_hash": 250,
+      "ambiguous_with_usage": 18,
+      "bounds_nanousd": null,
+      "provider_nanousd": null
+    },
+    "controlled-graph": {
+      "requests": 517,
+      "failed": 47,
+      "shared_hash": 250,
+      "ambiguous_with_usage": 18,
+      "bounds_nanousd": null,
+      "provider_nanousd": null
+    }
+  },
+  "statement": null
+}

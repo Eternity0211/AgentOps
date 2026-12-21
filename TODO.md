@@ -840,6 +840,10 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     Enable provider cost intervals per attempt and valid output only on a
     complete private join. See [paired billing](docs/FC8_BILLING.md#rcaeval-paired-provider-cost).
     Actual charges, full-cost intervals and recovery remain unavailable.
+  - [x] FC8d Reconcile the closed 200-case recall request inventory with
+    the frozen aggregates. Bound ambiguous allocations on complete statements.
+    [Billing audit](docs/FC8_BILLING.md#recall-confirmation-charges) covers
+    938 requests. Invoice amounts and actual costs remain unavailable.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

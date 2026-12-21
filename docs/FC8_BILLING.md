@@ -166,3 +166,40 @@ not uncertainty in the invoiced total. Per-correct intervals need case-level
 correctness links. Total costs need linked infrastructure and labor data.
 Recovery was not measured. The synthetic charges in
 `tests/unit/test_paired_provider_cost.py` serve only to test the join.
+
+## Recall confirmation charges
+
+The [sealed request inventory](../evaluation/recall_confirmation/billing-v2.json)
+covers both model arms in the 200-case recall confirmation. Each of the 400
+model journals was checked against its local archive seal and result. The
+published usage totals and failure counts agree with all 938 terminal calls,
+including 73 invalid responses. The digest binds the protocol and the
+sorted map of relative journal paths to exact file hashes. No labels enter
+this audit.
+
+| Arm | Requests | Invalid responses | Shared request hash | Ambiguous after token counts |
+| --- | ---: | ---: | ---: | ---: |
+| Single | 421 | 26 | 250 | 18 |
+| Graph | 517 | 47 | 250 | 18 |
+
+At most 902 requests have unique request-hash and token-count triples.
+The remaining 36 requests cannot be assigned individually using those
+fields. No invoice has been supplied. Estimated costs remain separate.
+
+With the private archive on the matching checkout, run
+`python -m scripts.recall_billing` to verify the census. Supply
+`--scope $ScopePath --invoice $InvoicePath` for an authorized export using
+the normalized fields above and the inventory's archive digest. The
+reviewer must attest one line per request including any explicit zero
+charge. Keep private amounts and linkage records outside Git.
+
+The [reader](../scripts/recall_billing.py) counts a group of identical
+triples as covered only when request and invoice multiplicities match.
+It leaves all arm bounds unavailable if any group is incomplete or extra.
+Otherwise an arm with n calls in a group could have incurred the n lowest
+or n highest charges. Sum these extrema across groups. With exactly two
+arms, one arm's minimum coincides with the other's maximum. The difference
+uses graph minus single. Report an exact arm amount only if the bounds
+coincide. This may happen with equal charges even when individual links
+remain unknown. These bounds describe attribution ambiguity, not a sampling
+confidence interval. They exclude infrastructure, labor and recovery.

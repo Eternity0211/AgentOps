@@ -203,3 +203,39 @@ uses graph minus single. Report an exact arm amount only if the bounds
 coincide. This may happen with equal charges even when individual links
 remain unknown. These bounds describe attribution ambiguity, not a sampling
 confidence interval. They exclude infrastructure, labor and recovery.
+
+## Paired RCAEval case shares
+
+For the primary allocation, supply an independently reviewed scope and a
+private breakdown alongside the invoice. Keep these inputs outside Git.
+
+```powershell
+python -m scripts.paired_provider_cost --scope $ScopePath --invoice $InvoicePath --case-shares $SharesPath
+```
+
+The breakdown is a JSON object with four required fields.
+
+* `schema_version` is `rcaeval-case-shares/1.0.0`.
+* `source_sha256` identifies the reviewed case-level source document.
+* `allocation` contains the complete FC8 allocation object described above,
+  including the receipt, decision, allocation rule and scope bindings.
+* `shares` holds exactly 180 rows. Each row contains `case_id`, `arm`
+  (`baseline` or `candidate`), `infrastructure_nanousd` and `labor_seconds`.
+  Use nonnegative integers and include explicit zeros. Every archived
+  holdout case must appear once per arm. Each arm must reconcile both
+  amounts to its primary allocation. Input order is immaterial.
+
+Report version 1.1.0 uses the same 10,000 paired bootstrap draws as the
+provider comparison. For each case and arm it adds provider, infrastructure
+and labor before differencing, preserving correlations between costs.
+Labor is carried in units of 1/3,600 nanodollar until display. The field
+`total_cost_ci95` gives the 95% interval for the candidate minus baseline
+mean difference in nanodollars per attempt and per valid output. All 90
+pairs have valid outputs. This interval is conditional on the primary
+allocation rule. Use the aggregate report for alternative allocations.
+
+Omit the invoice to check infrastructure and labor separately. Missing or
+incomplete invoice matches suppress the combined estimate and interval.
+Source digests identify reviewer inputs but cannot establish their truth.
+No private shares or invoices were available for the published run.
+Per-correct intervals and recovery outcomes remain unavailable.

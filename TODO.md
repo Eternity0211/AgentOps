@@ -849,6 +849,10 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     the frozen aggregates. Bound ambiguous allocations on complete statements.
     [Billing audit](docs/FC8_BILLING.md#recall-confirmation-charges) covers
     938 requests. Invoice amounts and actual costs remain unavailable.
+  - [x] FC8e Add [paired full-cost intervals](docs/FC8_BILLING.md#paired-rcaeval-case-shares)
+    per RCAEval attempt and valid output on complete case shares and invoice.
+    Test arm conservation, scope, missing lines and offsetting components.
+    Actual amounts, per-correct intervals and recovery remain unavailable.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

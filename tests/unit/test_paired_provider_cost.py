@@ -1,13 +1,19 @@
 """Paired billing checks use measured calls and synthetic invoice amounts only."""
 
+import hashlib
 import json
 import sys
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
+import pyarrow as pa  # type: ignore[import-untyped]
+import pyarrow.parquet as pq  # type: ignore[import-untyped]
 import pytest
 from evaluation.compare_billing import Allocation, ArmAllocation, Scenario
+from evaluation.fetch_rcaeval import REVISION
+from evaluation.rcaeval_contract import _case_id
 from evaluation.reconcile_billing import ARCHIVES, Invoice, Line, Scope, census
+from scripts import paired_provider_cost as billing
 from scripts.paired_provider_cost import (
     ARMS,
     RUN,
@@ -172,3 +178,85 @@ def test_reject_case_mismatches() -> None:
         PairedAllocation.model_validate_json(
             data.model_copy(update={"shares": data.shares[1:]}).model_dump_json()
         )
+
+
+def test_correct_unit_denominators() -> None:
+    hits = [(1, 0), (0, 1)]
+    assert billing.per_correct([(2, 3)], [(0, 1)], 1) is None
+    result = billing.per_correct([(1, 4), (5, 2)], hits, 2)
+    assert result and result["baseline_nanousd"] == result["candidate_nanousd"] == "3"
+    assert result["delta_ci95_nanousd"] is None
+    with pytest.raises(ValueError):
+        billing.per_correct([(2, 3)], hits, 1)
+    coupled = billing.per_correct([(k, k + 2) for k in range(90)], [(1, 1)] * 90, 2)
+    assert coupled and coupled["delta_ci95_nanousd"] == ["1", "1"]
+
+
+def test_closed_score_links(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "cases.parquet"
+    path.write_bytes(b"not the pinned index")
+    with pytest.raises(ValueError, match="hash mismatch"):
+        billing.correctness(path, [])
+    records = [dict(dataset="RE2-TT", case=k, root_cause_service="x") for k in ("a", "b")]
+    ids = [_case_id("RE2-TT", k, REVISION) for k in ("a", "b")]
+
+    def pin_index(rows: list[dict[str, str]]) -> None:
+        pq.write_table(pa.Table.from_pylist(rows), path)
+        monkeypatch.setattr(billing, "INDEX_SHA256", hashlib.sha256(path.read_bytes()).hexdigest())
+
+    pin_index(records * 2)
+    with pytest.raises(ValueError, match="duplicate"):
+        billing.correctness(path, ids)
+    pin_index(records)
+    with pytest.raises(ValueError, match="coverage"):
+        billing.correctness(path, ids[:1])
+    files = {}
+
+    def write(name: str, data: object) -> str:
+        dest = tmp_path / name
+        dest.parent.mkdir(exist_ok=True, parents=True)
+        dest.write_text(json.dumps(data), encoding="utf-8")
+        return hashlib.sha256(dest.read_bytes()).hexdigest()
+
+    for i, identity in enumerate(ids):
+        for j, arm in enumerate(ARMS):
+            name = f"arms/{arm}/{identity}/result.json"
+            files[name] = write(name, dict(output=dict(ranked_services=["x" if i == j else "y"])))
+    for wins in (1, 0):
+        metric = dict(
+            metric_id="service_top_1", paired_test=dict(candidate_better=wins, baseline_better=1)
+        )
+        files["score.json"] = write(
+            "score.json",
+            dict(
+                quality=dict(
+                    task_index_sha256=billing.INDEX,
+                    baseline=dict(top_1_correct=1),
+                    candidate=dict(top_1_correct=1),
+                    comparison=dict(metrics=[metric]),
+                )
+            ),
+        )
+        monkeypatch.setitem(
+            ARCHIVES, RUN, (tmp_path, "manifest.json", write("manifest.json", files), {})
+        )
+        if wins:
+            assert billing.correctness(path, ids[::-1]) == [(0, 1), (1, 0)]
+        else:
+            with pytest.raises(ValueError, match="frozen score"):
+                billing.correctness(path, ids)
+
+
+def test_per_correct_report(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    invoice = synthetic()
+    monkeypatch.setattr(
+        billing,
+        "correctness",
+        lambda path, ids: [(1, 1)] * 65 + [(1, 0)] + [(0, 1)] * 10 + [(0, 0)] * 14,
+    )
+    result = report(invoice.scope, invoice, breakdown(invoice), tmp_path)
+    assert result["verified_top1"] == {"baseline": 66, "candidate": 75}
+    assert result["per_correct"]["provider"]["candidate_nanousd"] == "8.4"
+    assert result["provider_per_correct_ci95"] is not None
+    assert result["per_correct"]["total"]["candidate_nanousd"] == "63"
+    assert report(evaluator_index=tmp_path)["provider_per_correct_ci95"] is None

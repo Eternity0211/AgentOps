@@ -4,11 +4,15 @@ import argparse
 import json
 import random
 from fractions import Fraction
+from io import BytesIO
 from pathlib import Path
 from typing import Any, Literal
 
+import pyarrow.parquet as pq  # type: ignore[import-untyped]
 from evaluation.compare_billing import Allocation, ArmAllocation, compare_costs, difference, display
+from evaluation.fetch_rcaeval import INDEX_SHA256, REVISION
 from evaluation.paired_comparison import _exact_two_sided_binomial
+from evaluation.rcaeval_contract import _case_id
 from evaluation.reconcile_billing import (
     ARCHIVES,
     ROOT,
@@ -79,7 +83,84 @@ def inventory() -> dict[str, dict[str, Usage]]:
     return pairs
 
 
-def estimate(pairs: list[tuple[int, int]], *, scale: int = 1) -> dict[str, Any]:
+Pairs = list[tuple[int, int]]
+
+
+def correctness(index: Path, identities: list[str]) -> Pairs:
+    """Read only the hash-pinned evaluator index after verifying both archived arms."""
+    table = pq.read_table(
+        BytesIO(checked(index, INDEX_SHA256)), columns=["dataset", "case", "root_cause_service"]
+    )
+    labels = {}
+    for row in table.to_pylist():
+        if row["dataset"] != "RE2-TT":
+            continue
+        key = _case_id("RE2-TT", row["case"], REVISION)
+        if key in labels:
+            raise ValueError("duplicate evaluator case")
+        labels[key] = row["root_cause_service"]
+    if set(labels) != set(identities) or len(identities) != len(labels):
+        raise ValueError("evaluator coverage mismatch")
+    root, manifest, digest, _ = ARCHIVES[RUN]
+    files = json.loads(checked(root / manifest, digest))
+
+    def read(name: str) -> dict[str, Any]:
+        obj: dict[str, Any] = json.loads(checked(root / name, files[name]))
+        return obj
+
+    hits = []
+    for identity in identities:
+        left, right = (
+            read(f"arms/{arm}/{identity}/result.json")["output"]["ranked_services"][0]
+            for arm in ARMS
+        )
+        hits.append((int(left == labels[identity]), int(right == labels[identity])))
+    quality = read("score.json")["quality"]
+    metric = next(m for m in quality["comparison"]["metrics"] if m["metric_id"] == "service_top_1")
+    if (
+        quality["task_index_sha256"] != INDEX
+        or any(
+            sum(row[i] for row in hits) != quality[a]["top_1_correct"] for i, a in enumerate(ARMS)
+        )
+        or hits.count((0, 1)) != metric["paired_test"]["candidate_better"]
+        or hits.count((1, 0)) != metric["paired_test"]["baseline_better"]
+    ):
+        raise ValueError("paired correctness disagrees with frozen score")
+    return hits
+
+
+def per_correct(pairs: Pairs, hits: Pairs, scale: int) -> dict[str, Any] | None:
+    """All attempted costs enter the numerator, including unsuccessful localizations."""
+    rows = [(a, b, x, y) for (a, b), (x, y) in zip(pairs, hits, strict=True)]
+
+    def ratios(sample: list[tuple[int, int, int, int]]) -> tuple[Fraction, Fraction] | None:
+        a, b, x, y = map(sum, zip(*sample, strict=True))
+        if not x or not y:
+            return None
+        return Fraction(a, x * scale), Fraction(b, y * scale)
+
+    point = ratios(rows) if rows else None
+    if point is None:
+        return None
+    rng = random.Random(20261222)
+    draws = []
+    for _ in range(10000):
+        values = ratios(rng.choices(rows, k=len(rows)))
+        if values is None:
+            break
+        draws.append(values[1] - values[0])
+    draws.sort()
+    return dict(
+        baseline_nanousd=display(point[0]),
+        candidate_nanousd=display(point[1]),
+        **difference(*point),
+        delta_ci95_nanousd=[display(draws[i]) for i in (249, 9749)]
+        if len(draws) == 10000
+        else None,
+    )
+
+
+def estimate(pairs: Pairs, *, scale: int = 1, hits: Pairs | None = None) -> dict[str, Any]:
     count = len(pairs)
     divisor = count * scale
     left, right = (Fraction(sum(p[i] for p in pairs), divisor) for i in (0, 1))
@@ -89,6 +170,7 @@ def estimate(pairs: list[tuple[int, int]], *, scale: int = 1) -> dict[str, Any]:
     rng = random.Random(20261222)
     samples = sorted(sum(rng.choices(deltas, k=count)) for _ in range(10000))
     return dict(
+        **({"per_correct": per_correct(pairs, hits, scale)} if hits is not None else {}),
         baseline_nanousd=display(left),
         candidate_nanousd=display(right),
         **difference(left, right),
@@ -105,6 +187,7 @@ def case_costs(
     scope: Scope | None,
     identities: list[str],
     linked: list[tuple[int, int]] | None,
+    hits: Pairs | None = None,
 ) -> dict[str, Any]:
     # Reuse the aggregate checks for scope, pool, arms and each alternative.
     aggregate = compare_costs(RUN, scope, allocation=data.allocation)
@@ -133,12 +216,12 @@ def case_costs(
             ((p[0] + i[0]) * 3600 + work[0], (p[1] + i[1]) * 3600 + work[1])
             for p, i, work in zip(linked, infra, labor, strict=True)
         ]
-        total = estimate(ticks, scale=3600)
+        total = estimate(ticks, scale=3600, hits=hits)
     return dict(
         source_sha256=data.source_sha256,
         scenario_sha256=aggregate["primary"]["scenario_sha256"],
-        infrastructure=estimate(infra),
-        labor=estimate(labor, scale=3600),
+        infrastructure=estimate(infra, hits=hits),
+        labor=estimate(labor, scale=3600, hits=hits),
         total=total,
     )
 
@@ -147,8 +230,10 @@ def report(
     scope: Scope | None = None,
     invoice: Invoice | None = None,
     allocation: PairedAllocation | None = None,
+    evaluator_index: Path | None = None,
 ) -> dict[str, Any]:
     pairs = inventory()
+    hits = correctness(evaluator_index, list(pairs)) if evaluator_index is not None else None
     if scope and not invoice and not allocation:
         raise ValueError("missing billing input")
     joined = reconcile(RUN, census(RUN), scope if invoice else None, invoice)
@@ -160,15 +245,27 @@ def report(
         linked = [(amounts[p["baseline"].key], amounts[p["candidate"].key]) for p in pairs.values()]
         if [sum(p[i] for p in linked) for i in (0, 1)] != totals:
             raise ValueError("charge conservation mismatch")
-        comparison = estimate(linked)
-    costs = case_costs(allocation, scope, list(pairs), linked) if allocation else None
+        comparison = estimate(linked, hits=hits)
+    costs = case_costs(allocation, scope, list(pairs), linked, hits) if allocation else None
+    units: dict[str, Any] = {}
+    if hits:
+        parts = {
+            "provider": comparison,
+            **{key: costs[key] if costs else None for key in ("infrastructure", "labor", "total")},
+        }
+        units = {key: part.pop("per_correct") if part else None for key, part in parts.items()}
+    provider = units.get("provider")
     return dict(
-        schema_version="rcaeval-paired-provider-cost/1.1.0",
+        schema_version="rcaeval-paired-provider-cost/1.2.0",
+        verified_top1={arm: sum(r[i] for r in hits) for i, arm in enumerate(ARMS)}
+        if hits
+        else None,
         archive_sha256=joined["archive_sha256"],
         verified_pairs=len(pairs),
         matched_requests=joined["statement"]["matched_lines"] if invoice else None,
         provider_per_attempt_and_valid=comparison,
-        provider_per_correct_ci95=None,
+        per_correct=units or None,
+        provider_per_correct_ci95=provider["delta_ci95_nanousd"] if provider else None,
         primary_per_attempt_and_valid=costs,
         total_cost_ci95=costs["total"]["delta_ci95_nanousd"] if costs and costs["total"] else None,
     )
@@ -179,6 +276,7 @@ def main() -> None:
     parser.add_argument("--scope", type=Path)
     parser.add_argument("--invoice", type=Path)
     parser.add_argument("--case-shares", type=Path)
+    parser.add_argument("--evaluator-index", type=Path)
     args = parser.parse_args()
     try:
         data = report(
@@ -187,6 +285,7 @@ def main() -> None:
             PairedAllocation.model_validate_json(args.case_shares.read_bytes())
             if args.case_shares
             else None,
+            args.evaluator_index,
         )
     except (OSError, ValueError, KeyError, TypeError, OverflowError):
         parser.error("paired billing inputs rejected")

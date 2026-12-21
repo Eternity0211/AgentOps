@@ -238,4 +238,36 @@ Omit the invoice to check infrastructure and labor separately. Missing or
 incomplete invoice matches suppress the combined estimate and interval.
 Source digests identify reviewer inputs but cannot establish their truth.
 No private shares or invoices were available for the published run.
-Per-correct intervals and recovery outcomes remain unavailable.
+Recovery outcomes remain unavailable.
+
+## Cost per correct service localization
+
+Only in the isolated evaluator, supply the original RCAEval `cases.parquet`
+from the frozen revision. The offline reader verifies the exact bytes against
+the source pin before parsing. The index stays outside the runtime, task
+export and Git. No network or model calls are made by the report.
+
+```powershell
+python -m scripts.paired_provider_cost --evaluator-index $CasesPath
+python -m scripts.paired_provider_cost --evaluator-index $CasesPath --scope $ScopePath --invoice $InvoicePath --case-shares $SharesPath
+```
+
+The first command reproduced all 90 holdout pairs. The baseline localized
+66 services correctly at rank one and the candidate localized 75. Only the
+baseline was correct in one pair and only the candidate in ten. Both counts
+and both discordant cells must agree with the archived score. No per-case
+outcomes or labels appear in the report. This checks the existing result
+without reopening the cohort for tuning.
+
+Version 1.2.0 reports `per_correct` by provider, infrastructure, labor and
+total. Each arm divides the sum of **all** attempted costs by its number
+of correct Top-1 localizations. Each of 10,000 draws (seed 20261222) samples
+90 paired cases with replacement and recomputes both ratios before taking
+the candidate minus baseline difference. The interval uses sorted ranks
+250 and 9,750. A zero denominator in either arm leaves the comparison
+undefined. A zero denominator in any draw suppresses the interval.
+
+The report requires the index for these paired estimates. Each component
+also requires its corresponding reconciled inputs. Without invoices and
+shares the verified counts are available and all cost values remain null.
+No actual cost or recovery claim follows from synthetic billing tests.

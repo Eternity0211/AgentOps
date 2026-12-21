@@ -570,6 +570,11 @@ measurement shows no need; closing it does not mean implementing it.
         before provider dispatch. Verify mixed interrupted, malformed and
         timeout outcomes through scoring. Use the superseding
         [protocol](docs/FC4H_MEMORY_GATE.md#confirmation-protocol) for authorization.
+      - [x] FC4h-r Complete and publish the authorized 200-case comparison.
+        All 600 outcomes and 938 requests retained. Top-1 22/120 to 37/120,
+        Gate recall 0/120 to 4/120. Safety and primary acceptance failed.
+        [Results](docs/FC4H_CONFIRMATION_RESULT.md) close this cohort to reuse.
+        Any new candidate needs fresh development and separate confirmation.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

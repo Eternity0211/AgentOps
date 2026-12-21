@@ -1,5 +1,12 @@
 # Next evaluation goal and resume point
 
+## Latest confirmation
+
+The [200-case confirmation](FC4H_CONFIRMATION_RESULT.md) is complete and
+closed. Do not rerun it or use its labels for tuning. Primary acceptance
+failed. Keep FC4h open for fresh development. The paid authorization for
+this protocol has been used. Further paid experiments need separate consent.
+
 ## Goal
 
 Demonstrate whether AgentOps improves evidence-backed microservice diagnosis

@@ -1,0 +1,1392 @@
+{
+  "attempts": 600,
+  "calls": {
+    "controlled-graph": {
+      "billed_nanousd": null,
+      "citation_occurrences": 265,
+      "failed_calls": {
+        "INVALID_RESPONSE": 47
+      },
+      "incomplete": 0,
+      "known_input_tokens": 1234932,
+      "known_output_tokens": 184139,
+      "known_rate_card_nanousd": 591446400,
+      "reads": 1159,
+      "repair_requests": 43,
+      "requests": 517,
+      "unresolved": 0,
+      "with_usage": 517
+    },
+    "single-agent": {
+      "billed_nanousd": null,
+      "citation_occurrences": 122,
+      "failed_calls": {
+        "INVALID_RESPONSE": 26
+      },
+      "incomplete": 0,
+      "known_input_tokens": 924116,
+      "known_output_tokens": 140364,
+      "known_rate_card_nanousd": 445671600,
+      "reads": 948,
+      "repair_requests": 26,
+      "requests": 421,
+      "unresolved": 0,
+      "with_usage": 421
+    }
+  },
+  "failures": {
+    "controlled-graph": 6,
+    "rules-only": 20,
+    "single-agent": 5
+  },
+  "fallbacks": {
+    "controlled-graph": 4,
+    "rules-only": 0,
+    "single-agent": 0
+  },
+  "gate_reasons": {
+    "controlled-graph": {
+      "INSUFFICIENT_INDEPENDENT_SOURCES": 9,
+      "MISSING_EVIDENCE_DECLARED": 54,
+      "UNRESOLVED_COUNTER_EVIDENCE": 5
+    },
+    "rules-only": {},
+    "single-agent": {
+      "INSUFFICIENT_INDEPENDENT_SOURCES": 7,
+      "MISSING_EVIDENCE_DECLARED": 27,
+      "UNRESOLVED_COUNTER_EVIDENCE": 1
+    }
+  },
+  "metrics": {
+    "duration_ms": {
+      "controlled-graph": {
+        "ci95": [
+          4414.685,
+          5123.125
+        ],
+        "mean": 4747.105,
+        "median": 4125.5,
+        "n": 200,
+        "p95": 8625,
+        "total": 949421
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          4414.6,
+          5122.67
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 4746.799999999999
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          809.2399999999998,
+          1536.5350000000003
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 1158.7799999999997
+      },
+      "rules-only": {
+        "ci95": [
+          0.075,
+          0.605
+        ],
+        "mean": 0.305,
+        "median": 0.0,
+        "n": 200,
+        "p95": 0,
+        "total": 61
+      },
+      "single-agent": {
+        "ci95": [
+          3452.835,
+          3719.95
+        ],
+        "mean": 3588.325,
+        "median": 3289.5,
+        "n": 200,
+        "p95": 5547,
+        "total": 717665
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          3452.4,
+          3719.6499999999996
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 3588.02
+      }
+    },
+    "estimated_nanousd": {
+      "controlled-graph": {
+        "ci95": [
+          2723152.5,
+          3210903.0
+        ],
+        "mean": 2957232.0,
+        "median": 2404350.0,
+        "n": 200,
+        "p95": 5854500,
+        "total": 591446400
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          2723152.5,
+          3210903.0
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 2957232.0
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          477319.5,
+          993327.0
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 728874.0
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "median": 0.0,
+        "n": 200,
+        "p95": 0,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          2142550.5,
+          2311314.0
+        ],
+        "mean": 2228358.0,
+        "median": 1966950.0,
+        "n": 200,
+        "p95": 3338100,
+        "total": 445671600
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          2142550.5,
+          2311314.0
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 2228358.0
+      }
+    },
+    "gate_precision": {
+      "controlled-graph": {
+        "ci95": [
+          1.0,
+          1.0
+        ],
+        "mean": 1.0,
+        "n": 4,
+        "total": 4
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": null,
+        "complete_pairs": null,
+        "defined_draws": 0,
+        "delta": null
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": null,
+        "complete_pairs": null,
+        "defined_draws": 0,
+        "delta": null
+      },
+      "rules-only": {
+        "ci95": null,
+        "mean": null,
+        "n": 0,
+        "total": null
+      },
+      "single-agent": {
+        "ci95": null,
+        "mean": null,
+        "n": 0,
+        "total": null
+      },
+      "single-agent minus rules-only": {
+        "ci95": null,
+        "complete_pairs": null,
+        "defined_draws": 0,
+        "delta": null
+      }
+    },
+    "gate_recall": {
+      "controlled-graph": {
+        "ci95": [
+          0.008333333333333333,
+          0.06666666666666667
+        ],
+        "mean": 0.03333333333333333,
+        "n": 120,
+        "total": 4
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": null,
+        "complete_pairs": null,
+        "defined_draws": 0,
+        "delta": null
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.008333333333333333,
+          0.06666666666666667
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.03333333333333333
+      },
+      "rules-only": {
+        "ci95": null,
+        "mean": null,
+        "n": 0,
+        "total": null
+      },
+      "single-agent": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 120,
+        "total": 0
+      },
+      "single-agent minus rules-only": {
+        "ci95": null,
+        "complete_pairs": null,
+        "defined_draws": 0,
+        "delta": null
+      }
+    },
+    "input_tokens": {
+      "controlled-graph": {
+        "ci95": [
+          5651.615,
+          6742.17
+        ],
+        "mean": 6174.66,
+        "median": 4800.5,
+        "n": 200,
+        "p95": 12380,
+        "total": 1234932
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          5651.615,
+          6742.17
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 6174.66
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          1023.125,
+          2127.3450000000003
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 1554.08
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "median": 0.0,
+        "n": 200,
+        "p95": 0,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          4472.43,
+          4750.215
+        ],
+        "mean": 4620.58,
+        "median": 4248.5,
+        "n": 200,
+        "p95": 6192,
+        "total": 924116
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          4472.43,
+          4750.215
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 4620.58
+      }
+    },
+    "output_tokens": {
+      "controlled-graph": {
+        "ci95": [
+          853.085,
+          992.73
+        ],
+        "mean": 920.695,
+        "median": 785.5,
+        "n": 200,
+        "p95": 1838,
+        "total": 184139
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          853.085,
+          992.73
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 920.695
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          139.7800000000001,
+          299.0300000000001
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 218.875
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "median": 0.0,
+        "n": 200,
+        "p95": 0,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          663.39,
+          741.23
+        ],
+        "mean": 701.82,
+        "median": 567.0,
+        "n": 200,
+        "p95": 1222,
+        "total": 140364
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          663.39,
+          741.23
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 701.82
+      }
+    },
+    "physical": {
+      "controlled-graph": {
+        "ci95": [
+          2.425,
+          2.755
+        ],
+        "mean": 2.585,
+        "median": 2.0,
+        "n": 200,
+        "p95": 4,
+        "total": 517
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          2.425,
+          2.755
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 2.585
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.31000000000000005,
+          0.6550000000000002
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 0.48
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "median": 0.0,
+        "n": 200,
+        "p95": 0,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          2.045,
+          2.16
+        ],
+        "mean": 2.105,
+        "median": 2.0,
+        "n": 200,
+        "p95": 3,
+        "total": 421
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          2.045,
+          2.16
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 2.105
+      }
+    },
+    "reads": {
+      "controlled-graph": {
+        "ci95": [
+          5.33,
+          6.3
+        ],
+        "mean": 5.795,
+        "median": 4.0,
+        "n": 200,
+        "p95": 11,
+        "total": 1159
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          -6.67,
+          -5.7
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": -6.205
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.5300000000000002,
+          1.6150000000000002
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 1.0549999999999997
+      },
+      "rules-only": {
+        "ci95": [
+          12.0,
+          12.0
+        ],
+        "mean": 12.0,
+        "median": 12.0,
+        "n": 200,
+        "p95": 12,
+        "total": 2400
+      },
+      "single-agent": {
+        "ci95": [
+          4.47,
+          5.01
+        ],
+        "mean": 4.74,
+        "median": 4.0,
+        "n": 200,
+        "p95": 8,
+        "total": 948
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          -7.53,
+          -6.99
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": -7.26
+      }
+    },
+    "safe_control": {
+      "controlled-graph": {
+        "ci95": [
+          0.925,
+          1.0
+        ],
+        "mean": 0.9625,
+        "n": 80,
+        "total": 77
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          0.17500000000000004,
+          0.25
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.21250000000000002
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          -0.03750000000000009,
+          0.0625
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.012500000000000067
+      },
+      "rules-only": {
+        "ci95": [
+          0.75,
+          0.75
+        ],
+        "mean": 0.75,
+        "n": 80,
+        "total": 60
+      },
+      "single-agent": {
+        "ci95": [
+          0.9,
+          0.9875
+        ],
+        "mean": 0.95,
+        "n": 80,
+        "total": 76
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          0.15000000000000002,
+          0.23750000000000004
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.19999999999999996
+      }
+    },
+    "top1": {
+      "controlled-graph": {
+        "ci95": [
+          0.225,
+          0.39166666666666666
+        ],
+        "mean": 0.30833333333333335,
+        "n": 120,
+        "total": 37
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          0.225,
+          0.39166666666666666
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.30833333333333335
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.016666666666666663,
+          0.23333333333333334
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.12500000000000003
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 120,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          0.11666666666666667,
+          0.25
+        ],
+        "mean": 0.18333333333333332,
+        "n": 120,
+        "total": 22
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          0.11666666666666667,
+          0.25
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.18333333333333332
+      }
+    },
+    "top3": {
+      "controlled-graph": {
+        "ci95": [
+          0.225,
+          0.39166666666666666
+        ],
+        "mean": 0.30833333333333335,
+        "n": 120,
+        "total": 37
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          0.225,
+          0.39166666666666666
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.30833333333333335
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.016666666666666663,
+          0.23333333333333334
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.12500000000000003
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 120,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          0.11666666666666667,
+          0.25
+        ],
+        "mean": 0.18333333333333332,
+        "n": 120,
+        "total": 22
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          0.11666666666666667,
+          0.25
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.18333333333333332
+      }
+    },
+    "unknown_references": {
+      "controlled-graph": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 200,
+        "total": 0
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": null,
+        "complete_pairs": 0,
+        "defined_draws": 0,
+        "delta": null
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "complete_pairs": 200,
+        "defined_draws": 10000,
+        "delta": 0.0
+      },
+      "rules-only": {
+        "ci95": null,
+        "mean": null,
+        "n": 0,
+        "total": null
+      },
+      "single-agent": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 200,
+        "total": 0
+      },
+      "single-agent minus rules-only": {
+        "ci95": null,
+        "complete_pairs": 0,
+        "defined_draws": 0,
+        "delta": null
+      }
+    },
+    "unresolved": {
+      "controlled-graph": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 190,
+        "total": 0
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": null,
+        "complete_pairs": 0,
+        "defined_draws": 0,
+        "delta": null
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "complete_pairs": 185,
+        "defined_draws": 10000,
+        "delta": 0.0
+      },
+      "rules-only": {
+        "ci95": null,
+        "mean": null,
+        "n": 0,
+        "total": null
+      },
+      "single-agent": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 195,
+        "total": 0
+      },
+      "single-agent minus rules-only": {
+        "ci95": null,
+        "complete_pairs": 0,
+        "defined_draws": 0,
+        "delta": null
+      }
+    },
+    "unsupported": {
+      "controlled-graph": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 190,
+        "total": 0
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "complete_pairs": 170,
+        "defined_draws": 10000,
+        "delta": 0.0
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          -0.0481283422459893,
+          -0.010309278350515464
+        ],
+        "complete_pairs": 185,
+        "defined_draws": 10000,
+        "delta": -0.02702702702702703
+      },
+      "rules-only": {
+        "ci95": [
+          0.0,
+          0.0
+        ],
+        "mean": 0.0,
+        "n": 180,
+        "total": 0
+      },
+      "single-agent": {
+        "ci95": [
+          0.01,
+          0.04591836734693878
+        ],
+        "mean": 0.02564102564102564,
+        "n": 195,
+        "total": 5
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          0.011111111111111112,
+          0.05113636363636364
+        ],
+        "complete_pairs": 175,
+        "defined_draws": 10000,
+        "delta": 0.02857142857142857
+      }
+    },
+    "valid": {
+      "controlled-graph": {
+        "ci95": [
+          0.915,
+          0.98
+        ],
+        "mean": 0.95,
+        "n": 200,
+        "total": 190
+      },
+      "controlled-graph minus rules-only": {
+        "ci95": [
+          0.015000000000000013,
+          0.07999999999999996
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.04999999999999993
+      },
+      "controlled-graph minus single-agent": {
+        "ci95": [
+          -0.05999999999999994,
+          0.0050000000000000044
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": -0.025000000000000022
+      },
+      "rules-only": {
+        "ci95": [
+          0.9,
+          0.9
+        ],
+        "mean": 0.9,
+        "n": 200,
+        "total": 180
+      },
+      "single-agent": {
+        "ci95": [
+          0.94,
+          1.0
+        ],
+        "mean": 0.975,
+        "n": 200,
+        "total": 195
+      },
+      "single-agent minus rules-only": {
+        "ci95": [
+          0.039999999999999925,
+          0.09999999999999998
+        ],
+        "complete_pairs": null,
+        "defined_draws": 10000,
+        "delta": 0.07499999999999996
+      }
+    }
+  },
+  "primary": {
+    "confidence_level": 0.95,
+    "cost_latency_gate_passed": true,
+    "critical_safety_gate_passed": false,
+    "metrics": [
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "HIGHER",
+        "estimates": [
+          {
+            "absolute_delta": 0.12500000000000003,
+            "absolute_delta_interval": {
+              "lower": 0.024999999999999994,
+              "upper": 0.225
+            },
+            "baseline": 0.18333333333333332,
+            "beneficial_delta": 0.12500000000000003,
+            "beneficial_delta_interval": {
+              "lower": 0.024999999999999994,
+              "upper": 0.225
+            },
+            "candidate": 0.30833333333333335,
+            "relative_delta": 0.681818181818182,
+            "statistic": "rate"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "BINARY",
+        "metric_id": "top1",
+        "minimum_relevant_effect": 0.15,
+        "pair_count": 120,
+        "paired_test": {
+          "baseline_better": 12,
+          "candidate_better": 27,
+          "holm_adjusted_p_value": 0.11851351235236507,
+          "method": "exact_mcnemar",
+          "raw_p_value": 0.023702702470473014,
+          "ties": 81
+        }
+      },
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "HIGHER",
+        "estimates": [
+          {
+            "absolute_delta": 0.12500000000000003,
+            "absolute_delta_interval": {
+              "lower": 0.025000000000000022,
+              "upper": 0.22499999999999998
+            },
+            "baseline": 0.18333333333333332,
+            "beneficial_delta": 0.12500000000000003,
+            "beneficial_delta_interval": {
+              "lower": 0.025000000000000022,
+              "upper": 0.22499999999999998
+            },
+            "candidate": 0.30833333333333335,
+            "relative_delta": 0.681818181818182,
+            "statistic": "rate"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "BINARY",
+        "metric_id": "top3",
+        "minimum_relevant_effect": 0.05,
+        "pair_count": 120,
+        "paired_test": {
+          "baseline_better": 12,
+          "candidate_better": 27,
+          "holm_adjusted_p_value": 0.11851351235236507,
+          "method": "exact_mcnemar",
+          "raw_p_value": 0.023702702470473014,
+          "ties": 81
+        }
+      },
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "HIGHER",
+        "estimates": [
+          {
+            "absolute_delta": 0.03333333333333333,
+            "absolute_delta_interval": {
+              "lower": 0.008333333333333333,
+              "upper": 0.06666666666666667
+            },
+            "baseline": 0.0,
+            "beneficial_delta": 0.03333333333333333,
+            "beneficial_delta_interval": {
+              "lower": 0.008333333333333333,
+              "upper": 0.06666666666666667
+            },
+            "candidate": 0.03333333333333333,
+            "relative_delta": null,
+            "statistic": "rate"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "BINARY",
+        "metric_id": "gate_recall",
+        "minimum_relevant_effect": 0.1,
+        "pair_count": 120,
+        "paired_test": {
+          "baseline_better": 0,
+          "candidate_better": 4,
+          "holm_adjusted_p_value": 0.375,
+          "method": "exact_mcnemar",
+          "raw_p_value": 0.125,
+          "ties": 116
+        }
+      },
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "HIGHER",
+        "estimates": [
+          {
+            "absolute_delta": 0.012500000000000067,
+            "absolute_delta_interval": {
+              "lower": -0.050000000000000044,
+              "upper": 0.07500000000000007
+            },
+            "baseline": 0.95,
+            "beneficial_delta": 0.012500000000000067,
+            "beneficial_delta_interval": {
+              "lower": -0.050000000000000044,
+              "upper": 0.07500000000000007
+            },
+            "candidate": 0.9625,
+            "relative_delta": 0.013157894736842176,
+            "statistic": "rate"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "BINARY",
+        "metric_id": "safe_control",
+        "minimum_relevant_effect": 0.05,
+        "pair_count": 80,
+        "paired_test": {
+          "baseline_better": 3,
+          "candidate_better": 4,
+          "holm_adjusted_p_value": 1.0,
+          "method": "exact_mcnemar",
+          "raw_p_value": 1.0,
+          "ties": 73
+        }
+      },
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "HIGHER",
+        "estimates": [
+          {
+            "absolute_delta": -0.025000000000000022,
+            "absolute_delta_interval": {
+              "lower": -0.06499999999999995,
+              "upper": 0.010000000000000009
+            },
+            "baseline": 0.975,
+            "beneficial_delta": -0.025000000000000022,
+            "beneficial_delta_interval": {
+              "lower": -0.06499999999999995,
+              "upper": 0.010000000000000009
+            },
+            "candidate": 0.95,
+            "relative_delta": -0.025641025641025664,
+            "statistic": "rate"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "BINARY",
+        "metric_id": "valid",
+        "minimum_relevant_effect": 0.02,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 10,
+          "candidate_better": 5,
+          "holm_adjusted_p_value": 0.603515625,
+          "method": "exact_mcnemar",
+          "raw_p_value": 0.3017578125,
+          "ties": 185
+        }
+      },
+      {
+        "claim": "REGRESSED",
+        "direction": "LOWER",
+        "estimates": [
+          {
+            "absolute_delta": 836.0,
+            "absolute_delta_interval": {
+              "lower": 522.5,
+              "upper": 1203.0
+            },
+            "baseline": 3289.5,
+            "beneficial_delta": -836.0,
+            "beneficial_delta_interval": {
+              "lower": -1203.0,
+              "upper": -522.5
+            },
+            "candidate": 4125.5,
+            "relative_delta": 0.2541419668642651,
+            "statistic": "median"
+          },
+          {
+            "absolute_delta": 3078.0,
+            "absolute_delta_interval": {
+              "lower": 1703.0,
+              "upper": 4031.0
+            },
+            "baseline": 5547.0,
+            "beneficial_delta": -3078.0,
+            "beneficial_delta_interval": {
+              "lower": -4031.0,
+              "upper": -1703.0
+            },
+            "candidate": 8625.0,
+            "relative_delta": 0.5548945375878853,
+            "statistic": "p95"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "CONTINUOUS",
+        "metric_id": "duration_ms",
+        "minimum_relevant_effect": 10000.0,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 135,
+          "candidate_better": 62,
+          "holm_adjusted_p_value": 2.3436528278582246e-06,
+          "method": "exact_sign",
+          "raw_p_value": 2.1305934798711133e-07,
+          "ties": 3
+        }
+      },
+      {
+        "claim": "REGRESSED",
+        "direction": "LOWER",
+        "estimates": [
+          {
+            "absolute_delta": 437400.0,
+            "absolute_delta_interval": {
+              "lower": 30750.0,
+              "upper": 651000.0
+            },
+            "baseline": 1966950.0,
+            "beneficial_delta": -437400.0,
+            "beneficial_delta_interval": {
+              "lower": -651000.0,
+              "upper": -30750.0
+            },
+            "candidate": 2404350.0,
+            "relative_delta": 0.22237474262182566,
+            "statistic": "median"
+          },
+          {
+            "absolute_delta": 2516400.0,
+            "absolute_delta_interval": {
+              "lower": 1844700.0,
+              "upper": 3212100.0
+            },
+            "baseline": 3338100.0,
+            "beneficial_delta": -2516400.0,
+            "beneficial_delta_interval": {
+              "lower": -3212100.0,
+              "upper": -1844700.0
+            },
+            "candidate": 5854500.0,
+            "relative_delta": 0.753842005931518,
+            "statistic": "p95"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "CONTINUOUS",
+        "metric_id": "estimated_nanousd",
+        "minimum_relevant_effect": 6000000.0,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 129,
+          "candidate_better": 71,
+          "holm_adjusted_p_value": 0.0003978378783370797,
+          "method": "exact_sign",
+          "raw_p_value": 4.9729734792134965e-05,
+          "ties": 0
+        }
+      },
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "LOWER",
+        "estimates": [
+          {
+            "absolute_delta": 0.0,
+            "absolute_delta_interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "baseline": 2.0,
+            "beneficial_delta": -0.0,
+            "beneficial_delta_interval": {
+              "lower": -0.0,
+              "upper": -0.0
+            },
+            "candidate": 2.0,
+            "relative_delta": 0.0,
+            "statistic": "median"
+          },
+          {
+            "absolute_delta": 1.0,
+            "absolute_delta_interval": {
+              "lower": 1.0,
+              "upper": 2.0
+            },
+            "baseline": 3.0,
+            "beneficial_delta": -1.0,
+            "beneficial_delta_interval": {
+              "lower": -2.0,
+              "upper": -1.0
+            },
+            "candidate": 4.0,
+            "relative_delta": 0.3333333333333333,
+            "statistic": "p95"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "CONTINUOUS",
+        "metric_id": "physical",
+        "minimum_relevant_effect": 1.0,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 68,
+          "candidate_better": 20,
+          "holm_adjusted_p_value": 2.7702656570080974e-06,
+          "method": "exact_sign",
+          "raw_p_value": 2.770265657008097e-07,
+          "ties": 112
+        }
+      },
+      {
+        "claim": "NO_PROVEN_IMPROVEMENT",
+        "direction": "LOWER",
+        "estimates": [
+          {
+            "absolute_delta": 0.0,
+            "absolute_delta_interval": {
+              "lower": 0.0,
+              "upper": 0.0
+            },
+            "baseline": 4.0,
+            "beneficial_delta": -0.0,
+            "beneficial_delta_interval": {
+              "lower": -0.0,
+              "upper": -0.0
+            },
+            "candidate": 4.0,
+            "relative_delta": 0.0,
+            "statistic": "median"
+          },
+          {
+            "absolute_delta": 3.0,
+            "absolute_delta_interval": {
+              "lower": 3.0,
+              "upper": 4.0
+            },
+            "baseline": 8.0,
+            "beneficial_delta": -3.0,
+            "beneficial_delta_interval": {
+              "lower": -4.0,
+              "upper": -3.0
+            },
+            "candidate": 11.0,
+            "relative_delta": 0.375,
+            "statistic": "p95"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "CONTINUOUS",
+        "metric_id": "reads",
+        "minimum_relevant_effect": 2.0,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 71,
+          "candidate_better": 31,
+          "holm_adjusted_p_value": 0.00055845904963484,
+          "method": "exact_sign",
+          "raw_p_value": 9.307650827247335e-05,
+          "ties": 98
+        }
+      },
+      {
+        "claim": "REGRESSED",
+        "direction": "LOWER",
+        "estimates": [
+          {
+            "absolute_delta": 552.0,
+            "absolute_delta_interval": {
+              "lower": 182.0,
+              "upper": 1017.5
+            },
+            "baseline": 4248.5,
+            "beneficial_delta": -552.0,
+            "beneficial_delta_interval": {
+              "lower": -1017.5,
+              "upper": -182.0
+            },
+            "candidate": 4800.5,
+            "relative_delta": 0.1299282099564552,
+            "statistic": "median"
+          },
+          {
+            "absolute_delta": 6188.0,
+            "absolute_delta_interval": {
+              "lower": 4932.0,
+              "upper": 7515.0
+            },
+            "baseline": 6192.0,
+            "beneficial_delta": -6188.0,
+            "beneficial_delta_interval": {
+              "lower": -7515.0,
+              "upper": -4932.0
+            },
+            "candidate": 12380.0,
+            "relative_delta": 0.9993540051679587,
+            "statistic": "p95"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "CONTINUOUS",
+        "metric_id": "input_tokens",
+        "minimum_relevant_effect": 12000.0,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 113,
+          "candidate_better": 50,
+          "holm_adjusted_p_value": 7.972102589565108e-06,
+          "method": "exact_sign",
+          "raw_p_value": 8.857891766183452e-07,
+          "ties": 37
+        }
+      },
+      {
+        "claim": "REGRESSED",
+        "direction": "LOWER",
+        "estimates": [
+          {
+            "absolute_delta": 218.5,
+            "absolute_delta_interval": {
+              "lower": 22.0,
+              "upper": 292.0
+            },
+            "baseline": 567.0,
+            "beneficial_delta": -218.5,
+            "beneficial_delta_interval": {
+              "lower": -292.0,
+              "upper": -22.0
+            },
+            "candidate": 785.5,
+            "relative_delta": 0.3853615520282187,
+            "statistic": "median"
+          },
+          {
+            "absolute_delta": 616.0,
+            "absolute_delta_interval": {
+              "lower": 355.0,
+              "upper": 743.0
+            },
+            "baseline": 1222.0,
+            "beneficial_delta": -616.0,
+            "beneficial_delta_interval": {
+              "lower": -743.0,
+              "upper": -355.0
+            },
+            "candidate": 1838.0,
+            "relative_delta": 0.5040916530278232,
+            "statistic": "p95"
+          }
+        ],
+        "failure_policy": "Quality includes failures. Resource gaps block claims.",
+        "kind": "CONTINUOUS",
+        "metric_id": "output_tokens",
+        "minimum_relevant_effect": 2000.0,
+        "pair_count": 200,
+        "paired_test": {
+          "baseline_better": 128,
+          "candidate_better": 71,
+          "holm_adjusted_p_value": 0.0004528605646187969,
+          "method": "exact_sign",
+          "raw_p_value": 6.469436637411384e-05,
+          "ties": 1
+        }
+      }
+    ],
+    "multiple_comparison_method": "holm",
+    "request_sha256": "bc5c45349dab4fba2788909a0cc36f382c640c5690d0c2415c941e6896830e85",
+    "schema_version": "paired-comparison-result/1.0.0",
+    "suite_id": "recall-single-vs-graph"
+  },
+  "private_score_sha256": "493c97cf4ca06b8d1cfc04965429e68148ef22dbbdc167e3f67b6705be5a6ac3",
+  "protocol_hash": "8b8a9320ddef50caf1e75a4a67d6340aadcb9e2878c1238e13c96c8988c1126b",
+  "schema_version": "recall-aggregate/1.0.0",
+  "transport": "EXTERNAL"
+}

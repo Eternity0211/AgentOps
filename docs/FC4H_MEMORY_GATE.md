@@ -386,3 +386,44 @@ case is run. Rules were designed with these synthetic templates in view.
 These descriptive checks cannot estimate generalization, a provider effect,
 prompt-injection resistance or a causal relationship between memory and
 errors. FC4h remains open for independent model confirmation.
+
+## Multi-family confirmation inputs
+
+FC4h-l freezes [200 synthetic inputs](../evaluation/recall_confirmation/multifamily-v1.json)
+before provider calls. No diagnosis has run on this set. The
+[offline generator](../evaluation/freeze_recall_confirmation.py) produces
+20 variants per fault family and per control stratum. Each of the 20
+memory cases has a rebound control with matching observations outside the
+retention series after aligning timestamps. Missing-source controls withhold
+inventory and payment while leaving order and gateway observations available.
+All cases use the same alert.
+
+The paired Top-1 sizing assumption from lab holdout v2 uses a 15 percentage
+point minimum effect, 30% discordance, two-sided alpha 0.05 and 80% power.
+Its normal approximation requires 103 fault pairs. There are 120. This
+calculation gives no power guarantee for Gate outcomes, individual families
+or controls. Cases reuse scenario templates and are correlated. The 20
+matched memory pairs also share observations across strata. Preserve these
+pairs when resampling combined outcomes.
+
+The generator validates 160 v1 and 160 v2 lab snapshots, 27 evidence-strategy
+development cases and 30 graph development cases. Each new ID, snapshot
+hash and canonical catalog digest must be unique against those 377 cases
+and all other new cases. The digest retains query keys, availability and
+parsed records, omitting provenance, absolute timestamps and failure messages.
+It detects whole-catalog duplication. Individual reads can recur. Check any
+new historical or tuning data separately before admission.
+
+Run `python -m pytest --no-cov tests/unit/test_freeze_recall_confirmation.py`
+to regenerate and verify the freeze. Call `freeze(dataset, evaluator)`
+with separate new Path directories in an evaluator-only process. Require
+the returned manifest to equal the pinned JSON before use. Only the dataset
+directory may reach runtime. Keep generator, parameter schedule and label
+file outside diagnosis. Labels are bound by SHA-256 and belong exclusively
+to evaluator-side scoring after all arms finish.
+
+This freeze covers inputs only. Before any provider dispatch, bind the
+runtime, scorer, preflight, model settings, budgets, interleaving, failure
+rules and analysis thresholds in a committed protocol and obtain separate
+spending authorization. The confirmed-history arm still needs authorized
+data. The earlier RCAEval authorization does not cover this cohort.

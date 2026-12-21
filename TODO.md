@@ -545,6 +545,11 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-k Replay zero versus one replan through the diagnosis graph
         on all 30 development cases. Audit read budgets, citation resolution,
         refusal reasons and handoffs. See [scripted results](docs/FC4H_MEMORY_GATE.md#bounded-scripted-graph-replay).
+      - [x] FC4h-l Pin 120 synthetic fault and 80 control inputs for fresh
+        confirmation. Verify label isolation, matched rebound controls and
+        normalized observation disjointness against 377 prior snapshots.
+        See [input freeze](docs/FC4H_MEMORY_GATE.md#multi-family-confirmation-inputs).
+        Protocol freeze, authorization and execution are still pending.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

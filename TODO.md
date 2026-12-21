@@ -575,6 +575,11 @@ measurement shows no need; closing it does not mean implementing it.
         Gate recall 0/120 to 4/120. Safety and primary acceptance failed.
         [Results](docs/FC4H_CONFIRMATION_RESULT.md) close this cohort to reuse.
         Any new candidate needs fresh development and separate confirmation.
+      - [x] FC4h-s Reproduce a schema-valid over-wide read plan with a
+        constructed fixture. Test stable partitioning, dependency barriers,
+        compiler refusals and graph execution with mock transport only.
+        See [development result](docs/FC4H_READ_GROUPS.md). Historical
+        rejection causes are unknown. No confirmation case was reused.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

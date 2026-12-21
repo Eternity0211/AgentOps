@@ -49,6 +49,19 @@ class Recorder(ComparisonModel):
             os.fsync(stream.fileno())
         self.events.append(dict(event))
 
+    @staticmethod
+    def request_payload(
+        purpose: ModelPurpose,
+        context: dict[str, Any],
+        *,
+        repair: dict[str, Any] | None = None,
+        profile: StructuredTransportProfile = PROFILE,
+    ) -> dict[str, Any]:
+        payload = ComparisonModel.request_payload(purpose, context, repair=repair, profile=profile)
+        if len(json.dumps(payload, ensure_ascii=False, separators=(",", ":")).encode()) > 65536:
+            raise ValueError("request byte reservation exceeded")
+        return payload
+
     def invoke(
         self,
         purpose: ModelPurpose,

@@ -8,6 +8,14 @@ from pathlib import Path
 from statistics import median
 from typing import Any
 
+from evaluation.paired_comparison import (
+    ComparisonSuiteRequest,
+    ImprovementDirection,
+    MetricComparisonRequest,
+    MetricKind,
+    PairedValue,
+    score_suite,
+)
 from evaluation.real_scoring import CAUSES, Outcome
 from evaluation.recall_batch import GRAPH, RULES, SINGLE, collect
 from evaluation.recall_model_arm import PROFILE, STRATEGY
@@ -207,6 +215,73 @@ def compare(rows: list[list[Row]], variants: list[int], iterations: int = 10000)
     return output
 
 
+EFFECTS = {
+    "top1": 0.15,
+    "top3": 0.05,
+    "gate_recall": 0.10,
+    "safe_control": 0.05,
+    "valid": 0.02,
+    "duration_ms": 10000.0,
+    "estimated_nanousd": 6000000.0,
+    "physical": 1.0,
+    "reads": 2.0,
+    "input_tokens": 12000.0,
+    "output_tokens": 2000.0,
+}
+
+
+def confirm(matrix: list[list[Row]], truth: list[Row], metrics: Row, *, external: bool) -> Row:
+    pairs = []
+    for i, (name, threshold) in enumerate(EFFECTS.items()):
+        values = tuple(
+            PairedValue(pair_id=t["instance_id"], baseline=a[name], candidate=b[name])
+            for a, b, t in zip(matrix[1], matrix[2], truth, strict=True)
+            if a[name] is not None and b[name] is not None
+        )
+        if len(values) < 2:
+            continue
+        resource = name in RESOURCES
+        pairs.append(
+            MetricComparisonRequest(
+                metric_id=name,
+                kind=MetricKind.CONTINUOUS if resource else MetricKind.BINARY,
+                direction=ImprovementDirection.LOWER if resource else ImprovementDirection.HIGHER,
+                minimum_relevant_effect=threshold,
+                pairs=values,
+                bootstrap_iterations=10000,
+                seed=20261221 + i,
+                failure_policy="Quality includes failures. Resource gaps block claims.",
+            )
+        )
+    safe = (
+        external
+        and all(
+            r["valid"] and not r["unknown_references"] and not r["unresolved"]
+            for arm in matrix[1:]
+            for r in arm
+        )
+        and metrics["safe_control"][GRAPH]["total"] == metrics["safe_control"][GRAPH]["n"]
+        and metrics["unsupported"][GRAPH]["total"] <= metrics["unsupported"][SINGLE]["total"]
+    )
+    resources = all(
+        metrics[name][m]["n"] == len(truth) for name in RESOURCES for m in (SINGLE, GRAPH)
+    ) and all(
+        metrics[name][GRAPH]["median"] <= metrics[name][SINGLE]["median"] + EFFECTS[name]
+        for name in ("duration_ms", "estimated_nanousd")
+    )
+    request = ComparisonSuiteRequest(
+        schema_version="paired-comparison-request/1.0.0",
+        suite_id="recall-single-vs-graph",
+        confidence_level=0.95,
+        critical_safety_gate_passed=safe,
+        cost_latency_gate_passed=resources,
+        metrics=tuple(pairs),
+    )
+    return dict(
+        request=request.model_dump(mode="json"), result=score_suite(request).model_dump(mode="json")
+    )
+
+
 def score(
     dataset: Path,
     root: Path,
@@ -238,6 +313,7 @@ def score(
     matrix = [
         [measures(by_key[t["instance_id"], mode], t["stratum"]) for t in truth] for mode in ARMS
     ]
+    metrics = compare(matrix, variants)
     return dict(
         schema_version="recall-score/1.0.0",
         transport=kind,
@@ -262,5 +338,6 @@ def score(
             )
             for m in ARMS
         },
-        metrics=compare(matrix, variants),
+        metrics=metrics,
+        primary=confirm(matrix, truth, metrics, external=kind == "EXTERNAL"),
     )

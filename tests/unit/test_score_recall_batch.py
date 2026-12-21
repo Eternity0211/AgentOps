@@ -61,6 +61,11 @@ def test_full_development_score(tmp_path: Path) -> None:
         execute(*args, key="offline", transport=httpx.MockTransport(respond), request_limit=360)
     )
     report = score(*args, labels, pins["labels_sha256"], kind="MOCK")
+    suite = report["primary"]["result"]
+    assert not suite["cost_latency_gate_passed"]
+    assert not suite["critical_safety_gate_passed"]
+    assert suite["multiple_comparison_method"] == "holm"
+    assert suite["metrics"][0]["paired_test"]["method"] == "exact_mcnemar"
     assert report["attempts"] == 90
     assert report["failures"] == {RULES: 3, SINGLE: 0, GRAPH: 0}
     metrics = report["metrics"]

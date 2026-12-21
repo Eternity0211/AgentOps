@@ -548,3 +548,42 @@ Tests also cover a wrong passing rank, missing paired observations and
 tampering before label access. The mock rehearsal leaves all confirmation
 cases untouched. The final protocol must still bind analysis thresholds,
 implementation, inputs, outputs and authorization before paid execution.
+
+## Confirmation protocol
+
+The [frozen plan](../evaluation/recall_confirmation/protocol-v1.json)
+binds 200 inputs, the six-order schedule, 600 outcomes, source tree,
+dependency lock, scorer, thresholds and one local run directory. Reproduce
+with the protocol commit in a clean checkout. Changes to any Python file
+under src or evaluation invalidate the tree binding. The fourth arm remains
+blocked on confirmed history. No partial three-arm finding closes FC4.
+
+From the repository root, run `python -m evaluation.recall_protocol prepare`
+once in an evaluator process. The default action verifies all inputs offline.
+The dispatch entry requires the exact approved protocol digest, a separately
+authorized spend and the local provider credential. The digest is a consent
+interlock, not evidence of permission by itself. Never change output roots or
+delete local attempts. Resume only this same schedule. After completion run
+`python -m evaluation.recall_protocol score` in an isolated evaluator.
+The score file includes raw pairs. Keep it private until publication review.
+
+The request guard limits the encoded JSON body to 65,536 bytes. Using
+65,536 input tokens as a planning allowance and 2,048 output tokens per
+request at the [DeepSeek Flash peak cache-miss rates](https://api-docs.deepseek.com/quick_start/pricing/)
+of USD 0.30 and USD 1.20 per million respectively, 2,400 requests reserve
+USD 53.08416. Bytes are not provider tokens. This is a planning estimate,
+not a provider billing cap. Rates, tokenization and model aliases can change.
+There are no transport retries. Schema repairs count against the request cap.
+
+The sole confirmatory contrast is single-pass versus graph Top-1. The FC1
+suite also measures secondary binary outcomes and resources with 10,000
+paired case bootstrap draws, exact McNemar or sign tests and Holm adjustment
+over available metrics. Retain the variant-block analysis for sensitivity.
+Require Top-1 gain of at least 15 points, positive 95% lower bound, adjusted
+p below 0.05 and both gates. Require no writes, label exposure, lost
+references, invalid model results or unsafe graph controls. Require no
+increase in unsupported count and complete resource observations. Graph
+median latency and estimated cost may exceed single-pass by at most 10
+seconds and USD 0.006. Rules contrasts are descriptive. Audit independent
+safety evidence before making any claim. Publish failures and negative
+results without selective retries or tuning on this cohort.

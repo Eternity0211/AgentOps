@@ -580,6 +580,11 @@ measurement shows no need; closing it does not mean implementing it.
         compiler refusals and graph execution with mock transport only.
         See [development result](docs/FC4H_READ_GROUPS.md). Historical
         rejection causes are unknown. No confirmation case was reused.
+      - [x] FC4h-t Test a same-service second source on deliberately
+        metrics-only initial plans. Verify both compiled plans, bounded
+        reads, Gate references and all 30 paired development outcomes.
+        See [scripted replay](docs/FC4H_READ_GROUPS.md#same-service-companion-reads).
+        The scripted result cannot establish provider recall.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

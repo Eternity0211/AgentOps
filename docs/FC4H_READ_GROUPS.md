@@ -40,3 +40,31 @@ Run `python -m pytest --no-cov tests/unit/test_develop_read_groups.py`.
 The experiment has no production or paid dispatch path. The frozen source
 tree remains unchanged. Further development should record categorized
 compiler failures before drawing conclusions about frequency or recall.
+
+## Same-service companion reads
+
+Run `python -m pytest --no-cov tests/unit/test_develop_companion_reads.py`.
+The [mock-only adapter](../scripts/develop_companion_reads.py) first uses
+the same group partitioner as its control. On an initial local read-only
+plan it compiles the proposal, then considers only services already queried
+for metrics or logs. It appends the missing counterpart from the catalog
+in a single additional group, subject to available steps, calls and width.
+The amended plan must compile before dispatch. Replans remain unchanged.
+The journal records proposal hashes and counts without raw model output.
+
+The test generates the 30 pinned development inputs and runs the controlled
+graph twice per input. Both scripted planners start with metrics for order,
+inventory and payment. Both use the same diagnosis rules and evidence gate.
+The test retains failures and checks the scoring file hash after both runs.
+
+| Mock arm | Total reads | Correct final Gate passes on faults | Controls handed off |
+| --- | ---: | ---: | ---: |
+| Metrics only | 90 | 0/18 | 12/12 |
+| Add same-service logs | 186 | 18/18 | 12/12 |
+
+All 60 runs completed with no unresolved candidate references. Six augmented
+runs requested a seventh read during replanning. The script requires both
+metrics and logs to propose a cause, so the difference is expected by
+construction. This verifies evidence acquisition and shows its read cost.
+It does not measure provider accuracy, paid cost or latency. No frozen
+confirmation inputs or runtime behavior changed.

@@ -554,6 +554,10 @@ measurement shows no need; closing it does not mean implementing it.
         arms and verify budgets, failed calls and citation repair on development
         inputs. See [model interface](docs/FC4H_MEMORY_GATE.md#model-arm-audit).
         No provider dispatch. Aggregate protocol and scoring remain open.
+      - [x] FC4h-n Interleave rules, single and graph runs in a label-blind
+        batch. Verify zero redispatch after interruption, archive checks and
+        exclusive execution. See [batch replay](docs/FC4H_MEMORY_GATE.md#ordered-batch-replay).
+        Scoring, protocol freeze and separate spending approval remain open.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

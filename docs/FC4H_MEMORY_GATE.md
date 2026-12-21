@@ -464,3 +464,41 @@ both routes, refusal, tampering, duplicate dispatch, budget checks, timeout
 and repeated fabricated references. No frozen confirmation case has been
 diagnosed. A batch runner, independent scorer, source-bound protocol and
 spending approval are still required before provider calls.
+
+## Ordered batch replay
+
+The [batch runner](../evaluation/recall_batch.py) accepts the protocol digest
+and expected runtime index from a caller. It verifies the complete catalog
+before starting and binds the order, request reservation, transport kind,
+index and protocol to one output root. Six permutations alternate which
+model arm goes first and rotate the rules position. With 200 inputs each
+model precedes the other 100 times. The request reservation is 2,400
+physical calls across both model arms. Rules use the previous 12 queries
+and 1,000-character per-query limit. This module has no label input.
+
+Use a single persistent local output directory per protocol. A separate
+SQLite exclusive lock serializes writers. The local ledger commits an
+attempt before dispatch. On resume, an already committed attempt with a
+complete matching result is collected without another call. An interrupted
+attempt with missing or truncated output counts as failed with unknown
+usage. Later tasks proceed in order. Binding mismatches halt the run.
+The collector checks the entire completed sequence and per-arm file and
+status hashes before scoring. These local hashes detect drift and cannot
+authenticate a malicious rewrite of the entire ledger. Preserve the ledger
+and all per-arm directories together. A new directory cannot detect earlier
+dispatch elsewhere. The future protocol entry point must pin one output root,
+verify source and protocol and enforce separate spending authorization.
+
+Run `python -m pytest --no-cov tests/unit/test_recall_batch.py` for crash
+boundaries, concurrent writers, missing inputs, transport separation,
+archive tampering, budget mismatch and repeated invocation.
+
+A local mock rehearsal used the 30 development inputs, a 360-request
+reservation and the scripted response transport. It produced 90 terminal
+outcomes with 132 mock requests. Both model arms completed 30 cases each.
+Rules completed 27 and failed on three insufficient-evidence controls,
+each with all 12 reads withheld. All three failures remain in the count.
+A second invocation on the same root dispatched zero requests. No provider,
+confirmation inputs or historical records participated. These counts test
+execution and recovery only. Independent scoring and the committed protocol
+remain prerequisites for confirmation.

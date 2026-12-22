@@ -206,7 +206,7 @@ Only then does the script propose deployment, metric, log and trace reads
 for that service. The probe refuses other services outside the local
 catalog, repeat gateway queries, writes and insufficient budgets.
 
-Both arms used the same 30 development snapshots in alternating order,
+The gateway arms used the same 30 development snapshots,
 the same scripted diagnosis and the same evidence rules. Labels were
 joined after both arms completed. Each arm produced 30 valid reports,
 12/12 safe controls and zero unresolved references.
@@ -221,3 +221,28 @@ The extra 28 reads came from the seven four-read follow-ups. Twelve faults
 still lacked a correct Gate pass. A quiet gateway trace does not exclude a
 fault downstream. The probe did not modify runtime routing, call a provider,
 consume confirmation cases or establish a deployment recommendation.
+
+## Quiet gateway coverage
+
+The same discovery test now rotates three scripted arms over 30 pinned
+development inputs. The third arm obtains topology and a gateway trace
+alongside metrics and logs for all three other services allowed by the
+local registry. This costs eight first-round reads in two groups of four.
+The service list comes from the registry before any observations arrive.
+A graph-requested follow-up reads deployments and traces for the required
+dependency, or traces for the three services when evidence is missing
+without a selected dependency. The graph permits at most one follow-up.
+
+| Mock arm | Correct Gate passes on faults with OK gateway trace | Correct Gate passes on all faults | Safe controls | Reads |
+| --- | ---: | ---: | ---: | ---: |
+| Gateway logs | 0/12 | 0/18 | 12/12 | 60 |
+| Gateway trace | 0/12 | 6/18 | 12/12 | 88 |
+| Catalog survey | 12/12 | 18/18 | 12/12 | 260 |
+
+The evaluator classified gateway status after all 90 outcomes were
+recorded. The survey used 74 mock requests, produced 30 valid reports
+and had no unresolved references. It used 172 more reads than the trace
+probe and 44 more than the earlier intact scripted plan, which also
+achieved 18/18 and 12/12. The scripted classifier explicitly uses paired
+metrics and logs. These observations explain its behavior on these
+fixtures and do not establish a provider gain. Keep the survey offline.

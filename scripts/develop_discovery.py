@@ -1,4 +1,4 @@
-"""Scripted development probe using only the graph's validated causal scope."""
+"""Offline scripted comparison of gateway signals and catalog coverage."""
 
 import json
 from typing import Any
@@ -42,20 +42,64 @@ def probe(context: dict[str, Any], signal: str) -> dict[str, Any]:
         if service not in SERVICES or service == "gateway":
             raise ValueError("invalid downstream service")
         names = ("query_deployments", "query_metrics", "query_logs", "query_traces")
+    return build(context, [(name, service) for name in names])
+
+
+def sweep(context: dict[str, Any]) -> dict[str, Any]:
+    """Cover local services before deciding whether a dependency needs deeper reads."""
+    services = [s for s in SERVICES if s != "gateway"]
+    initial = [("get_service_topology", "gateway"), ("query_traces", "gateway")]
+    initial.extend((name, s) for s in services for name in ("query_metrics", "query_logs"))
+    prior = context["prior_tool_queries"]
+    scope = context["required_causal_scope"]
+    if not prior and not scope:
+        return build(context, initial)
+    if len(prior) != len(initial) or {
+        (q["tool_name"], q["arguments"]["service"]) for q in prior
+    } != set(initial):
+        raise ValueError("unexpected survey history")
+    if scope is not None:
+        target = scope["service"]
+        if target not in services:
+            raise ValueError("invalid downstream service")
+        return build(context, [("query_deployments", target), ("query_traces", target)])
+    if not context["previous_missing_evidence"]:
+        raise ValueError("missing reason for additional reads")
+    return build(context, [("query_traces", s) for s in services])
+
+
+def build(context: dict[str, Any], queries: list[tuple[str, str]]) -> dict[str, Any]:
+    prior = context["prior_tool_queries"]
+    if (
+        context["environment"] != "local"
+        or context["read_only"] is not True
+        or len(prior) != len(context["prior_queries"])
+    ):
+        raise ValueError("invalid read scope")
+    seen = {(q["tool_name"], q["arguments"]["service"]) for q in prior}
+    if len(set(queries)) != len(queries) or seen.intersection(queries):
+        raise ValueError("duplicate probe")
     limits = context["budgets"]
-    if len(names) > min(limits["calls"], limits["steps"], limits["parallelism"], 4):
+    width = limits["parallelism"]
+    if (
+        type(width) is not int
+        or not 1 <= width <= 4
+        or not 1 <= len(queries) <= min(limits["calls"], limits["steps"], 8, 12 - len(prior))
+    ):
         raise ValueError("probe exceeds budget")
     allowed = {(d["name"], d["source"], d["version"]) for d in context["catalog"]}
     steps = []
     calls = []
-    for i, name in enumerate(names):
+    for i, (name, service) in enumerate(queries):
+        if name not in TOOLS or service not in SERVICES:
+            raise ValueError("invalid tool or service")
         if (name, TOOLS[name], "2.0.0") not in allowed:
             raise ValueError("tool unavailable")
         key = f"probe-{len(prior)}-{i}"
         steps.append(
             dict(
                 step_id=key,
-                parallel_group=0,
+                parallel_group=i // width,
                 objective=f"Inspect {service} observations",
                 expected_source=TOOLS[name],
             )
@@ -81,7 +125,9 @@ def scripted(signal: str) -> httpx.MockTransport:
         if "plan" not in body["output_schema"]["properties"]:
             return response
         data = response.json()
-        data["choices"][0]["message"]["content"] = json.dumps(probe(body["context"], signal))
+        data["choices"][0]["message"]["content"] = json.dumps(
+            sweep(body["context"]) if signal == "survey" else probe(body["context"], signal)
+        )
         return httpx.Response(200, json=data)
 
     return httpx.MockTransport(handler)

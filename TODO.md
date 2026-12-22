@@ -604,6 +604,10 @@ measurement shows no need; closing it does not mean implementing it.
         with mock transport and the existing scope selector. Gateway traces
         triggered seven downstream investigations and six correct Gate passes
         on development fixtures. No provider or independent result claimed.
+      - [x] FC4h-z Check [quiet gateway cases](docs/FC4H_READ_GROUPS.md#quiet-gateway-coverage)
+        using a bounded catalog survey. All 12 faults with OK gateway
+        traces passed in scripted replay. The 260 reads exceeded the
+        earlier intact script's 216 reads without additional correct passes.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

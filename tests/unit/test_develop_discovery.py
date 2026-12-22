@@ -8,7 +8,7 @@ from evaluation.recall_model_arm import run_case
 from evaluation.recall_protocol import sha
 from evaluation.replay_recall_graph import PINS
 from evaluation.score_recall_batch import audit, measures
-from scripts.develop_discovery import TOOLS, probe, scripted
+from scripts.develop_discovery import TOOLS, probe, scripted, sweep
 
 
 def test_probe() -> None:
@@ -21,6 +21,28 @@ def test_probe() -> None:
         catalog=[dict(name=k, source=v, version="2.0.0") for k, v in TOOLS.items()],
         budgets=dict(steps=8, calls=12, parallelism=4),
     )
+    survey = sweep(ctx)
+    assert [s["parallel_group"] for s in survey["plan"]["steps"]] == [0] * 4 + [1] * 4
+    for change in (
+        dict(read_only=False),
+        dict(environment="remote"),
+        dict(prior_queries=["x"]),
+        dict(budgets=dict(steps=7, calls=12, parallelism=4)),
+    ):
+        with pytest.raises(ValueError):
+            sweep({**ctx, **change})
+    again = dict(
+        ctx,
+        prior_queries=list(range(8)),
+        prior_tool_queries=survey["tool_calls"],
+        previous_missing_evidence=[],
+    )
+    with pytest.raises(ValueError, match="missing reason"):
+        sweep(again)
+    with pytest.raises(ValueError, match="invalid downstream"):
+        sweep(dict(again, required_causal_scope={"service": "foreign"}))
+    with pytest.raises(ValueError, match="history"):
+        sweep(dict(again, prior_tool_queries=survey["tool_calls"][:-1]))
     signal = "query_traces"
     initial = probe(ctx, signal)
     ctx.update(prior_queries=["a", "b"], prior_tool_queries=initial["tool_calls"])
@@ -48,9 +70,10 @@ async def test_discovery(tmp_path: Path) -> None:
     runtime, score = tmp_path / "runtime", tmp_path / "score"
     generate(runtime, score)
     pins = json.loads(PINS.read_bytes())
-    outputs: dict[str, list[dict[str, Any]]] = {"query_logs": [], "query_traces": []}
+    outputs: dict[str, list[dict[str, Any]]] = {"query_logs": [], "query_traces": [], "survey": []}
     for i, entry in enumerate(pins["index"]):
-        for signal in list(outputs)[:: (-1 if i % 2 else 1)]:
+        modes = list(outputs)
+        for signal in modes[i % 3 :] + modes[: i % 3]:
             root = tmp_path / signal
             result = await run_case(
                 runtime / "inputs" / (entry["instance_id"] + ".json"),
@@ -82,20 +105,32 @@ async def test_discovery(tmp_path: Path) -> None:
                 "physical",
             )
         }
+        survey = signal == "survey"
         trace = signal == "query_traces"
+        expected = 18 if survey else 6 if trace else 0
         assert totals == dict(
-            reads=88 if trace else 60,
+            reads=260 if survey else 88 if trace else 60,
             valid=30,
-            gate_recall=6 if trace else 0,
+            gate_recall=expected,
             safe_control=12,
-            top1=6 if trace else 0,
+            top1=expected,
             unresolved=0,
-            physical=74 if trace else 60,
+            physical=74 if trace or survey else 60,
         )
-        assert sum(len(r["rounds"]) == 2 for r in rows) == (7 if trace else 0)
-        for row in rows:
-            assert row["usage"]["reads"] == 2 + 4 * (len(row["rounds"]) - 1)
+        assert sum(len(r["rounds"]) == 2 for r in rows) == (7 if trace or survey else 0)
+        quiet = []
+        for row, value in zip(rows, values, strict=True):
+            if value["gate_recall"] is not None:
+                path = runtime / "inputs" / (row["instance_id"] + ".json")
+                gateway = json.loads(path.read_bytes())["reads"]["query_traces:gateway"]
+                if json.loads(gateway["output"]["summary"])[0]["status"] == "OK":
+                    quiet.append(value["gate_recall"])
+            if survey:
+                assert row["usage"]["reads"] in ((10, 11) if len(row["rounds"]) == 2 else (8,))
+            else:
+                assert row["usage"]["reads"] == 2 + 4 * (len(row["rounds"]) - 1)
             assert row["usage"]["unknown_references"] == 0
             for candidate in row["rounds"][-1]["candidates"]:
                 if candidate["outcome"] == "PASS":
                     assert candidate["candidate_id"] == labels[row["instance_id"]]
+        assert quiet == [int(survey)] * 12

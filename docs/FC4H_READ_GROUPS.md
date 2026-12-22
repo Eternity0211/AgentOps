@@ -68,3 +68,26 @@ metrics and logs to propose a cause, so the difference is expected by
 construction. This verifies evidence acquisition and shows its read cost.
 It does not measure provider accuracy, paid cost or latency. No frozen
 confirmation inputs or runtime behavior changed.
+
+## Intact plan control
+
+The same test command now also runs the original seven-query plan on the
+same 30 development inputs. Each of the two plan conditions alternates
+which arm runs first, with 15 starts per arm. The audit compares the first
+request hash, original plan hash, partition decision and effective plan
+before the companion step. Both arms execute all cases before scoring.
+The second condition reuses the same incidents, so the sample size stays 30.
+
+| Original scripted plan | Total reads | Correct final Gate passes on faults | Controls handed off |
+| --- | ---: | ---: | ---: |
+| Unchanged | 216 | 18/18 | 12/12 |
+| Add companion reads | 246 | 18/18 | 12/12 |
+
+The original plan already queried metrics and logs for order, inventory
+and payment. Its gateway log query triggered one additional metrics read
+per case. Every report and candidate Gate decision matched across arms
+in every round. Six cases per arm needed a further trace read. The 30
+additional reads therefore supplied no observed decision benefit in
+this fixture. The metrics-only result depends on what the initial plan
+omits. Neither scripted condition measures how often real model plans
+have that gap. No provider calls or confirmation cases were used.

@@ -1,4 +1,4 @@
-"""Replay an intentionally metrics-only first plan against independent development data."""
+"""Compare metrics-only and intact scripted plans on independent development data."""
 
 import hashlib
 import json
@@ -12,7 +12,12 @@ from evaluation.generate_recall_development import generate
 from evaluation.recall_script import plan, respond
 from evaluation.replay_recall_graph import PINS
 from evaluation.structured_model import InvestigationProposal, StructuredResult
-from scripts.develop_companion_reads import CompanionRecorder, augment
+from scripts.develop_companion_reads import (
+    CompanionRecorder,
+    augment,
+    check_initial_plan,
+    paired_order,
+)
 from scripts.develop_read_groups import DevelopmentRecorder
 
 
@@ -68,13 +73,34 @@ def test_companions() -> None:
         augment(result, ctx)
 
 
+def test_schedule_and_audit() -> None:
+    for ids in ([], ["a"], ["a", "a"]):
+        with pytest.raises(ValueError):
+            paired_order(ids)
+    assert paired_order(["a", "b"]) == [
+        ("a", DevelopmentRecorder),
+        ("a", CompanionRecorder),
+        ("b", CompanionRecorder),
+        ("b", DevelopmentRecorder),
+    ]
+    event = dict(kind="read-group-partition", effective="a", request_hash="b")
+    with pytest.raises(ValueError, match="missing"):
+        check_initial_plan([event], [event])
+    with pytest.raises(ValueError, match="different"):
+        check_initial_plan(
+            [event], [event, dict(kind="companion-reads", original="c", request_hash="b")]
+        )
+
+
+@pytest.mark.parametrize("full", [False, True])
 @pytest.mark.anyio
-async def test_paired(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+async def test_paired(full: bool, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     runtime, score = tmp_path / "runtime", tmp_path / "score"
     generate(runtime, score)
     pins = json.loads(PINS.read_bytes())
-    results = []
-    for recorder in (DevelopmentRecorder, CompanionRecorder):
+    entries = {row["instance_id"]: row for row in pins["index"]}
+    paired: dict[tuple[str, str], dict[str, Any]] = {}
+    for identity, recorder in paired_order([row["instance_id"] for row in pins["index"]]):
 
         def factory(
             key: str,
@@ -85,19 +111,20 @@ async def test_paired(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
             return cls(root, transport)
 
         monkeypatch.setattr(arm, "Recorder", factory)
-        for entry in pins["index"]:
-            identity = entry["instance_id"]
-            results.append(
-                await arm.run_case(
-                    runtime / "inputs" / f"{identity}.json",
-                    entry["input_hash"],
-                    "controlled-graph",
-                    tmp_path / recorder.__name__,
-                    hashlib.sha256(PINS.read_bytes()).hexdigest(),
-                    key="offline",
-                    transport=httpx.MockTransport(scripted),
-                )
-            )
+        paired[recorder.__name__, identity] = await arm.run_case(
+            runtime / "inputs" / f"{identity}.json",
+            entries[identity]["input_hash"],
+            "controlled-graph",
+            tmp_path / recorder.__name__,
+            hashlib.sha256(PINS.read_bytes()).hexdigest(),
+            key="offline",
+            transport=httpx.MockTransport(respond if full else scripted),
+        )
+    results = [
+        paired[cls.__name__, identity]
+        for cls in (DevelopmentRecorder, CompanionRecorder)
+        for identity in entries
+    ]
     assert len(results) == 60
     assert all(r["status"] == "SUCCEEDED" for r in results), [r.get("error_type") for r in results]
     labels = (score / "labels.json").read_bytes()
@@ -107,29 +134,32 @@ async def test_paired(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     for base, extra in zip(results[:30], results[30:], strict=True):
         assert base["instance_id"] == extra["instance_id"]
         cause = causes[base["instance_id"]]
-        assert base["phase"] == "HUMAN_HANDOFF" and base["usage"]["reads"] == 3
+        if full:
+            assert base["phase"] == extra["phase"]
+            assert base["usage"]["reads"] == extra["usage"]["reads"] - 1
+            assert base["rounds"] == extra["rounds"]
+        else:
+            assert base["phase"] == "HUMAN_HANDOFF" and base["usage"]["reads"] == 3
         assert extra["phase"] == ("COMPLETE" if cause else "HUMAN_HANDOFF")
-        assert extra["usage"]["reads"] == 5 + len(extra["rounds"])
+        assert extra["usage"]["reads"] == (7 if full else 5) + len(extra["rounds"])
         passed = [
             c["candidate_id"] for c in extra["rounds"][-1]["candidates"] if c["outcome"] == "PASS"
         ]
         assert passed == ([cause] if cause else [])
-        journal = (
-            tmp_path
-            / "CompanionRecorder"
-            / "controlled-graph"
-            / base["instance_id"]
-            / "events.jsonl"
-        )
-        events = [
-            e
-            for line in journal.read_bytes().splitlines()
-            if (e := json.loads(line)).get("kind") == "companion-reads"
-        ]
-        assert [e["added"] for e in events] == [3] + [0] * (len(extra["rounds"]) - 1)
+
+        def journal(cls: type[DevelopmentRecorder], identity: str) -> list[dict[str, Any]]:
+            path = tmp_path / cls.__name__ / "controlled-graph" / identity / "events.jsonl"
+            return [json.loads(line) for line in path.read_bytes().splitlines()]
+
+        baseline = journal(DevelopmentRecorder, base["instance_id"])
+        treatment = journal(CompanionRecorder, extra["instance_id"])
+        check_initial_plan(baseline, treatment)
+        events = [e for e in treatment if e.get("kind") == "companion-reads"]
+        assert [e["added"] for e in events] == [1 if full else 3] + [0] * (len(extra["rounds"]) - 1)
         assert events[0]["original"] != events[0]["effective"]
         for result in (base, extra):
             assert all(not c["unresolved"] for row in result["rounds"] for c in row["candidates"])
 
-    assert sum(r["usage"]["reads"] for r in results[30:]) == 186
+    assert sum(r["usage"]["reads"] for r in results[:30]) == (216 if full else 90)
+    assert sum(r["usage"]["reads"] for r in results[30:]) == (246 if full else 186)
     assert {r["instance_id"] for r in results[:30]} == set(causes)

@@ -103,3 +103,33 @@ class CompanionRecorder(DevelopmentRecorder):
             }
         )
         return candidate
+
+
+def paired_order(identities: list[str]) -> list[tuple[str, type[DevelopmentRecorder]]]:
+    """Keep pinned case order and alternate the first arm of every adjacent pair."""
+    if not identities or len(identities) != len(set(identities)) or len(identities) % 2:
+        raise ValueError("expected a balanced, unique development cohort")
+    arms = (DevelopmentRecorder, CompanionRecorder)
+    return [
+        (identity, arms[j]) for i, identity in enumerate(identities) for j in (i % 2, 1 - i % 2)
+    ]
+
+
+def check_initial_plan(base: list[dict[str, Any]], extra: list[dict[str, Any]]) -> None:
+    """Require the same first scripted proposal and partition before augmentation."""
+
+    def first(events: list[dict[str, Any]], kind: str) -> dict[str, Any]:
+        for event in events:
+            if event.get("kind") == kind:
+                return event
+        raise ValueError("missing plan audit")
+
+    original = first(base, "read-group-partition")
+    candidate = first(extra, "read-group-partition")
+    augmented = first(extra, "companion-reads")
+    if (
+        original != candidate
+        or candidate["effective"] != augmented["original"]
+        or candidate["request_hash"] != augmented["request_hash"]
+    ):
+        raise ValueError("different initial plans")

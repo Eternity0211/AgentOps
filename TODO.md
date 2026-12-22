@@ -585,6 +585,10 @@ measurement shows no need; closing it does not mean implementing it.
         reads, Gate references and all 30 paired development outcomes.
         See [scripted replay](docs/FC4H_READ_GROUPS.md#same-service-companion-reads).
         The scripted result cannot establish provider recall.
+      - [x] FC4h-u Check [intact initial plans](docs/FC4H_READ_GROUPS.md#intact-plan-control)
+        with alternating arm order and paired plan audits. On the 30 scripted
+        inputs, extra reads rose by 30 with no change in any decision round.
+        No live benefit established.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

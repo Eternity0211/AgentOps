@@ -268,3 +268,94 @@ def test_zero_success_and_unresolved_provider_cost() -> None:
     assert units["rules-only"]["correct_top1"]["infrastructure"] is None
     assert units["rules-only"]["valid_output"]["infrastructure"] is not None
     assert all(row["attempt"]["total"] is None for row in units.values())
+
+
+def test_lab_attribution_bounds() -> None:
+    from collections import Counter
+    from fractions import Fraction
+
+    from evaluation.compare_billing import Allocation, ArmAllocation, Scenario, display
+    from scripts.lab_billing import report
+
+    calls = census(LAB)
+    inv = synthetic(LAB, calls)
+    keys = Counter(c.usage.key for c in calls)
+    lines = tuple(
+        line.model_copy(
+            update={
+                "amount_nanousd": 1
+                if keys[line.key] == 1
+                else 2 * int(call.arm == "controlled-graph")
+            }
+        )
+        for line, call in zip(inv.lines, calls, strict=True)
+    )
+    assert sum(line.amount_nanousd for line in lines) == 760
+    inv = inv.model_copy(update={"lines": lines[::-1], "total_nanousd": 760})
+    primary = Scenario(
+        allocation_rule_sha256="1" * 64,
+        labor_rate_nanousd_per_hour=3600,
+        arms=tuple(
+            ArmAllocation(
+                arm=arm, infrastructure_nanousd=1, labor_seconds=int(arm == "controlled-graph")
+            )
+            for arm in ("rules-only", "single-agent", "controlled-graph")
+        ),
+    )
+    data = Allocation(
+        schema_version="fc8-allocation/1.0.0",
+        scope=inv.scope,
+        infrastructure_receipt_sha256="2" * 64,
+        labor_decision_sha256="3" * 64,
+        infrastructure_pool_nanousd=3,
+        primary=primary,
+        alternatives=(primary.model_copy(update={"labor_rate_nanousd_per_hour": 7200}),),
+    )
+    result = report(inv.scope, inv, data)
+    assert result["unique_statement"]["matched_lines"] == 694
+    assert result["grouped_statement"]["covered_requests"] == 760
+    assert result["model_arms"]["single-agent"]["bounds_nanousd"] == [289, 355]
+    assert result["model_arms"]["controlled-graph"]["bounds_nanousd"] == [405, 471]
+    delta = result["primary"]["graph_minus_single"]
+    assert delta["attempt"]["provider"]["absolute_nanousd"] == ["0.3125", "1.1375"]
+    assert delta["attempt"]["provider"]["relative_fraction"] == [
+        display(Fraction(50, 355)),
+        display(Fraction(182, 289)),
+    ]
+    assert delta["correct_top1"]["provider"]["absolute_nanousd"] == [
+        display(Fraction(405, 47) - Fraction(355, 14)),
+        display(Fraction(471, 47) - Fraction(289, 14)),
+    ]
+    assert delta["valid_output"]["total"]["absolute_nanousd"] == ["0.31875", "1.14375"]
+    assert result["sensitivity_scenarios"][0]["graph_minus_single"]["attempt"]["total"][
+        "absolute_nanousd"
+    ] == ["0.325", "1.15"]
+    assert delta["safe_recovery"]["total"]["absolute_nanousd"] is None
+    assert result["paired_confidence_intervals"] is None
+
+
+def test_lab_missing_or_zero() -> None:
+    from scripts.lab_billing import report
+
+    assert report()["primary"] is None
+    inv = synthetic(LAB, census(LAB))
+    short = inv.model_copy(
+        update={
+            "lines": inv.lines[1:],
+            "total_nanousd": inv.total_nanousd - inv.lines[0].amount_nanousd,
+        }
+    )
+    assert report(inv.scope, short)["primary"] is None
+    zero = inv.model_copy(
+        update={
+            "lines": tuple(line.model_copy(update={"amount_nanousd": 0}) for line in inv.lines),
+            "total_nanousd": 0,
+        }
+    )
+    result = report(inv.scope, zero)
+    costs = result["primary"]["graph_minus_single"]["attempt"]
+    assert costs["provider"] == dict(absolute_nanousd=["0", "0"], relative_fraction=None)
+    assert costs["total"]["absolute_nanousd"] is None
+    assert result["model_arms"]["single-agent"]["provider_nanousd"] == 0
+    with pytest.raises(ValueError):
+        report(inv.scope.model_copy(update={"account_sha256": "f" * 64}), inv)

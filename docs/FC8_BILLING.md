@@ -271,3 +271,33 @@ The report requires the index for these paired estimates. Each component
 also requires its corresponding reconciled inputs. Without invoices and
 shares the verified counts are available and all cost values remain null.
 No actual cost or recovery claim follows from synthetic billing tests.
+
+## Lab attribution bounds
+
+Run `python -m scripts.lab_billing` to verify the archived 160-case lab
+comparison offline. For private reconciliation use the same normalized
+inputs as the aggregate comparison, with the confirmation-v2 archive digest.
+
+```powershell
+python -m scripts.lab_billing --scope $ScopePath --invoice $InvoicePath --allocation $AllocationPath
+```
+
+The unique join can identify at most 694 of 760 calls. The separate grouped
+statement requires one invoice line per request and exact multiplicities
+of each request hash and token-count triple, including failed calls. It
+does not assign the 66 ambiguous requests individually. Missing or extra
+lines suppress the attribution bounds.
+
+For each group, assigning the lowest possible charges to the graph leaves
+the highest possible charges for the single model. Reversing this assignment
+gives the opposite endpoint. Both endpoints must conserve the invoice total.
+The report divides each arm's charges by its own frozen counts before
+subtracting single from graph. Both have 160 attempts and valid outputs.
+Correct Top-1 counts are 14 for single and 47 for graph. Relative bounds
+are unavailable if the single-model baseline can be zero.
+
+Omit the allocation file to examine provider charges alone. A supplied
+allocation gives total cost differences for its primary and alternative
+scenarios. Recovery outcomes and rules-only provider charges remain unknown.
+These ranges quantify attribution uncertainty only. No actual billing data
+was available. Tests use synthetic amounts against archived usage.

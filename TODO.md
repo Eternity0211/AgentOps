@@ -857,6 +857,10 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     against evaluator-only Top-1 outcomes. Reproduce 66 and 75 correct
     localizations and 1 versus 10 unique wins. Test paired ratios on
     synthetic amounts. Actual invoices and allocations are still required.
+  - [x] FC8g Bound [lab cost differences](docs/FC8_BILLING.md#lab-attribution-bounds)
+    under ambiguous invoice linkage. Preserve the unique join and verify
+    conservation, sensitivity, incomplete statements and zero baselines.
+    Only synthetic amounts were tested. Actual charges remain unknown.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

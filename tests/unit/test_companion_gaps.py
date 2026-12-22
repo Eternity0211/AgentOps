@@ -25,12 +25,25 @@ def test_binding(tmp_path: Path) -> None:
     )
     records = tmp_path / "evidence-records.json"
     records.write_text(json.dumps([dict(evidence=evidence, artifact=artifact)]), encoding="utf-8")
-    assert observations(tmp_path, "case") == [dict(id="ev", source="logs", summary="[]")]
+    rounds = [dict(candidates=[dict(cited=["ev"])])]
+    assert observations(tmp_path, "case", rounds) == [dict(id="ev", source="logs", summary="[]")]
     with pytest.raises(ValueError, match="binding"):
-        observations(tmp_path, "foreign")
+        observations(tmp_path, "foreign", rounds)
+    later = dict(candidates=[dict(cited=["ev", "later"])])
+    with pytest.raises(ValueError, match="round mismatch"):
+        observations(tmp_path, "case", [*rounds, later])
+    second = tmp_path / "evidence-records-1.json"
+    second.write_bytes(records.read_bytes())
+    with pytest.raises(ValueError, match="binding"):
+        observations(tmp_path, "case", [*rounds, later])
+    evidence["id"] = {"value": "later"}
+    second.write_text(json.dumps([dict(evidence=evidence, artifact=artifact)]), encoding="utf-8")
+    assert len(observations(tmp_path, "case", [*rounds, later])) == 2
+    with pytest.raises(ValueError, match="citation"):
+        observations(tmp_path, "case", [later, *rounds])
     path.write_bytes(b"changed")
     with pytest.raises(ValueError, match="blob"):
-        observations(tmp_path, "case")
+        observations(tmp_path, "case", [*rounds, later])
 
 
 def test_signals() -> None:
@@ -49,6 +62,10 @@ def test_signals() -> None:
 def test_totals() -> None:
     audit = json.loads(OUT.read_bytes())
     published = json.loads(PUBLIC.read_bytes())
+    assert audit["manifests"] == 72 and audit["verified_citations"] == 73
+    assert audit["faults"]["companion"]["passed"] == {"script_supported": 1}
+    assert audit["faults"]["baseline"]["no_candidate"]["neither"] == 9
+    assert audit["faults"]["baseline"]["declared_gap"] == {"script_supported": 5}
     assert audit["score_sha256"] == published["score_sha256"]
     for mode, metrics in published["metrics"].items():
         counts = {k: sum(v.values()) for k, v in audit["faults"][mode].items()}

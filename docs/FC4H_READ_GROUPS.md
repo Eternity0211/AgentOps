@@ -177,18 +177,26 @@ Its support criterion requires a matching candidate with no declared gaps.
 | Correct but declared missing evidence | 5 | 4 |
 | Correct and passed | 0 | 1 |
 
-The [cross-tabulation](../evaluation/recall_development/companion-gaps.json)
-covers all 18 faults per arm. Among the 12 without candidates in each arm,
-ten lacked both a target metric and a target log, and one lacked the memory
-trace despite having both. The remaining baseline case had only metrics.
-The remaining companion case had enough signals for the scripted rule.
+The corrected [cross-tabulation](../evaluation/recall_development/companion-gaps.json)
+covers all 18 faults per arm. Version 1.0.0 missed the second evidence
+manifest on 12 of the 60 attempts. Version 1.1.0 requires one manifest
+per report round and verifies all 73 citation occurrences against the
+records available by that round. It processed 72 manifests. The archived
+provider outputs, scores and Gate decisions are unchanged.
 
-Of the correct candidates refused for missing evidence, one of five in
-baseline and all four in companion had scripted support. Stored records
-do not establish which observations reached the model or whether the
-remaining uncertainty was material. The single Gate pass had neither
-eligible target metric nor log. Other sources may support a Gate claim.
-This diagnostic check cannot replace the Gate or change any score.
+Among 12 faults without candidates per arm, nine baseline cases and
+ten companion cases lacked both a target metric and a target log. One
+case per arm lacked a memory trace, and one per arm had scripted support.
+The remaining baseline case had only metrics.
+
+All five baseline and four companion candidates refused for declared gaps
+had scripted support after considering every round. Both fallbacks also
+had scripted support. The sole Gate pass cited topology and a gateway
+error trace from round one, plus a deployment with invalid configuration,
+a configuration rejection log and rejection metrics from round two.
+It did not use companion reads. These results describe the archived
+observations. They do not establish which details the model saw, whether
+its uncertainty was justified or whether the Gate should change.
 
 Prioritize testing broader read-only service discovery on development
 fixtures using only available topology and observed symptoms. Separately

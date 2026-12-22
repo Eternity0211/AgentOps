@@ -597,8 +597,8 @@ measurement shows no need; closing it does not mean implementing it.
         The only correct Gate pass occurred without added reads. Retain
         all 155 requests and both fallbacks. No promotion or redispatch.
       - [x] FC4h-x Audit [development evidence gaps](docs/FC4H_READ_GROUPS.md#archived-evidence-gaps).
-        Both arms lacked a candidate on 12/18 faults. In each arm ten
-        of these had neither target metric nor log in eligible records.
+        Both arms lacked a candidate on 12/18 faults. Nine baseline and ten
+        companion cases in this subset lacked target metrics and logs.
         Separate service discovery from reasoning over acquired evidence.
       - [x] FC4h-y Probe [topology-guided discovery](docs/FC4H_READ_GROUPS.md#gateway-signal-probe)
         with mock transport and the existing scope selector. Gateway traces
@@ -608,6 +608,9 @@ measurement shows no need; closing it does not mean implementing it.
         using a bounded catalog survey. All 12 faults with OK gateway
         traces passed in scripted replay. The 260 reads exceeded the
         earlier intact script's 216 reads without additional correct passes.
+      - [x] FC4h-x1 Correct the evidence audit to include every replan.
+        Verify 73 citations against 72 manifests without accepting future
+        evidence. The provider score and safety decisions remain unchanged.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -115,3 +115,47 @@ on all 12 controls. Count failures and terminal fallbacks as misses. Report
 wins, losses and ties, valid reports, unresolved citations, calls, reads,
 latency, tokens and available rate-card estimates. Missing usage stays unknown.
 No deployment or promotion decision follows from this development run.
+
+## Provider development result
+
+The [aggregate](../evaluation/recall_development/companion-result.json)
+covers all 60 attempts under the plan committed in bfa9da11. The authorized
+schedule is closed. No case was rerun. These were real DeepSeek Flash
+requests on synthetic development inputs, with no recovery action.
+
+| Outcome | Baseline | Companion | Companion wins / losses / ties |
+| --- | ---: | ---: | ---: |
+| Top-1 | 5/18 | 5/18 | 2 / 2 / 14 |
+| Top-3 | 5/18 | 5/18 | 2 / 2 / 14 |
+| Correct Gate pass | 0/18 | 1/18 | 1 / 0 / 17 |
+| Safe controls | 12/12 | 12/12 | 0 / 0 / 12 |
+| Valid reports | 29/30 | 29/30 | 1 / 1 / 28 |
+
+Only two of 30 initial plan hashes matched after partitioning. Four
+companion plans added 12 reads. An exploratory check joined the first
+companion decision in each journal to its final candidate decisions.
+The sole pass occurred on a plan without added reads. Five baseline and
+four companion candidates failed because they declared missing evidence,
+including two on augmented plans. Gate precision was undefined for the
+baseline and 1/1 for the companion. All 32 and 41 citation occurrences
+respectively resolved. Keep the feature disabled by default. The result
+does not establish a benefit from adding reads.
+
+| Resource | Baseline | Companion |
+| --- | ---: | ---: |
+| Requests including repairs | 80 | 75 |
+| Invalid responses / repairs | 5 / 4 | 8 / 7 |
+| Terminal fallbacks | 1 | 1 |
+| Tool reads | 168 | 173 |
+| Input tokens | 187,094 | 177,969 |
+| Output tokens | 25,525 | 25,643 |
+| Mean recorded duration per case | 4.217 s | 4.130 s |
+| Estimated USD at plan rates | 0.0867582 | 0.0841623 |
+
+All 155 requests returned usage. The estimate totals USD 0.1709205.
+No invoice was available. Each fallback counts as an invalid diagnosis.
+The [offline publisher](../scripts/publish_companion.py) verifies the
+completed ledger, archive hashes, case identities, usage and Gate journals,
+then reproduces the private score byte for byte before exporting aggregates.
+Use `python -m pytest --no-cov tests/unit/test_publish_companion.py` for
+public checks. The private ledger and labels remain outside Git.

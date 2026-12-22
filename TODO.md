@@ -592,8 +592,10 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-v Freeze [30 development pairs](docs/FC4H_READ_GROUPS.md#provider-development-plan)
         with a 360-request ceiling, alternate order, audit every arm and
         verify no redispatch after completion. Keep the closed cohort out.
-      - [ ] FC4h-w Execute the authorized schedule once and publish aggregate
-        outcomes, failure counts, paired differences and resource usage.
+      - [x] FC4h-w Close the [30 provider development pairs](docs/FC4H_READ_GROUPS.md#provider-development-result).
+        Both arms identified 5/18 faults and handled 12/12 controls safely.
+        The only correct Gate pass occurred without added reads. Retain
+        all 155 requests and both fallbacks. No promotion or redispatch.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

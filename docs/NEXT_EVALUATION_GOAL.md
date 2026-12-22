@@ -1,5 +1,12 @@
 # Next evaluation goal and resume point
 
+## Closed development follow-up
+
+The separately authorized [30-pair development run](FC4H_READ_GROUPS.md#provider-development-result)
+is closed. Both arms scored 5/18 Top-1. The only Gate pass did not use added
+reads. Keep companion reads off by default. Do not rerun this schedule.
+Future paid work requires new authorization.
+
 ## Latest confirmation
 
 The [200-case confirmation](FC4H_CONFIRMATION_RESULT.md) is complete and

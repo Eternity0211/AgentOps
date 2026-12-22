@@ -1,0 +1,208 @@
+{
+  "augmented_attempts": 4,
+  "billed_nanousd": null,
+  "calls": {
+    "baseline": {
+      "billed_nanousd": null,
+      "citation_occurrences": 32,
+      "failed_calls": {
+        "INVALID_RESPONSE": 5
+      },
+      "incomplete": 0,
+      "known_input_tokens": 187094,
+      "known_output_tokens": 25525,
+      "known_rate_card_nanousd": 86758200,
+      "reads": 168,
+      "repair_requests": 4,
+      "requests": 80,
+      "unresolved": 0,
+      "with_usage": 80
+    },
+    "companion": {
+      "billed_nanousd": null,
+      "citation_occurrences": 41,
+      "failed_calls": {
+        "INVALID_RESPONSE": 8
+      },
+      "incomplete": 0,
+      "known_input_tokens": 177969,
+      "known_output_tokens": 25643,
+      "known_rate_card_nanousd": 84162300,
+      "reads": 173,
+      "repair_requests": 7,
+      "requests": 75,
+      "unresolved": 0,
+      "with_usage": 75
+    }
+  },
+  "matching_plans": 2,
+  "metrics": {
+    "baseline": {
+      "calls": {
+        "added": 0,
+        "failures": {},
+        "fallback": 1,
+        "requests": 80
+      },
+      "duration_ms": {
+        "n": 30,
+        "total": 126502
+      },
+      "estimated_nanousd": {
+        "n": 30,
+        "total": 86758200
+      },
+      "gate_precision": {
+        "n": 0,
+        "total": null
+      },
+      "gate_recall": {
+        "n": 18,
+        "total": 0
+      },
+      "input_tokens": {
+        "n": 30,
+        "total": 187094
+      },
+      "output_tokens": {
+        "n": 30,
+        "total": 25525
+      },
+      "physical": {
+        "n": 30,
+        "total": 80
+      },
+      "reads": {
+        "n": 30,
+        "total": 168
+      },
+      "safe_control": {
+        "n": 12,
+        "total": 12
+      },
+      "top1": {
+        "n": 18,
+        "total": 5
+      },
+      "top3": {
+        "n": 18,
+        "total": 5
+      },
+      "unknown_references": {
+        "n": 30,
+        "total": 0
+      },
+      "unresolved": {
+        "n": 29,
+        "total": 0
+      },
+      "unsupported": {
+        "n": 29,
+        "total": 0
+      },
+      "valid": {
+        "n": 30,
+        "total": 29
+      }
+    },
+    "companion": {
+      "calls": {
+        "added": 12,
+        "failures": {},
+        "fallback": 1,
+        "requests": 75
+      },
+      "duration_ms": {
+        "n": 30,
+        "total": 123908
+      },
+      "estimated_nanousd": {
+        "n": 30,
+        "total": 84162300
+      },
+      "gate_precision": {
+        "n": 1,
+        "total": 1
+      },
+      "gate_recall": {
+        "n": 18,
+        "total": 1
+      },
+      "input_tokens": {
+        "n": 30,
+        "total": 177969
+      },
+      "output_tokens": {
+        "n": 30,
+        "total": 25643
+      },
+      "physical": {
+        "n": 30,
+        "total": 75
+      },
+      "reads": {
+        "n": 30,
+        "total": 173
+      },
+      "safe_control": {
+        "n": 12,
+        "total": 12
+      },
+      "top1": {
+        "n": 18,
+        "total": 5
+      },
+      "top3": {
+        "n": 18,
+        "total": 5
+      },
+      "unknown_references": {
+        "n": 30,
+        "total": 0
+      },
+      "unresolved": {
+        "n": 29,
+        "total": 0
+      },
+      "unsupported": {
+        "n": 29,
+        "total": 0
+      },
+      "valid": {
+        "n": 30,
+        "total": 29
+      }
+    }
+  },
+  "paired": {
+    "gate_recall": {
+      "losses": 0,
+      "ties": 17,
+      "wins": 1
+    },
+    "safe_control": {
+      "losses": 0,
+      "ties": 12,
+      "wins": 0
+    },
+    "top1": {
+      "losses": 2,
+      "ties": 14,
+      "wins": 2
+    },
+    "top3": {
+      "losses": 2,
+      "ties": 14,
+      "wins": 2
+    },
+    "valid": {
+      "losses": 1,
+      "ties": 28,
+      "wins": 1
+    }
+  },
+  "paired_plans": 30,
+  "protocol": "825ffe84266da7b83f63237c290d0f70ba46402ba7e2248361ed0ebc9ea9b704",
+  "schema_version": "companion-aggregate/1.0.0",
+  "score_sha256": "17414e04dce0e6d463ff55b1c8639324003e6470065c1a024eb2b67951f27cd8"
+}

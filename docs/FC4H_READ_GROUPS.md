@@ -91,3 +91,27 @@ additional reads therefore supplied no observed decision benefit in
 this fixture. The metrics-only result depends on what the initial plan
 omits. Neither scripted condition measures how often real model plans
 have that gap. No provider calls or confirmation cases were used.
+
+## Provider development plan
+
+The [frozen plan](../evaluation/recall_development/companion-plan.json)
+binds a separate [runner](../scripts/run_companion.py) to the 30 existing
+synthetic development inputs. The earlier mock-only entry points remain
+offline. Both arms use the same controlled graph, read group partitioner,
+provider settings, evidence strategy and Gate. Only the second arm can add
+initial companion reads. Each arm requests its own plan, so the comparison
+includes model variability. It cannot establish a causal effect of an
+individual read or serve as independent confirmation.
+
+The two arms alternate first position across 30 adjacent pairs. Each attempt
+allows four logical calls, six physical calls including repairs, and twelve
+reads. The 360-request reservation is USD 7.962624 at the prior planning
+rates. The ledger records each attempt before dispatch. Never replay an
+interrupted attempt or a closed schedule. Validate all inputs and journals
+before joining labels. Keep private evidence, labels and ledgers outside Git.
+
+Report Top-1, Top-3 and correct Gate passes on all 18 faults and safe handoff
+on all 12 controls. Count failures and terminal fallbacks as misses. Report
+wins, losses and ties, valid reports, unresolved citations, calls, reads,
+latency, tokens and available rate-card estimates. Missing usage stays unknown.
+No deployment or promotion decision follows from this development run.

@@ -589,6 +589,11 @@ measurement shows no need; closing it does not mean implementing it.
         with alternating arm order and paired plan audits. On the 30 scripted
         inputs, extra reads rose by 30 with no change in any decision round.
         No live benefit established.
+      - [x] FC4h-v Freeze [30 development pairs](docs/FC4H_READ_GROUPS.md#provider-development-plan)
+        with a 360-request ceiling, alternate order, audit every arm and
+        verify no redispatch after completion. Keep the closed cohort out.
+      - [ ] FC4h-w Execute the authorized schedule once and publish aggregate
+        outcomes, failure counts, paired differences and resource usage.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -1,0 +1,33 @@
+{
+  "attempts": 60,
+  "cases": 30,
+  "files": {
+    "develop_companion_reads.py": "8bcfedb7ca3bc5ebfd701ccd9c5f02ddf641923cb4dac35d18d3e847fdd6c6ed",
+    "develop_read_groups.py": "96fbb2898fb045cba2129e0f28f3ee1ba78100b7d7c40901f04bcc2fbc05d9d1",
+    "multifamily-v1.json": "3cc405da62f52cca8b98e21670709e92cf401d1c261906c9713333e5e45eee24",
+    "run_companion.py": "273ae3b176007909b3251c9ecaf29c98c83c30218ced6dcfa10b0649c1ff1f96"
+  },
+  "logical": 4,
+  "max_per_attempt": 6,
+  "max_requests": 360,
+  "order": "Pinned order alternating baseline first then companion first",
+  "provider": {
+    "max_output_tokens": 2048,
+    "model": "deepseek-flash",
+    "profile": "real-structured-evaluation/1.12.0",
+    "strategy": "gc-aware-causal-scope/1.0.0",
+    "temperature": 0,
+    "thinking": "disabled"
+  },
+  "rate_nanousd": [
+    300,
+    1200
+  ],
+  "reads": 12,
+  "reservation_nanousd": 7962624000,
+  "schema_version": "companion-development/1.0.0",
+  "scoring": "Development only. Keep all failures. Top1, Top3, correct Gate passes on faults, safe controls, valid, unresolved, reads, calls, duration, usage. No promotion.",
+  "source": "ea84297a96ed9b3369988f676213bb50129377b0772056dc62161996fd09eef8",
+  "stop": "Never repeat claimed attempts. No writes or model labels. Stop on HTTP authorization or billing failure.",
+  "treatment": "Both use partitioned controlled graph. Companion adds initial same-service metrics or logs only."
+}

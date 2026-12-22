@@ -2,13 +2,17 @@
   "arms": {
     "baseline": {
       "absent_citations": 0,
+      "candidate_missing_items": 6,
       "cases": 30,
       "cited": 32,
       "excluded_compact_fact_evidence_ids": 0,
       "excluded_evidence_ids": 0,
       "final_declared_gaps": 5,
       "gaps_with_all_records": 5,
+      "gaps_with_counter": 2,
       "gaps_with_failed_reads": 0,
+      "gaps_with_report_gap": 1,
+      "gaps_with_script_support_cited": 5,
       "observations": 198,
       "repairs": 1,
       "requests": 39,
@@ -20,13 +24,17 @@
     },
     "companion": {
       "absent_citations": 0,
+      "candidate_missing_items": 4,
       "cases": 30,
       "cited": 41,
       "excluded_compact_fact_evidence_ids": 0,
       "excluded_evidence_ids": 0,
       "final_declared_gaps": 4,
       "gaps_with_all_records": 4,
+      "gaps_with_counter": 2,
       "gaps_with_failed_reads": 0,
+      "gaps_with_report_gap": 0,
+      "gaps_with_script_support_cited": 4,
       "observations": 196,
       "repairs": 2,
       "requests": 36,
@@ -37,6 +45,6 @@
       "verified_rounds": 34
     }
   },
-  "schema_version": "companion-context/1.0.0",
+  "schema_version": "companion-context/1.1.0",
   "score_sha256": "17414e04dce0e6d463ff55b1c8639324003e6470065c1a024eb2b67951f27cd8"
 }

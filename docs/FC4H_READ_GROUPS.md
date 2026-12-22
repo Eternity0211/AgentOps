@@ -291,3 +291,30 @@ Run `python -m pytest --no-cov tests/unit/test_companion_context.py` for
 the public checks. With the matching private archive, compare
 `encode(asyncio.run(analyze()))` with the aggregate bytes using the
 verifier's imports. No provider access is required.
+
+## Candidate support and declared gaps
+
+The [version 1.1 audit](../evaluation/recall_development/companion-context.json)
+joins each verified final diagnosis to its validated report hash and
+candidate IDs. It checks the union of supporting and counter-evidence
+against the archived citations and requires disjoint sets. The existing
+scripted classifier receives only observations listed as supporting.
+It receives neither counter-evidence nor other observations in the request.
+
+| Final candidates refused for declared missing evidence | Baseline | Companion |
+| --- | ---: | ---: |
+| Candidates | 5 | 4 |
+| Script reproduced the candidate from support alone | 5 | 4 |
+| Candidate-level missing items | 6 | 4 |
+| Candidates also citing counter-evidence | 2 | 2 |
+| Candidates with report-level missing items | 1 | 0 |
+
+The [claim builder](../src/agentops_incident_commander/workflows/diagnosis.py)
+passes each candidate's own missing items to the deterministic Gate.
+Counting only report-level gaps would miss eight of nine refusals.
+The retained journals record counts without the text of missing items.
+They cannot distinguish a required diagnostic observation from an
+optional follow-up. Reproducing a candidate from selected signals alone
+cannot settle that question or resolve counter-evidence. Keep the original
+refusals and scores. Future development should record bounded categories
+for missing observations while excluding raw model text and telemetry.

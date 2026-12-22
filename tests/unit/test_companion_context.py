@@ -6,7 +6,7 @@ import httpx
 import pytest
 from evaluation.recall_script import respond
 from evaluation.structured_model import ModelPurpose
-from scripts.companion_context import OUT, matches
+from scripts.companion_context import OUT, final_support, matches
 from scripts.develop_read_groups import DevelopmentRecorder
 from scripts.publish_companion import PUBLIC
 
@@ -51,3 +51,49 @@ def test_published_context() -> None:
         )
         assert row["final_declared_gaps"] == row["gaps_with_all_records"]
         assert row["gaps_with_failed_reads"] == 0
+
+        assert row["gaps_with_script_support_cited"] == row["final_declared_gaps"]
+        assert row["candidate_missing_items"] >= row["final_declared_gaps"]
+        assert row["gaps_with_counter"] == 2
+
+
+def test_final_support() -> None:
+    context = dict(
+        incident_id="local",
+        evidence_ids=["m", "l"],
+        observations=[
+            dict(id="m", source="metrics", summary='[{"service":"order","db_pool_waiters":2}]'),
+            dict(
+                id="l",
+                source="logs",
+                summary='[{"service":"order","event":"db_pool_acquire_timeout"}]',
+            ),
+        ],
+    )
+    cause = "db-pool-exhaustion"
+    decision = dict(candidate_id=cause, cited=["m", "l"], reasons=["MISSING_EVIDENCE_DECLARED"])
+    report = dict(report_hash="hash", missing_count=0, candidates=[decision])
+    claim = dict(candidate_id=cause, supporting=["m"], counter=["l"], missing_count=2)
+    journal = dict(report_hash="hash", missing_count=0, candidates=[claim])
+    counts = final_support(context, report, journal)
+    assert counts["gaps_with_script_support_cited"] == counts["gaps_with_report_gap"] == 0
+    assert counts["candidate_missing_items"] == 2
+    assert counts["gaps_with_counter"] == 1
+    both = dict(claim, supporting=["m", "l"], counter=[])
+    assert (
+        final_support(context, report, dict(journal, candidates=[both]))[
+            "gaps_with_script_support_cited"
+        ]
+        == 1
+    )
+    for invalid in (
+        dict(claim, missing_count=0),
+        dict(claim, counter=["m", "l"]),
+        dict(claim, candidate_id="http-500"),
+    ):
+        with pytest.raises(ValueError, match="candidate"):
+            final_support(context, report, dict(journal, candidates=[invalid]))
+    with pytest.raises(ValueError, match="candidate"):
+        final_support(dict(context, evidence_ids=["m"]), report, journal)
+    with pytest.raises(ValueError, match="unbound"):
+        final_support(context, report, dict(journal, report_hash="changed"))

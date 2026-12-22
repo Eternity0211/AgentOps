@@ -615,6 +615,10 @@ measurement shows no need; closing it does not mean implementing it.
         against all 75 original diagnosis and repair request hashes.
         All nine final declared gaps retained every archived observation.
         No evidence-window or byte-budget exclusion was observed.
+      - [x] FC4h-x3 Check [candidate support](docs/FC4H_READ_GROUPS.md#candidate-support-and-declared-gaps)
+        inside verified final requests. All nine refused correct candidates
+        cited the scripted signal pair. The ten missing items have no
+        retained text, so their materiality remains unknown.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

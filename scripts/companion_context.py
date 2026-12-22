@@ -13,6 +13,7 @@ from evaluation.recall_model_arm import Recorder
 from evaluation.recall_protocol import encode, sha
 from evaluation.structured_model import ModelPurpose, fingerprint
 
+from scripts.companion_gaps import coverage
 from scripts.publish_companion import PUBLIC, publication
 from scripts.run_companion import BASE, MODES
 
@@ -58,6 +59,40 @@ def matches(context: Row, events: list[Row]) -> bool:
     return True
 
 
+def final_support(context: Row, report: Row, journal: Row) -> Counter[str]:
+    """Use only admitted observations explicitly listed as support, never counter-evidence."""
+    counts: Counter[str] = Counter()
+    if (
+        journal["report_hash"] != report["report_hash"]
+        or journal["missing_count"] != report["missing_count"]
+    ):
+        raise ValueError("unbound diagnosis")
+    for claim, decision in zip(journal["candidates"], report["candidates"], strict=True):
+        support = set(claim["supporting"])
+        counter = set(claim["counter"])
+        missing = claim["missing_count"]
+        if (
+            claim["candidate_id"] != decision["candidate_id"]
+            or support & counter
+            or support | counter != set(decision["cited"])
+            or not (support | counter).issubset(context["evidence_ids"])
+            or type(missing) is not int
+            or missing < 0
+            or bool(missing) != ("MISSING_EVIDENCE_DECLARED" in decision["reasons"])
+        ):
+            raise ValueError("inconsistent candidate audit")
+        if not missing:
+            continue
+        rows = [r for r in context["observations"] if r["id"] in support]
+        counts["candidate_missing_items"] += missing
+        counts["gaps_with_report_gap"] += int(report["missing_count"] > 0)
+        counts["gaps_with_counter"] += int(bool(counter))
+        counts["gaps_with_script_support_cited"] += int(
+            coverage(rows, context["incident_id"], claim["candidate_id"]) == "script_supported"
+        )
+    return counts
+
+
 def replay(root: Path, snapshot: Row) -> Counter[str]:
     evidence = root / "evidence"
     blobs = {
@@ -67,9 +102,12 @@ def replay(root: Path, snapshot: Row) -> Counter[str]:
         for b in [p.read_bytes()]
     }
     result = json.loads((root / "result.json").read_bytes())
+    diagnoses: list[Row] = []
     attempts: list[list[Row]] = []
     for line in (root / "events.jsonl").read_bytes().splitlines():
         event = json.loads(line)
+        if event.get("kind") == "validated-diagnosis":
+            diagnoses.append(event)
         if event.get("purpose") == "DIAGNOSE" and event.get("status") in ("FAILED", "SUCCEEDED"):
             if not event["repair_attempt"]:
                 attempts.append([])
@@ -122,6 +160,8 @@ def replay(root: Path, snapshot: Row) -> Counter[str]:
         if not matches(context, events):
             totals["unmatched_rounds"] += 1
             continue
+        if i == len(attempts) - 1:
+            totals.update(final_support(context, report, diagnoses[i]))
         totals["verified_requests"] += len(events)
         totals["verified_rounds"] += 1
         totals["repairs"] += len(events) - 1
@@ -167,7 +207,7 @@ async def analyze() -> Row:
             raise ValueError("citation accounting mismatch")
         arms[mode] = counts
     return dict(
-        schema_version="companion-context/1.0.0", score_sha256=published["score_sha256"], arms=arms
+        schema_version="companion-context/1.1.0", score_sha256=published["score_sha256"], arms=arms
     )
 
 

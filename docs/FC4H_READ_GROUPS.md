@@ -194,3 +194,30 @@ Prioritize testing broader read-only service discovery on development
 fixtures using only available topology and observed symptoms. Separately
 inspect how evidence reaches the model before changing prompts. Keep the
 target mapping out of planning and preserve all evidence requirements.
+
+## Gateway signal probe
+
+Run `python -m pytest --no-cov tests/unit/test_develop_discovery.py`.
+The [offline probe](../scripts/develop_discovery.py) exercises the existing
+controlled graph and typed read tools with scripted model responses. The
+first plan asks for topology and one gateway signal. The graph may request
+one replan when the observations identify a failing reachable dependency.
+Only then does the script propose deployment, metric, log and trace reads
+for that service. The probe refuses other services outside the local
+catalog, repeat gateway queries, writes and insufficient budgets.
+
+Both arms used the same 30 development snapshots in alternating order,
+the same scripted diagnosis and the same evidence rules. Labels were
+joined after both arms completed. Each arm produced 30 valid reports,
+12/12 safe controls and zero unresolved references.
+
+| Gateway signal | Replans | Tool reads | Mock requests | Top-1 on faults | Correct Gate passes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Logs | 0 | 60 | 60 | 0/18 | 0/18 |
+| Traces | 7 | 88 | 74 | 6/18 | 6/18 |
+
+This isolates signal availability in a deliberately narrow first plan.
+The extra 28 reads came from the seven four-read follow-ups. Twelve faults
+still lacked a correct Gate pass. A quiet gateway trace does not exclude a
+fault downstream. The probe did not modify runtime routing, call a provider,
+consume confirmation cases or establish a deployment recommendation.

@@ -600,6 +600,10 @@ measurement shows no need; closing it does not mean implementing it.
         Both arms lacked a candidate on 12/18 faults. In each arm ten
         of these had neither target metric nor log in eligible records.
         Separate service discovery from reasoning over acquired evidence.
+      - [x] FC4h-y Probe [topology-guided discovery](docs/FC4H_READ_GROUPS.md#gateway-signal-probe)
+        with mock transport and the existing scope selector. Gateway traces
+        triggered seven downstream investigations and six correct Gate passes
+        on development fixtures. No provider or independent result claimed.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

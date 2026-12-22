@@ -318,3 +318,28 @@ optional follow-up. Reproducing a candidate from selected signals alone
 cannot settle that question or resolve counter-evidence. Keep the original
 refusals and scores. Future development should record bounded categories
 for missing observations while excluding raw model text and telemetry.
+
+## Missing evidence topics
+
+For new mock runs, [GapRecorder](../scripts/develop_gap_topics.py) extends
+the validated diagnosis event in the same journal write. It validates the
+round, report hash, counts and candidate identities against the typed
+diagnosis. Each event contains a version and separate `missing_topics`
+histograms for the report and each candidate. Counts refer to items within
+that scope. They do not measure unique requirements across rounds.
+
+Version 1.0.0 uses a fixed English vocabulary. Each item contributes one
+count for metrics, logs, traces, deployment, configuration, topology or
+retention. Multiple matching categories yield MIXED. No match yields
+UNKNOWN. Repeated mentions within one item count once. Only category names
+and counts are added. The original missing text never enters these fields.
+A mention may be ambiguous or negated. Topics cannot establish materiality,
+trigger a read, override a declared gap or authorize an action.
+
+Run `python -m pytest --no-cov tests/unit/test_develop_gap_topics.py`.
+The two scripted graph cases both declare a candidate-level retention gap
+in round one. The positive fixture passes after the trace read. The
+counter-evidence fixture ends in human handoff. Tests also reject inconsistent
+bindings and check that a private marker stays out of the journal. No sealed
+provider records were rewritten. The ten historical items cannot be
+classified retrospectively from counts alone.

@@ -619,6 +619,10 @@ measurement shows no need; closing it does not mean implementing it.
         inside verified final requests. All nine refused correct candidates
         cited the scripted signal pair. The ten missing items have no
         retained text, so their materiality remains unknown.
+      - [x] FC4h-x4 Record [missing evidence topics](docs/FC4H_READ_GROUPS.md#missing-evidence-topics)
+        on new mock development rounds. Verify bounded output, separate
+        candidate counts, replan and counter-evidence handoff. Historical
+        item text remains unavailable. Gate rules are unchanged.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

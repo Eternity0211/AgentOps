@@ -1,0 +1,37 @@
+{
+  "faults": {
+    "baseline": {
+      "declared_gap": {
+        "logs_only": 1,
+        "neither": 3,
+        "script_supported": 1
+      },
+      "fallback": {
+        "neither": 1
+      },
+      "no_candidate": {
+        "metrics_only": 1,
+        "missing_memory_trace": 1,
+        "neither": 10
+      }
+    },
+    "companion": {
+      "declared_gap": {
+        "script_supported": 4
+      },
+      "fallback": {
+        "script_supported": 1
+      },
+      "no_candidate": {
+        "missing_memory_trace": 1,
+        "neither": 10,
+        "script_supported": 1
+      },
+      "passed": {
+        "neither": 1
+      }
+    }
+  },
+  "schema_version": "companion-gaps/1.0.0",
+  "score_sha256": "17414e04dce0e6d463ff55b1c8639324003e6470065c1a024eb2b67951f27cd8"
+}

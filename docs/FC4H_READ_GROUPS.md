@@ -159,3 +159,38 @@ completed ledger, archive hashes, case identities, usage and Gate journals,
 then reproduces the private score byte for byte before exporting aggregates.
 Use `python -m pytest --no-cov tests/unit/test_publish_companion.py` for
 public checks. The private ledger and labels remain outside Git.
+
+## Archived evidence gaps
+
+The [offline audit](../scripts/companion_gaps.py) verifies the sealed
+development run and published score before joining fault labels. It checks
+tenant, incident, evidence ID uniqueness, artifact ID and content hashes.
+It counts only unflagged single-record summaries with a matching service.
+The target service comes from the synthetic generator in the evaluator only.
+The existing scripted diagnosis reads archived observations without labels.
+Its support criterion requires a matching candidate with no declared gaps.
+
+| Final outcome on faults | Baseline | Companion |
+| --- | ---: | ---: |
+| No candidate | 12 | 12 |
+| Terminal fallback | 1 | 1 |
+| Correct but declared missing evidence | 5 | 4 |
+| Correct and passed | 0 | 1 |
+
+The [cross-tabulation](../evaluation/recall_development/companion-gaps.json)
+covers all 18 faults per arm. Among the 12 without candidates in each arm,
+ten lacked both a target metric and a target log, and one lacked the memory
+trace despite having both. The remaining baseline case had only metrics.
+The remaining companion case had enough signals for the scripted rule.
+
+Of the correct candidates refused for missing evidence, one of five in
+baseline and all four in companion had scripted support. Stored records
+do not establish which observations reached the model or whether the
+remaining uncertainty was material. The single Gate pass had neither
+eligible target metric nor log. Other sources may support a Gate claim.
+This diagnostic check cannot replace the Gate or change any score.
+
+Prioritize testing broader read-only service discovery on development
+fixtures using only available topology and observed symptoms. Separately
+inspect how evidence reaches the model before changing prompts. Keep the
+target mapping out of planning and preserve all evidence requirements.

@@ -596,6 +596,10 @@ measurement shows no need; closing it does not mean implementing it.
         Both arms identified 5/18 faults and handled 12/12 controls safely.
         The only correct Gate pass occurred without added reads. Retain
         all 155 requests and both fallbacks. No promotion or redispatch.
+      - [x] FC4h-x Audit [development evidence gaps](docs/FC4H_READ_GROUPS.md#archived-evidence-gaps).
+        Both arms lacked a candidate on 12/18 faults. In each arm ten
+        of these had neither target metric nor log in eligible records.
+        Separate service discovery from reasoning over acquired evidence.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

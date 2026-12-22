@@ -254,3 +254,40 @@ probe and 44 more than the earlier intact scripted plan, which also
 achieved 18/18 and 12/12. The scripted classifier explicitly uses paired
 metrics and logs. These observations explain its behavior on these
 fixtures and do not establish a provider gain. Keep the survey offline.
+
+## Diagnosis request reconstruction
+
+The [offline verifier](../scripts/companion_context.py) rebuilt the
+diagnosis payloads for the sealed 30 development pairs. It first verified
+the published score and sealed archives. It then accumulated observations
+in manifest order through each round, including the recorded unavailable
+reads. It applied the original time window, context builder, cause taxonomy
+and transport profile. Repair requests included the previous request hash
+and recorded schema errors. Only rounds where every serialized payload
+matched the corresponding request hash contributed evidence statistics.
+
+| Verified quantity | Baseline | Companion |
+| --- | ---: | ---: |
+| Diagnosis rounds | 38/38 | 34/34 |
+| Diagnosis requests including repairs | 39/39 | 36/36 |
+| Repairs | 1 | 2 |
+| Observation occurrences across rounds | 198 | 196 |
+| Unavailable read occurrences across rounds | 20 | 14 |
+| Citations present in the corresponding context | 32/32 | 41/41 |
+| Final declared gaps with all observations and no failed reads | 5/5 | 4/4 |
+
+The [aggregate](../evaluation/recall_development/companion-context.json)
+counts observations once per diagnosis round, including those retained
+from earlier rounds. It excludes planning requests. No round excluded
+observations or compact facts for budget or window reasons. In particular,
+increasing the context byte limit would not have restored any missing
+archived observation in the nine final refusals. Queries never attempted
+and evidence discarded before archival are outside this check. A matching
+hash establishes what the client included in the request. It cannot
+establish how the provider processed it or whether a missing fact was
+necessary for diagnosis. Keep the evidence gate unchanged.
+
+Run `python -m pytest --no-cov tests/unit/test_companion_context.py` for
+the public checks. With the matching private archive, compare
+`encode(asyncio.run(analyze()))` with the aggregate bytes using the
+verifier's imports. No provider access is required.

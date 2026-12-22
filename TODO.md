@@ -611,6 +611,10 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-x1 Correct the evidence audit to include every replan.
         Verify 73 citations against 72 manifests without accepting future
         evidence. The provider score and safety decisions remain unchanged.
+      - [x] FC4h-x2 Verify [diagnosis context](docs/FC4H_READ_GROUPS.md#diagnosis-request-reconstruction)
+        against all 75 original diagnosis and repair request hashes.
+        All nine final declared gaps retained every archived observation.
+        No evidence-window or byte-budget exclusion was observed.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

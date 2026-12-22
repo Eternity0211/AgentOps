@@ -899,6 +899,10 @@ FC6 and the human-approved FC7 comparison are deferred by user decision.
     under ambiguous invoice linkage. Preserve the unique join and verify
     conservation, sensitivity, incomplete statements and zero baselines.
     Only synthetic amounts were tested. Actual charges remain unknown.
+  - [x] FC8h Verify [companion request usage](docs/FC8_BILLING.md#companion-development-inventory)
+    on all 60 development attempts. Preserve eight ambiguous requests,
+    include 13 invalid responses and reject mismatched invoice scopes.
+    No actual charges are available.
   - External prerequisite: invoice/export access for the exact run window and provider account,
     plus a declared allocation rule for shared infrastructure. Never treat the rate-card reserve
     or missing billing as actual cost or zero.

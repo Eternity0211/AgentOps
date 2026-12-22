@@ -301,3 +301,25 @@ allocation gives total cost differences for its primary and alternative
 scenarios. Recovery outcomes and rules-only provider charges remain unknown.
 These ranges quantify attribution uncertainty only. No actual billing data
 was available. Tests use synthetic amounts against archived usage.
+
+## Companion development inventory
+
+The [30-pair census](../evaluation/recall_development/companion-billing.json)
+covers 155 provider requests. The reader verifies the frozen protocol and
+completed ledger in collection mode, checks the sealed event files and
+reconciles input tokens, output tokens, failed calls and request counts
+against the pinned public aggregate. It does not load scoring labels.
+
+| Arm | Requests | Invalid responses | Shared request hash | Ambiguous after token counts |
+| --- | ---: | ---: | ---: | ---: |
+| Baseline | 80 | 5 | 39 | 4 |
+| Companion | 75 | 8 | 39 | 4 |
+
+At most 147 requests can be linked individually with these fields.
+With the matching private archive, run `python -m scripts.recall_billing --companion`.
+To reconcile private charges, add `--scope $ScopePath --invoice $InvoicePath`
+using this census's archive digest and the normalized format above.
+The same multiplicity and conservation rules apply as in the recall
+confirmation. The reported difference subtracts baseline from companion.
+An incomplete join leaves both arm bounds and the difference unavailable.
+No invoice was supplied. The plan-rate estimate remains separate.

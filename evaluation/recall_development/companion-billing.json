@@ -1,0 +1,23 @@
+{
+  "schema_version": "companion-billing/1.0.0",
+  "archive_sha256": "029f42e7e671c645dc018f321d48f622739a9f5ad24189ae3eb843c6ab2a0d73",
+  "arms": {
+    "baseline": {
+      "requests": 80,
+      "failed": 5,
+      "shared_hash": 39,
+      "ambiguous_with_usage": 4,
+      "bounds_nanousd": null,
+      "provider_nanousd": null
+    },
+    "companion": {
+      "requests": 75,
+      "failed": 8,
+      "shared_hash": 39,
+      "ambiguous_with_usage": 4,
+      "bounds_nanousd": null,
+      "provider_nanousd": null
+    }
+  },
+  "statement": null
+}

@@ -637,6 +637,10 @@ measurement shows no need; closing it does not mean implementing it.
         on the 30 pinned scripted pairs. Preserve mandatory scope, all six
         chronological decisions and all control handoffs. Reads fell from
         260 to 248. No provider or independent confirmation claim.
+      - [x] FC4h-ae Verify [retention requirements](docs/FC4H_READ_GROUPS.md#retention-requirements)
+        on ten paired synthetic variants. Preserve one supported pass and
+        hand off nine controls including two time mismatches that passed
+        the scripted survey. The provider and runtime remain unchanged.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -1,4 +1,4 @@
-"""Offline development only. Select one retention read without changing diagnosis or Gate."""
+"""Offline development only. Target one trace and add unmet requirements to scripted reports."""
 
 import json
 from dataclasses import dataclass
@@ -7,8 +7,9 @@ from typing import Any
 
 import httpx
 from evaluation.live_gateway import SERVICES
-from evaluation.recall_memory_gate import Retention
+from evaluation.recall_memory_gate import Reading, Retention
 from evaluation.recall_script import respond, retained
+from pydantic import ValidationError
 
 from scripts.develop_discovery import build, sweep
 
@@ -32,34 +33,92 @@ class Need:
     failed_requests: int
 
 
-def assess(need: Need, trace: tuple[str, Row] | None, start: int, end: int) -> Gap:
-    """Inspect the synthetic trace contract. No state here authorizes a Gate pass."""
-    if not start <= need.impact_second <= end:
-        return Gap.WINDOW
-    if trace is None:
-        return Gap.SOURCE
-    try:
-        ref, record = trace
-        series = Retention.model_validate_json(json.dumps(record["memory"]))
-        if record["service"] != need.service or series.service != need.service:
-            return Gap.FIELD
-        times = [r.unix_second for r in series.readings]
-        if (
-            times != sorted(set(times))
-            or times[0] < start
-            or times[-1] != need.impact_second
-            or not any(r.phase and r.phase.value == "BEFORE" for r in series.readings)
-            or not any(r.phase and r.phase.value == "AFTER" for r in series.readings)
-        ):
-            return Gap.WINDOW
-        metric = dict(
-            unix_second=need.impact_second,
-            memory_retained_bytes=need.retained_bytes,
-            failed_requests=need.failed_requests,
+@dataclass(frozen=True)
+class Finding:
+    gap: Gap
+    requirement: str
+    sample: int | None = None
+
+    def describe(self, need: Need, start: int, end: int) -> str:
+        sample = "" if self.sample is None else f" sample[{self.sample}]"
+        return (
+            f"retention.v1 {need.service} {self.gap.value}{sample} {self.requirement} "
+            f"window=[{start},{end}] impact={need.impact_second}"
         )
-        return Gap.OBSERVED if retained(record, metric, ref) else Gap.INCONCLUSIVE
-    except (ValueError, KeyError, TypeError, OverflowError):
-        return Gap.FIELD
+
+
+def inspect_trace(need: Need, trace: tuple[str, Row] | None, start: int, end: int) -> Finding:
+    """Report the first unmet requirement without copying arbitrary telemetry into the report."""
+    if not start <= need.impact_second <= end:
+        return Finding(Gap.WINDOW, "impact within alert window")
+    if trace is None:
+        return Finding(Gap.SOURCE, "admitted service trace")
+    ref, record = trace
+    if record.get("service") != need.service:
+        return Finding(Gap.FIELD, "service")
+    if "memory" not in record:
+        return Finding(Gap.FIELD, "memory")
+    try:
+        series = Retention.model_validate_json(json.dumps(record["memory"], allow_nan=False))
+    except ValidationError as exc:
+        error = exc.errors(include_input=False, include_context=False, include_url=False)[0]
+        loc = error["loc"]
+        if (
+            len(loc) == 3
+            and loc[0] == "readings"
+            and type(loc[1]) is int
+            and loc[2] in Reading.model_fields
+        ):
+            return Finding(Gap.FIELD, str(loc[2]), loc[1])
+        if len(loc) == 1 and loc[0] in Retention.model_fields:
+            return Finding(Gap.FIELD, str(loc[0]))
+        return Finding(Gap.FIELD, "retention schema")
+    except (ValueError, TypeError, OverflowError):
+        return Finding(Gap.FIELD, "retention schema")
+    if series.service != need.service:
+        return Finding(Gap.FIELD, "memory.service")
+    previous = -1
+    pending = None
+    last_cycle = -1
+    for i, r in enumerate(series.readings):
+        if not start <= r.unix_second <= end:
+            return Finding(Gap.WINDOW, "sample within alert window", i)
+        if r.unix_second <= previous:
+            return Finding(Gap.WINDOW, "strictly increasing unix_second", i)
+        previous = r.unix_second
+        if not 0 <= r.retained_bytes <= series.limit_bytes:
+            return Finding(Gap.FIELD, "retained_bytes", i)
+        if r.allocations < 0 or r.releases < 0:
+            return Finding(Gap.FIELD, "allocations" if r.allocations < 0 else "releases", i)
+        if (r.cycle is None) != (r.phase is None):
+            return Finding(Gap.FIELD, "cycle" if r.cycle is None else "phase", i)
+        if r.phase is not None and r.cycle is not None:
+            if r.phase.value == "BEFORE":
+                if pending is not None or r.cycle <= last_cycle or i == 0:
+                    return Finding(Gap.WINDOW, "baseline before a new GC cycle", i)
+                pending = r.cycle
+            else:
+                if pending != r.cycle or r.unix_second >= need.impact_second:
+                    return Finding(Gap.WINDOW, "matched GC pair before impact", i)
+                last_cycle, pending = r.cycle, None
+    if pending is not None or last_cycle < 0:
+        return Finding(Gap.WINDOW, "complete GC pair before impact")
+    if previous != need.impact_second:
+        return Finding(Gap.WINDOW, "final unix_second equals impact", len(series.readings) - 1)
+    metric = dict(
+        unix_second=need.impact_second,
+        memory_retained_bytes=need.retained_bytes,
+        failed_requests=need.failed_requests,
+    )
+    if series.readings[-1].retained_bytes != need.retained_bytes:
+        return Finding(Gap.INCONCLUSIVE, "metric and trace retained_bytes agree")
+    if not retained(record, metric, ref):
+        return Finding(Gap.INCONCLUSIVE, "sustained retention across collection")
+    return Finding(Gap.OBSERVED, "sustained retention across collection")
+
+
+def assess(need: Need, trace: tuple[str, Row] | None, start: int, end: int) -> Gap:
+    return inspect_trace(need, trace, start, end).gap
 
 
 def target(context: Row, report: Row) -> Need | None:
@@ -138,7 +197,7 @@ def replan(context: Row, need: Need | None, start: int, end: int) -> Row:
     return build(context, [("query_traces", need.service)])
 
 
-def followup(context: Row, need: Need, start: int, end: int) -> Gap:
+def inspect_followup(context: Row, need: Need, start: int, end: int) -> Finding:
     if context["incident_id"] != need.incident:
         raise ValueError("foreign diagnosis")
     matches = []
@@ -155,7 +214,11 @@ def followup(context: Row, need: Need, start: int, end: int) -> Gap:
             matches.append((row["id"], values[0]))
     if len(matches) > 1:
         raise ValueError("ambiguous trace")
-    return assess(need, matches[0] if matches else None, start, end)
+    return inspect_trace(need, matches[0] if matches else None, start, end)
+
+
+def followup(context: Row, need: Need, start: int, end: int) -> Gap:
+    return inspect_followup(context, need, start, end).gap
 
 
 def scripted(start: int, end: int, checks: list[Gap]) -> httpx.MockTransport:
@@ -171,13 +234,17 @@ def scripted(start: int, end: int, checks: list[Gap]) -> httpx.MockTransport:
         if "plan" not in body["output_schema"]["properties"]:
             report = json.loads(message["content"])
             if need:
-                state = followup(ctx, need, start, end)
-                checks.append(state)
-                if state != Gap.OBSERVED and any(
-                    c["candidate_id"] == "memory-leak" and not c["missing_evidence"]
-                    for c in report["candidates"]
-                ):
-                    raise ValueError("unverified scripted claim")
+                finding = inspect_followup(ctx, need, start, end)
+                checks.append(finding.gap)
+                if finding.gap != Gap.OBSERVED:
+                    # The second round is terminal. Do not request the same snapshot again.
+                    report["missing_evidence"].append(finding.describe(need, start, end))
+                    for candidate in report["candidates"]:
+                        if candidate["candidate_id"] == "memory-leak":
+                            candidate["missing_evidence"].append(finding.describe(need, start, end))
+                    message["content"] = json.dumps(report)
+                    need = None
+                    return httpx.Response(200, json=data)
             need = target(ctx, report)
             return response
         message["content"] = json.dumps(replan(ctx, need, start, end))

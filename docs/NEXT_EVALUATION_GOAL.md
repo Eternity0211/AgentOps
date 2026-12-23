@@ -14,8 +14,10 @@ Preserve candidate gaps, counter-evidence and the original Gate decisions.
 The [targeted retention replay](FC4H_READ_GROUPS.md#targeted-retention-reads)
 reduced scripted reads by 12 while preserving six chronological decisions.
 Keep it offline. The earlier provider records contain coarse topics only.
-Test explicit field and time requirements on new development inputs before
-proposing changes to the provider contract.
+The [retention requirements](FC4H_READ_GROUPS.md#retention-requirements)
+caught two time mismatches in scripted replay. Keep the time checks and
+field-specific gaps separate from provider results. Next verify whether
+the same evidence requirements hold for other fault families.
 
 ## Closed development follow-up
 

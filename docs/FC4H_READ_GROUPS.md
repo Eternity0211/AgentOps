@@ -458,3 +458,31 @@ series met the detector and three rebound series did not. The scripted
 responder already recognizes these synthetic signatures. This result
 cannot establish better provider recall or resolve the 17 archived gaps.
 No frozen implementation, paid run, runtime policy or default changed.
+
+## Retention requirements
+
+Run `python -m pytest --no-cov tests/unit/test_retention_requirements.py`.
+Ten synthetic development variants share a five-minute window. Each pair
+uses identical snapshot bytes. The full survey makes 11 reads per case.
+The focused script makes nine, including one trace follow-up. It records
+the first unmet requirement in the final report and any memory candidate,
+preserving existing gaps, citations and counter-evidence. Field names come
+from the retention schema. Sample indices are zero-based. Window bounds and
+the impact time use Unix seconds. A missing source after the follow-up
+ends the investigation without repeating the snapshot query.
+
+| Input | Survey passes | Focused passes |
+| --- | ---: | ---: |
+| Complete retention series | 1/1 | 1/1 |
+| First sample before window or final sample after impact | 2/2 | 0/2 |
+| Early final sample or mismatched GC cycle | 0/2 | 0/2 |
+| Missing allocation count, cycle or trace source | 0/3 | 0/3 |
+| Rebound or metric disagreement | 0/2 | 0/2 |
+
+All nine focused controls reached human handoff. For the two changed
+decisions, replaying the original scripted responder on the same focused
+diagnosis request produced a candidate declaring no gap. Adding the time
+requirement triggered the existing MISSING_EVIDENCE_DECLARED refusal.
+No reference was unresolved in the focused runs. This exercises the mock
+response path only. The runtime Gate, provider contract, archived results
+and independent confirmation data are unchanged.

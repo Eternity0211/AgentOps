@@ -523,3 +523,36 @@ metric summaries and zero log summaries contain an integer unix_second.
 Capture boundaries cannot stand in for event times. Do not retroactively
 add timestamps, score the older inputs under this contract or infer a
 provider gain from the constructed cases.
+
+## HTTP interval alignment
+
+Run `python -m pytest --no-cov tests/unit/test_http_intervals.py`.
+The opt-in `http-error-interval/1.0.0` development adapter uses the existing
+read-only Tool Gateway definitions with fixed loopback endpoints. The test
+supplies mock transports. The frozen log projection omits Loki entry times,
+so the probe reads the original entry timestamp and discards free text,
+correlation IDs and unrelated attributes. Never reconstruct missing
+timestamps from a capture boundary or from event body text.
+
+The test compares a 30-second request counter increase with a 60-second
+log query. Prometheus evaluation time must match the requested endpoint.
+An increase of at least one and an HTTP request log must agree on service,
+route and 5xx status. The log timestamp must lie in the metric interval
+(start, end] and in the log query [start, end). Integer nanoseconds keep
+adjacent boundary cases distinct. The metric range requires millisecond
+alignment. Matching only establishes temporal overlap for a class of HTTP
+errors. It cannot establish request identity or causality.
+
+The comparison rechecks the exact query, window, policy, row count and
+summary digest from trusted Gateway outputs. It rejects warning responses,
+ambiguous labels and results reaching the 40-record limit. A digest alone
+does not authenticate externally supplied content. This probe cannot
+substitute for immutable Evidence resolution or authorize any write.
+For a local read-only smoke test set AGENTOPS_INTERVAL_SMOKE to 1 for
+the test process and run the same command with `-s`. With a metric window
+ending at 2026-12-23T05:51:09Z and a 50-second log query, the eight Gateway
+reads returned one metric series per service and 9, 18, 18 and 9 log
+entries for gateway, order, inventory and payment respectively. None
+matched a 5xx pair. No fault was injected. Positive overlap was exercised
+only with mock transport. Completeness and diagnosis impact remain
+unverified. No frozen protocol, runtime default or Gate changed.

@@ -644,6 +644,10 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-af Compare [synchronized signal pairs](docs/FC4H_READ_GROUPS.md#synchronized-signal-pairs)
         across five more fault families. Check 40 synthetic pairs and audit
         field coverage on the pinned development set. Keep this check offline.
+      - [x] FC4h-ag Verify [HTTP interval alignment](docs/FC4H_READ_GROUPS.md#http-interval-alignment)
+        through the read-only Gateway with mock responses and an eight-read
+        local smoke test. Check source timestamps, service, route, status,
+        query provenance and nanosecond boundaries. Live 5xx overlap remains open.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

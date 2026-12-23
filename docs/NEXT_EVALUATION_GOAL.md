@@ -18,9 +18,11 @@ The [retention requirements](FC4H_READ_GROUPS.md#retention-requirements)
 caught two time mismatches in scripted replay. Keep the time checks and
 field-specific gaps separate from provider results. The [five-family check](FC4H_READ_GROUPS.md#synchronized-signal-pairs)
 requires event times missing from all 81 successful downstream log reads
-in the original development set. Keep those inputs frozen. Next verify
-timestamp provenance and interval overlap for independently sampled sources
-before considering any provider experiment.
+in the original development set. Keep those inputs frozen. The [interval probe](FC4H_READ_GROUPS.md#http-interval-alignment)
+now checks asynchronous HTTP signals through the Gateway using mocked
+responses. A local smoke test also read all four simulator services.
+No overlapping 5xx pair was observed. Verify positive and negative cases
+under controlled local traffic before any provider experiment.
 
 ## Closed development follow-up
 

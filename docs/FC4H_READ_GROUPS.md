@@ -418,3 +418,43 @@ causal relevance. Keep all refusals. A future development diagnostic should
 identify the required observation and its time range explicitly before deciding
 whether a distinct read could resolve it. Repeating identical reads cannot
 supply new fields on a fixed snapshot.
+
+## Targeted retention reads
+
+Run `python -m pytest --no-cov tests/unit/test_develop_retention_probe.py`
+to regenerate the pinned development set and replay both mock arms. The
+experiment in `scripts/develop_retention_probe.py` uses a per-case mock
+transport. It receives the snapshot time bounds and the same diagnosis
+input as the scripted responder. It never reads the scorer's labels.
+Only after all attempts finish does the test open the pinned answer file.
+
+The first survey still reads gateway topology and traces plus downstream
+metrics and logs. A scripted memory candidate must cite an admitted metric
+with impact time, retained bytes and failed requests, and an independent
+request failure log for the same service. Missing-evidence prose cannot
+choose a tool or target. A required dependency investigation takes precedence.
+Otherwise the optional second plan requests only that service's trace.
+The graph still compiles the proposal and applies its budgets and Gate.
+
+The diagnostic distinguishes an absent trace, invalid retention fields,
+a time mismatch and an inconclusive series. Samples must be chronological
+within the alert window, include before and after collection, and end
+at the impact second. The existing retention detector checks the trajectory.
+An observed pattern alone cannot authorize a recovery action.
+
+| Scripted development measure | Full survey | Targeted |
+| --- | ---: | ---: |
+| Initial reads across 30 cases | 240 | 240 |
+| Mandatory deployment and trace reads | 2 | 2 |
+| Optional traces across six cases | 18 | 6 |
+| Total reads | 260 | 248 |
+| Correct Gate passes on faults | 18/18 | 18/18 |
+| Safe controls | 12/12 | 12/12 |
+| Unresolved references | 0 | 0 |
+
+The paired manifests show 23 unchanged initial-only cases, one unchanged
+mandatory investigation and six narrower trace queries. Three sustained
+series met the detector and three rebound series did not. The scripted
+responder already recognizes these synthetic signatures. This result
+cannot establish better provider recall or resolve the 17 archived gaps.
+No frozen implementation, paid run, runtime policy or default changed.

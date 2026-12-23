@@ -633,6 +633,10 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-ac Audit [final discovery gaps](docs/FC4H_READ_GROUPS.md#discovery-context-audit)
         across 84 reconstructed requests and 160 citations. Preserve all
         17 refusals. Eight gaps overlap cited source types, nine are unmapped.
+      - [x] FC4h-ad Test [targeted retention reads](docs/FC4H_READ_GROUPS.md#targeted-retention-reads)
+        on the 30 pinned scripted pairs. Preserve mandatory scope, all six
+        chronological decisions and all control handoffs. Reads fell from
+        260 to 248. No provider or independent confirmation claim.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

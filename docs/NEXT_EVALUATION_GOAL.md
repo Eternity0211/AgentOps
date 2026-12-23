@@ -8,9 +8,14 @@ Gate passes. Keep the default unchanged. Do not
 rerun the closed schedule or reuse confirmation cases for tuning.
 
 The [offline audit](FC4H_READ_GROUPS.md#discovery-context-audit) verified all
-84 requests. Eight final gaps overlap supporting sources. For the next offline
-experiment, distinguish missing fields and time windows from missing sources.
+84 requests. Eight final gaps overlap supporting sources.
 Preserve candidate gaps, counter-evidence and the original Gate decisions.
+
+The [targeted retention replay](FC4H_READ_GROUPS.md#targeted-retention-reads)
+reduced scripted reads by 12 while preserving six chronological decisions.
+Keep it offline. The earlier provider records contain coarse topics only.
+Test explicit field and time requirements on new development inputs before
+proposing changes to the provider contract.
 
 ## Closed development follow-up
 

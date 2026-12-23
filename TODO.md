@@ -626,6 +626,10 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-aa Freeze [discovery development](docs/FC4H_READ_GROUPS.md#discovery-development)
         for 30 existing pairs, alternating local plans and diagnosis-only
         provider traffic. Verify 60 mock attempts and replay protection.
+      - [x] FC4h-ab Seal [30 provider pairs](docs/FC4H_READ_GROUPS.md#discovery-provider-result).
+        Survey Top-1 reached 14/18 versus 3/18. Both had zero correct Gate passes
+        and 12/12 safe controls. Keep the default unchanged and investigate
+        candidate-level evidence gaps offline before further experiments.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

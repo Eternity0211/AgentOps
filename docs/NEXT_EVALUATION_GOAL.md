@@ -1,5 +1,13 @@
 # Next evaluation goal and resume point
 
+## Discovery development closed
+
+The [local plan comparison](FC4H_READ_GROUPS.md#discovery-provider-result)
+used 84 authorized requests on reused synthetic inputs. Both arms had zero
+Gate passes. Keep the default unchanged. Audit candidate-level evidence
+gaps using sealed records before considering another experiment. Do not
+rerun the closed schedule or reuse confirmation cases for tuning.
+
 ## Closed development follow-up
 
 The separately authorized [30-pair development run](FC4H_READ_GROUPS.md#provider-development-result)

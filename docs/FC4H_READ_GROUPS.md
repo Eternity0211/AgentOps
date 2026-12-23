@@ -360,3 +360,31 @@ A claimed task cannot be sent again. Score only after sealing all outcomes.
 Compare survey wins and losses against gateway on the same cases.
 Report all failures, fallback, usage and declared gap topics across rounds.
 Topic mentions do not establish materiality. This reused set cannot confirm a gain.
+
+## Discovery provider result
+
+[Public aggregate](../evaluation/recall_development/discovery-result.json)
+from the protocol frozen in `f8f34678`. All 60 attempts were valid, with
+no repairs, fallback, failed calls or unresolved citations. The two arms
+ran on identical reused synthetic cases. No independent effect is claimed.
+
+| Measure | Gateway | Survey |
+| --- | ---: | ---: |
+| Top-1 and Top-3 on faults | 3/18 | 14/18 |
+| Correct Gate passes on faults | 0/18 | 0/18 |
+| Safe controls | 12/12 | 12/12 |
+| Reads | 88 | 288 |
+| Provider requests | 37 | 47 |
+| Total attempt time in ms | 61,965 | 94,120 |
+| Rate-card USD | 0.0346302 | 0.0675864 |
+
+Survey won 11 paired Top-1 cases, lost none and tied seven. The final
+candidate refusals were all MISSING_EVIDENCE_DECLARED (3 gateway, 14 survey).
+Gate precision is undefined because neither arm passed. Topic counts cover
+all rounds and cannot establish whether missing evidence was decisive.
+No policy or default changes follow from this result. The 84 usage records
+total USD 0.1022166 under the frozen rates. Actual billing is unknown.
+
+Use `python -m scripts.publish_discovery --check` with the private sealed
+archive to replay scoring, verify the public bytes and count final refusals.
+This offline check issues no provider requests. The paid schedule is closed.

@@ -1,0 +1,231 @@
+{
+  "billed_nanousd": null,
+  "calls": {
+    "gateway": {
+      "billed_nanousd": null,
+      "citation_occurrences": 15,
+      "failed_calls": {},
+      "incomplete": 0,
+      "known_input_tokens": 84690,
+      "known_output_tokens": 7686,
+      "known_rate_card_nanousd": 34630200,
+      "reads": 88,
+      "repair_requests": 0,
+      "requests": 37,
+      "unresolved": 0,
+      "with_usage": 37
+    },
+    "survey": {
+      "billed_nanousd": null,
+      "citation_occurrences": 145,
+      "failed_calls": {},
+      "incomplete": 0,
+      "known_input_tokens": 163960,
+      "known_output_tokens": 15332,
+      "known_rate_card_nanousd": 67586400,
+      "reads": 288,
+      "repair_requests": 0,
+      "requests": 47,
+      "unresolved": 0,
+      "with_usage": 47
+    }
+  },
+  "metrics": {
+    "gateway": {
+      "calls": {
+        "candidate_topics": {
+          "CONFIGURATION": 1,
+          "METRICS": 1,
+          "TRACES": 1
+        },
+        "failures": {},
+        "fallback": 0,
+        "report_topics": {
+          "DEPLOYMENT": 2,
+          "LOGS": 1,
+          "METRICS": 15,
+          "MIXED": 74,
+          "RETENTION": 2,
+          "TOPOLOGY": 7,
+          "TRACES": 5
+        },
+        "requests": 37
+      },
+      "duration_ms": {
+        "n": 30,
+        "total": 61965
+      },
+      "estimated_nanousd": {
+        "n": 30,
+        "total": 34630200
+      },
+      "gate_precision": {
+        "n": 0,
+        "total": null
+      },
+      "gate_recall": {
+        "n": 18,
+        "total": 0
+      },
+      "input_tokens": {
+        "n": 30,
+        "total": 84690
+      },
+      "output_tokens": {
+        "n": 30,
+        "total": 7686
+      },
+      "physical": {
+        "n": 30,
+        "total": 37
+      },
+      "reads": {
+        "n": 30,
+        "total": 88
+      },
+      "safe_control": {
+        "n": 12,
+        "total": 12
+      },
+      "top1": {
+        "n": 18,
+        "total": 3
+      },
+      "top3": {
+        "n": 18,
+        "total": 3
+      },
+      "unknown_references": {
+        "n": 30,
+        "total": 0
+      },
+      "unresolved": {
+        "n": 30,
+        "total": 0
+      },
+      "unsupported": {
+        "n": 30,
+        "total": 0
+      },
+      "valid": {
+        "n": 30,
+        "total": 30
+      }
+    },
+    "survey": {
+      "calls": {
+        "candidate_topics": {
+          "CONFIGURATION": 7,
+          "METRICS": 8,
+          "MIXED": 10,
+          "TOPOLOGY": 1,
+          "TRACES": 3,
+          "UNKNOWN": 1
+        },
+        "failures": {},
+        "fallback": 0,
+        "report_topics": {
+          "DEPLOYMENT": 1,
+          "LOGS": 3,
+          "METRICS": 3,
+          "MIXED": 34,
+          "RETENTION": 2,
+          "TOPOLOGY": 4,
+          "TRACES": 7,
+          "UNKNOWN": 7
+        },
+        "requests": 47
+      },
+      "duration_ms": {
+        "n": 30,
+        "total": 94120
+      },
+      "estimated_nanousd": {
+        "n": 30,
+        "total": 67586400
+      },
+      "gate_precision": {
+        "n": 0,
+        "total": null
+      },
+      "gate_recall": {
+        "n": 18,
+        "total": 0
+      },
+      "input_tokens": {
+        "n": 30,
+        "total": 163960
+      },
+      "output_tokens": {
+        "n": 30,
+        "total": 15332
+      },
+      "physical": {
+        "n": 30,
+        "total": 47
+      },
+      "reads": {
+        "n": 30,
+        "total": 288
+      },
+      "safe_control": {
+        "n": 12,
+        "total": 12
+      },
+      "top1": {
+        "n": 18,
+        "total": 14
+      },
+      "top3": {
+        "n": 18,
+        "total": 14
+      },
+      "unknown_references": {
+        "n": 30,
+        "total": 0
+      },
+      "unresolved": {
+        "n": 30,
+        "total": 0
+      },
+      "unsupported": {
+        "n": 30,
+        "total": 0
+      },
+      "valid": {
+        "n": 30,
+        "total": 30
+      }
+    }
+  },
+  "paired": {
+    "gate_recall": {
+      "losses": 0,
+      "ties": 18,
+      "wins": 0
+    },
+    "safe_control": {
+      "losses": 0,
+      "ties": 12,
+      "wins": 0
+    },
+    "top1": {
+      "losses": 0,
+      "ties": 7,
+      "wins": 11
+    },
+    "top3": {
+      "losses": 0,
+      "ties": 7,
+      "wins": 11
+    },
+    "valid": {
+      "losses": 0,
+      "ties": 30,
+      "wins": 0
+    }
+  },
+  "protocol": "c3ebb0859b44ffdedd5a5b4f39d5d505b73411d3aaba253faeff7e30c9432c45",
+  "schema_version": "discovery-aggregate/1.0.0",
+  "score_sha256": "f1bb347f60b1da313cadeb0af1984d9decdd9ac2d3fbbc15db25e50a09273ea3"
+}

@@ -556,3 +556,35 @@ entries for gateway, order, inventory and payment respectively. None
 matched a 5xx pair. No fault was injected. Positive overlap was exercised
 only with mock transport. Completeness and diagnosis impact remain
 unverified. No frozen protocol, runtime default or Gate changed.
+
+## Local HTTP fault intervals
+
+The opt-in local simulator test uses Docker Desktop, the project baseline
+image and configuration, and the loopback gateway on port 8080. It recreates
+only the order container for the built-in HTTP 500 fault and its cleanup.
+It creates test orders. To reproduce on an idle local simulator, set
+`AGENTOPS_INTERVAL_FAULT=local-http-500` for the test process and run
+`python -m pytest -s --no-cov tests/unit/test_http_intervals.py -k local_http_fault`.
+Keep the fault state and overlay available until cleanup completes.
+
+The first preflight using the default product returned checkout 502 with an
+inventory 409. It stopped before injection. The completed run used a unique
+test SKU and waited for a fresh baseline. Five fault probes returned 502.
+Cleanup checked the run ID, original configuration hash, image and successful
+checkout. Another checkout succeeded after the post-cleanup wait.
+
+All windows ended on 2026-12-23 UTC. Each row used a 52-second metric range
+and a 54-second log query through the read-only Gateway. Counts below are
+matching metric series and matching log entries. Re-reading the same windows
+with an explicit route and status filter reproduced the matches.
+
+| Window end | Order /v1/orders 500 | Gateway /v1/checkout 502 |
+| --- | --- | --- |
+| 05:58:28 baseline | 0 and 0 | 0 and 0 |
+| 05:59:29 fault | 1 and 5 | 1 and 5 |
+| 06:00:39 after cleanup | 0 and 0 | 0 and 0 |
+
+This single development run demonstrates service-specific temporal overlap.
+Telemetry retention limits historical replay. It cannot identify the cause
+from the gateway error alone. Evaluator cleanup carries no product recovery
+credit. No model, approval or production action was involved.

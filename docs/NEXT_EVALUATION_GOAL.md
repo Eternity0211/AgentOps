@@ -21,8 +21,10 @@ requires event times missing from all 81 successful downstream log reads
 in the original development set. Keep those inputs frozen. The [interval probe](FC4H_READ_GROUPS.md#http-interval-alignment)
 now checks asynchronous HTTP signals through the Gateway using mocked
 responses. A local smoke test also read all four simulator services.
-No overlapping 5xx pair was observed. Verify positive and negative cases
-under controlled local traffic before any provider experiment.
+The [controlled local run](FC4H_READ_GROUPS.md#local-http-fault-intervals)
+matched order 500 and gateway 502 only in the fault window. These are
+correlated symptoms. Bind the observations to immutable evidence and test
+alternative downstream failures before drawing any root-cause conclusion.
 
 ## Closed development follow-up
 

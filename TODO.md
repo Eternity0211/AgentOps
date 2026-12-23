@@ -647,7 +647,11 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-ag Verify [HTTP interval alignment](docs/FC4H_READ_GROUPS.md#http-interval-alignment)
         through the read-only Gateway with mock responses and an eight-read
         local smoke test. Check source timestamps, service, route, status,
-        query provenance and nanosecond boundaries. Live 5xx overlap remains open.
+        query provenance and nanosecond boundaries.
+      - [x] FC4h-ah Verify [local HTTP fault intervals](docs/FC4H_READ_GROUPS.md#local-http-fault-intervals)
+        across baseline, bounded order HTTP 500 and post-cleanup windows.
+        Both expected service errors matched only during the fault. No
+        automated recovery or diagnosis quality credit.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -161,7 +161,12 @@ class IntervalAdapter(LocalReadAdapter):
 
 
 def overlaps(
-    metric: Mapping[str, Any], logs: Mapping[str, Any], metric_window: Window, log_window: Window
+    metric: Mapping[str, Any],
+    logs: Mapping[str, Any],
+    metric_window: Window,
+    log_window: Window,
+    *,
+    expected: tuple[str, str] | None = None,
 ) -> bool:
     """Check projections from trusted Gateway responses, never material supplied by a model."""
     if metric_window.service != log_window.service:
@@ -198,6 +203,10 @@ def overlaps(
             else:
                 if not nanos(window.start) <= ns < nanos(window.end):
                     raise ValueError("invalid event timestamp")
-                if key in keys and nanos(metric_window.start) < ns <= nanos(metric_window.end):
+                if (
+                    key in keys
+                    and (expected is None or key == expected)
+                    and nanos(metric_window.start) < ns <= nanos(metric_window.end)
+                ):
                     match = True
     return match

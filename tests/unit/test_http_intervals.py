@@ -1,6 +1,9 @@
+import asyncio
 import json
 import os
+import subprocess
 from datetime import UTC, datetime, timedelta
+from pathlib import Path
 from typing import Any
 from uuid import uuid4
 
@@ -9,8 +12,10 @@ import pytest
 from evaluation.autonomous_diagnosis import JournalAudit
 from evaluation.live_gateway import VERSION, local_definitions
 from evaluation.recall_telemetry import nanos
+from evaluation.run_live_diagnosis import checkout, wait_target
 from scripts.develop_http_intervals import IntervalAdapter, Window, overlaps, project
 
+from agentops_incident_commander import faults
 from agentops_incident_commander.application import ToolCallRequest, ToolGateway
 from agentops_incident_commander.domain import (
     ActorId,
@@ -113,6 +118,8 @@ async def test_gateway_alignment() -> None:
         logs = await read(LOG, "logs", streams(ns))
         assert "untrusted" not in logs["summary"]
         assert overlaps(metric, logs, METRIC, LOG) == expected
+        assert overlaps(metric, logs, METRIC, LOG, expected=("/v1/orders", "503")) == expected
+        assert not overlaps(metric, logs, METRIC, LOG, expected=("/v1/orders", "500"))
     with pytest.raises(ValueError, match="provenance"):
         overlaps(metric, dict(logs, summary="[]", records_seen=0), METRIC, LOG)
     spec = json.loads(logs["provenance"])
@@ -178,3 +185,109 @@ async def test_local_http_intervals() -> None:
         counts = [json.loads(r["provenance"])["scanned"] for r in (metrics, logs)]
         print(service, end.isoformat(), counts, matched)
         assert min(counts) > 0
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def docker(*args: str) -> str:
+    return subprocess.check_output(["docker", *args], cwd=ROOT, timeout=15, text=True).strip()
+
+
+def baseline_container() -> str:
+    base = ("compose", "-f", "compose.yaml", "--profile", "simulator", "--profile", "observability")
+    cid = docker(*base, "ps", "-q", "order")
+    label = docker(
+        "inspect", "--format", '{{ index .Config.Labels "com.docker.compose.config-hash" }}', cid
+    )
+    if not label or docker(*base, "config", "--hash", "order") != "order " + label:
+        raise ValueError("order configuration drift")
+    image = docker("inspect", "--format", "{{.Image}}", cid)
+    if docker("image", "inspect", "--format", "{{.Id}}", "agentops-simulator:local") != image:
+        raise ValueError("order image drift")
+    return label
+
+
+async def verify_phase(end: datetime, fault: bool) -> None:
+    for service, route, status in (
+        ("order", "/v1/orders", "500"),
+        ("gateway", "/v1/checkout", "502"),
+    ):
+        mw = Window(service, end - timedelta(seconds=52), end)
+        lw = Window(service, end - timedelta(seconds=54), end)
+        metrics = await read(mw, "metrics", None)
+        logs = await read(lw, "logs", None)
+        counts = [json.loads(r["provenance"])["scanned"] for r in (metrics, logs)]
+        assert min(counts) > 0
+        matched = overlaps(metrics, logs, mw, lw, expected=(route, status) if fault else None)
+        print(
+            end.isoformat(),
+            service,
+            counts,
+            metrics["records_seen"],
+            logs["records_seen"],
+            matched,
+            flush=True,
+        )
+        assert matched == fault
+        for output in (metrics, logs):
+            rows = json.loads(output["summary"])
+            if fault:
+                assert any(row["route"] == route and row["status"] == status for row in rows)
+            else:
+                assert not rows
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(
+    os.environ.get("AGENTOPS_INTERVAL_FAULT") != "local-http-500",
+    reason="opt-in Compose simulator mutation",
+)
+async def test_local_http_fault() -> None:
+    if os.environ.get("DOCKER_HOST") or docker("context", "show") != "desktop-linux":
+        pytest.fail("requires local Docker Desktop")
+    if docker("compose", "-f", "compose.yaml", "port", "gateway", "8000") != "127.0.0.1:8080":
+        pytest.fail("unexpected gateway address")
+    state = ROOT / faults.RUNTIME_DIRECTORY / faults.STATE_FILENAME
+    assert not state.exists()
+    label = baseline_container()
+    env = dict(os.environ)
+    run_id = faults.new_run_id()
+    sku = "interval-" + uuid4().hex[:12]
+
+    def redirect(request: httpx.Request) -> None:
+        if request.url.host != "127.0.0.1" or request.url.path != "/v1/checkout":
+            raise ValueError("unexpected checkout")
+        request.url = request.url.copy_with(port=8080)
+
+    with httpx.Client(timeout=10, trust_env=False, event_hooks={"request": [redirect]}) as client:
+        assert checkout(client, sku=sku)["status"] == 200
+        await asyncio.sleep(59)
+        await verify_phase(datetime.now(UTC).replace(microsecond=0) - timedelta(seconds=3), False)
+        try:
+            applied = faults.inject("http-500", root=ROOT, environment=env, run_id=run_id)
+            assert applied == 0
+            wait_target("order", env)
+            assert checkout(client, sku=sku)["status"] == 502
+            # Give the new series a first scrape before incrementing it.
+            await asyncio.sleep(23)
+            for _ in range(4):
+                assert checkout(client, sku=sku)["status"] == 502
+            await asyncio.sleep(23)
+            end = datetime.now(UTC).replace(microsecond=0)
+        finally:
+            if (
+                state.exists()
+                and faults.FaultState.from_json(state.read_text(encoding="utf-8")).run_id == run_id
+            ):
+                cleaned = faults.clean(root=ROOT, environment=env, run_id=run_id)
+                assert cleaned == 0
+        wait_target("order", env)
+        assert not state.exists() and baseline_container() == label
+        assert checkout(client, sku=sku)["status"] == 200
+        print("Baseline restored", flush=True)
+        await asyncio.sleep(7)
+        await verify_phase(end, True)
+        await asyncio.sleep(53)
+        assert checkout(client, sku=sku)["status"] == 200
+        await verify_phase(datetime.now(UTC).replace(microsecond=0) - timedelta(seconds=3), False)

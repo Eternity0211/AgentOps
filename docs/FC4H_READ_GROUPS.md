@@ -486,3 +486,40 @@ requirement triggered the existing MISSING_EVIDENCE_DECLARED refusal.
 No reference was unresolved in the focused runs. This exercises the mock
 response path only. The runtime Gate, provider contract, archived results
 and independent confirmation data are unchanged.
+
+## Synchronized signal pairs
+
+Run `python -m pytest --no-cov tests/unit/test_develop_signal_pairs.py`.
+The signal-pair.v1 mock responder checks the two distinct admitted references
+supporting a scripted hypothesis. The metric and event must belong to one
+downstream service, have valid values and match the same synthetic sampling
+second inside the alert window. The log must have a positive occurrence
+count and the expected event and HTTP status. A failed check withholds
+the hypothesis and records the missing requirement for human handoff.
+A report containing multiple candidates or counter-evidence is outside the
+mock responder's contract and is rejected before transformation.
+
+The test alternates order within each family and sends identical snapshot
+bytes to both controlled graphs. HTTP failures, database pool exhaustion,
+Redis timeouts, downstream latency and configuration rejection each have
+one aligned case and seven variants. The service mismatch and missing
+metric already caused handoff in the original survey.
+
+| Synthetic group | Survey passes | Checked passes |
+| --- | ---: | ---: |
+| Aligned observations | 5/5 | 5/5 |
+| Missing log time, one-second skew or stale pair | 15/15 | 0/15 |
+| Zero occurrences or inconsistent HTTP status | 10/10 | 0/10 |
+| Different services or missing metric | 0/10 | 0/10 |
+
+All 35 checked controls reached human handoff. Neither arm had unresolved
+references. This is a scripted input validation experiment. The runtime
+Gate and provider remain unchanged. Exact equality is specific to these
+synchronized fixtures. It cannot be assumed for production telemetry.
+
+The coverage test regenerates the 30 original pinned development snapshots
+and checks each hash. Of 81 successful downstream reads per source, 27
+metric summaries and zero log summaries contain an integer unix_second.
+Capture boundaries cannot stand in for event times. Do not retroactively
+add timestamps, score the older inputs under this contract or infer a
+provider gain from the constructed cases.

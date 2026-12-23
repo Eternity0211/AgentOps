@@ -16,8 +16,11 @@ reduced scripted reads by 12 while preserving six chronological decisions.
 Keep it offline. The earlier provider records contain coarse topics only.
 The [retention requirements](FC4H_READ_GROUPS.md#retention-requirements)
 caught two time mismatches in scripted replay. Keep the time checks and
-field-specific gaps separate from provider results. Next verify whether
-the same evidence requirements hold for other fault families.
+field-specific gaps separate from provider results. The [five-family check](FC4H_READ_GROUPS.md#synchronized-signal-pairs)
+requires event times missing from all 81 successful downstream log reads
+in the original development set. Keep those inputs frozen. Next verify
+timestamp provenance and interval overlap for independently sampled sources
+before considering any provider experiment.
 
 ## Closed development follow-up
 

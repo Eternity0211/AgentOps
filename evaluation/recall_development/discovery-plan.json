@@ -1,0 +1,34 @@
+{
+  "attempts": 60,
+  "cases": 30,
+  "files": {
+    "develop_discovery.py": "d2c9b0dece1161372a76d9b0ce7b2ddf6d4170241c9a47f0fd598df4580558a0",
+    "develop_gap_topics.py": "91bf08de4f15b5fdcd51dbab90d2710455eab46f7e51a3b29ed77ad81c9c81bb",
+    "develop_read_groups.py": "96fbb2898fb045cba2129e0f28f3ee1ba78100b7d7c40901f04bcc2fbc05d9d1",
+    "multifamily-v1.json": "3cc405da62f52cca8b98e21670709e92cf401d1c261906c9713333e5e45eee24",
+    "run_discovery.py": "3313edfc20299aa3ac3b8a6a533a75e50f8cc110a15582ede7eb0b26d8a3bbd7"
+  },
+  "logical": 4,
+  "max_per_attempt": 4,
+  "max_requests": 240,
+  "order": "Pinned order alternating gateway first then survey first",
+  "provider": {
+    "max_output_tokens": 2048,
+    "model": "deepseek-flash",
+    "profile": "real-structured-evaluation/1.12.0",
+    "strategy": "gc-aware-causal-scope/1.0.0",
+    "temperature": 0,
+    "thinking": "disabled"
+  },
+  "rate_nanousd": [
+    300,
+    1200
+  ],
+  "reads": 12,
+  "reservation_nanousd": 5308416000,
+  "schema_version": "discovery-development/1.0.0",
+  "scoring": "Development only. Keep all failures. Top1, Top3, correct Gate passes on faults, safe controls, valid, unresolved, reads, calls, duration, usage. No promotion.",
+  "source": "ea84297a96ed9b3369988f676213bb50129377b0772056dc62161996fd09eef8",
+  "stop": "Never repeat claimed attempts. No writes or model labels. Stop on HTTP authorization or billing failure.",
+  "treatment": "Local gateway topology and traces versus downstream metrics and logs. DeepSeek diagnosis only. Count declared gap topics across rounds."
+}

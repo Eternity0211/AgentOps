@@ -343,3 +343,20 @@ counter-evidence fixture ends in human handoff. Tests also reject inconsistent
 bindings and check that a private marker stays out of the journal. No sealed
 provider records were rewritten. The ten historical items cannot be
 classified retrospectively from counts alone.
+
+## Discovery development
+
+The [frozen protocol](../evaluation/recall_development/discovery-plan.json)
+reuses 18 synthetic faults and 12 controls per arm. Gateway begins with topology
+and traces and follows a required downstream scope. Survey begins with
+downstream metrics and logs. Both use the controlled graph with local plans,
+a maximum of 12 reads and two DeepSeek diagnoses with one repair each.
+The 240-request ceiling reserves USD 5.308416 at the pinned rates.
+The logical count includes local plans. Only physical requests incur provider cost.
+
+Run `python -m scripts.run_discovery prepare` after committing the plan.
+Dispatch requires the approved plan digest and the private local credential.
+A claimed task cannot be sent again. Score only after sealing all outcomes.
+Compare survey wins and losses against gateway on the same cases.
+Report all failures, fallback, usage and declared gap topics across rounds.
+Topic mentions do not establish materiality. This reused set cannot confirm a gain.

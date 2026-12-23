@@ -623,6 +623,9 @@ measurement shows no need; closing it does not mean implementing it.
         on new mock development rounds. Verify bounded output, separate
         candidate counts, replan and counter-evidence handoff. Historical
         item text remains unavailable. Gate rules are unchanged.
+      - [x] FC4h-aa Freeze [discovery development](docs/FC4H_READ_GROUPS.md#discovery-development)
+        for 30 existing pairs, alternating local plans and diagnosis-only
+        provider traffic. Verify 60 mock attempts and replay protection.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

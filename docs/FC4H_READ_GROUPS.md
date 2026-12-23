@@ -388,3 +388,33 @@ total USD 0.1022166 under the frozen rates. Actual billing is unknown.
 Use `python -m scripts.publish_discovery --check` with the private sealed
 archive to replay scoring, verify the public bytes and count final refusals.
 This offline check issues no provider requests. The paid schedule is closed.
+
+## Discovery context audit
+
+The [aggregate reconstruction](../evaluation/recall_development/discovery-context.json)
+binds to the sealed provider score. Run `python -m scripts.discovery_context`
+with the private archive to verify the committed aggregate byte for byte.
+The audit verifies each diagnosis payload hash, evidence ownership, artifact
+binding and citation availability at the time of each round. It uses the
+public synthetic candidate-to-service mapping only after scoring.
+
+All 37 gateway and 47 survey requests matched. All 15 and 145 respective
+citation occurrences resolved. No evidence was excluded by time or size.
+All 17 final candidates cited enough observations for the scripted detector,
+yet each declared one missing item at candidate level. None had failed reads.
+Four survey candidates also cited counter-evidence.
+
+| Final gap classification | Gateway | Survey |
+| --- | ---: | ---: |
+| Metrics with same-service supporting citation | 1 | 5 |
+| Traces with same-service supporting citation | 1 | 1 |
+| Configuration, unmapped | 1 | 4 |
+| Mixed topics, unmapped | 0 | 4 |
+
+Overlap requires an admitted single-service observation and a supporting
+citation for that source. Deployment records alone cannot establish configuration
+coverage. Topic counts cannot identify the exact missing field, time range or
+causal relevance. Keep all refusals. A future development diagnostic should
+identify the required observation and its time range explicitly before deciding
+whether a distinct read could resolve it. Repeating identical reads cannot
+supply new fields on a fixed snapshot.

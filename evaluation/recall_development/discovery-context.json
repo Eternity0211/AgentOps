@@ -1,0 +1,65 @@
+{
+  "arms": {
+    "gateway": {
+      "counts": {
+        "absent_citations": 0,
+        "candidate_missing_items": 3,
+        "cases": 30,
+        "cited": 15,
+        "excluded_compact_fact_evidence_ids": 0,
+        "excluded_evidence_ids": 0,
+        "final_declared_gaps": 3,
+        "gaps_with_all_records": 3,
+        "gaps_with_counter": 0,
+        "gaps_with_failed_reads": 0,
+        "gaps_with_report_gap": 0,
+        "gaps_with_script_support_cited": 3,
+        "observations": 102,
+        "repairs": 0,
+        "requests": 37,
+        "rounds": 37,
+        "temporally_excluded_evidence_ids": 0,
+        "unavailable_reads": 6,
+        "verified_requests": 37,
+        "verified_rounds": 37
+      },
+      "final_topics": {
+        "CONFIGURATION.unmapped": 1,
+        "METRICS.support": 1,
+        "TRACES.support": 1
+      }
+    },
+    "survey": {
+      "counts": {
+        "absent_citations": 0,
+        "candidate_missing_items": 14,
+        "cases": 30,
+        "cited": 145,
+        "excluded_compact_fact_evidence_ids": 0,
+        "excluded_evidence_ids": 0,
+        "final_declared_gaps": 14,
+        "gaps_with_all_records": 14,
+        "gaps_with_counter": 4,
+        "gaps_with_failed_reads": 0,
+        "gaps_with_report_gap": 0,
+        "gaps_with_script_support_cited": 14,
+        "observations": 424,
+        "repairs": 0,
+        "requests": 47,
+        "rounds": 47,
+        "temporally_excluded_evidence_ids": 0,
+        "unavailable_reads": 24,
+        "verified_requests": 47,
+        "verified_rounds": 47
+      },
+      "final_topics": {
+        "CONFIGURATION.unmapped": 4,
+        "METRICS.support": 5,
+        "MIXED.unmapped": 4,
+        "TRACES.support": 1
+      }
+    }
+  },
+  "schema_version": "discovery-context/1.0.0",
+  "score_sha256": "f1bb347f60b1da313cadeb0af1984d9decdd9ac2d3fbbc15db25e50a09273ea3"
+}

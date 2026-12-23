@@ -4,9 +4,13 @@
 
 The [local plan comparison](FC4H_READ_GROUPS.md#discovery-provider-result)
 used 84 authorized requests on reused synthetic inputs. Both arms had zero
-Gate passes. Keep the default unchanged. Audit candidate-level evidence
-gaps using sealed records before considering another experiment. Do not
+Gate passes. Keep the default unchanged. Do not
 rerun the closed schedule or reuse confirmation cases for tuning.
+
+The [offline audit](FC4H_READ_GROUPS.md#discovery-context-audit) verified all
+84 requests. Eight final gaps overlap supporting sources. For the next offline
+experiment, distinguish missing fields and time windows from missing sources.
+Preserve candidate gaps, counter-evidence and the original Gate decisions.
 
 ## Closed development follow-up
 

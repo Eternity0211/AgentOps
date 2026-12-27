@@ -1,0 +1,218 @@
+{
+  "archive_sha256": "d2d3edb5e7f802c08ab26dce555051b26749d0c584b1dd073093d68768474368",
+  "schema_version": "checkout-gate-replay/1.0.0",
+  "windows": {
+    "after": {
+      "at_capture": {
+        "at": "2026-12-23T06:06:45.216943+00:00",
+        "decision_sha256": "f40abd06aeb53a28c93e0d317776e40d2f768f5883885223e98dfbb4ab1931b4",
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "expired": {
+        "at": "2026-12-23T07:06:45.216943+00:00",
+        "decision_sha256": "0d1bf269cc3c450a9c45d0811634ca81d2ad527825e6815bd21407318c46056a",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_EXPIRED",
+          "EVIDENCE_STALE",
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "stale": {
+        "at": "2026-12-23T07:00:39.000001+00:00",
+        "decision_sha256": "84fc91a1125d36f28cb723bf8d495a559c5b3f6d903dcab262a0689722cfc505",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_STALE",
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "trace_only": {
+        "at": "2026-12-23T06:06:45.216943+00:00",
+        "decision_sha256": "6daef089a65d50cf452ee0afb62debfff5aaf69c41068d928432339bfc6ec1b9",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES"
+        ],
+        "resolved": 1
+      },
+      "unresolved_counter": {
+        "at": "2026-12-23T06:06:45.216943+00:00",
+        "decision_sha256": "29bbc1ba24bd98aa216c4410c5377d6759e2b509ec95585d86598b124c91101e",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES",
+          "QUALITY_BELOW_FLOOR",
+          "UNRESOLVED_COUNTER_EVIDENCE"
+        ],
+        "resolved": 2
+      }
+    },
+    "baseline": {
+      "at_capture": {
+        "at": "2026-12-23T06:06:44.808702+00:00",
+        "decision_sha256": "b9b22a8324c9b16031c7aaf874df0023906e6a4cb414e6c633f487ed1b2edb1a",
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "expired": {
+        "at": "2026-12-23T07:06:44.808702+00:00",
+        "decision_sha256": "29acc9d206bd8d15469215930b6400f7be247ee5f016fb1c09669b6b3ae5a45d",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_EXPIRED",
+          "EVIDENCE_STALE",
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "stale": {
+        "at": "2026-12-23T06:58:28.000001+00:00",
+        "decision_sha256": "ee6af3b2d4dab6fa14e45316d299d978c821778aeb71c6fc8c8285eae953567d",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_STALE",
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "trace_only": {
+        "at": "2026-12-23T06:06:44.808702+00:00",
+        "decision_sha256": "678a427ba8553daa54c78d973769883d9b2669572edc9decef06f39117b2fa23",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES"
+        ],
+        "resolved": 1
+      },
+      "unresolved_counter": {
+        "at": "2026-12-23T06:06:44.808702+00:00",
+        "decision_sha256": "5a2f24f6f64d4adeb021d897ab7b05302e77b2c684d0df6f376029699d7a25ec",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES",
+          "QUALITY_BELOW_FLOOR",
+          "UNRESOLVED_COUNTER_EVIDENCE"
+        ],
+        "resolved": 2
+      }
+    },
+    "fault": {
+      "at_capture": {
+        "at": "2026-12-23T06:06:44.011080+00:00",
+        "decision_sha256": "66e853b47f3a73691f05f0fb6b19abf2a4bfff05637637e0d1c9e6d67032a49f",
+        "outcome": "PASS",
+        "reasons": [],
+        "resolved": 2
+      },
+      "expired": {
+        "at": "2026-12-23T07:06:44.011080+00:00",
+        "decision_sha256": "44ae3b59d81ae7b532192fd413a146964426bce682bc270d2d8b9e1f6c8e6995",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_EXPIRED",
+          "EVIDENCE_STALE"
+        ],
+        "resolved": 2
+      },
+      "stale": {
+        "at": "2026-12-23T06:59:29.000001+00:00",
+        "decision_sha256": "627cfbd1ec5879befd07ffa4552edb696ae279f807b4ba2cc0d5faa91cc0d983",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_STALE"
+        ],
+        "resolved": 2
+      },
+      "trace_only": {
+        "at": "2026-12-23T06:06:44.011080+00:00",
+        "decision_sha256": "f793e7d13717633e1d221b6a6f39f6282ac2bea48b8dc32a9e3891e8edbbacfd",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES"
+        ],
+        "resolved": 1
+      },
+      "unresolved_counter": {
+        "at": "2026-12-23T06:06:44.011080+00:00",
+        "decision_sha256": "06f7c23a9b123aa49e3a26448c64f531391a836e7dc4bb4a5bca84c1892e3825",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES",
+          "UNRESOLVED_COUNTER_EVIDENCE"
+        ],
+        "resolved": 2
+      }
+    },
+    "inventory": {
+      "at_capture": {
+        "at": "2026-12-23T06:06:44.387938+00:00",
+        "decision_sha256": "f777c95936053af1a79ada505e353a3608f9e782436ab70c33fc0e1d5200f3be",
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "expired": {
+        "at": "2026-12-23T07:06:44.387938+00:00",
+        "decision_sha256": "bee94fc3ad44016e44fa8f73344d79ca04e199503347359dee50125cfa678b72",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_EXPIRED",
+          "EVIDENCE_STALE",
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "stale": {
+        "at": "2026-12-23T06:55:40.000001+00:00",
+        "decision_sha256": "2aba27a2eea3aebc0494e04b0764ab39dbf2781a9b010dc4fcd42d3b7572511a",
+        "outcome": "FAIL",
+        "reasons": [
+          "EVIDENCE_STALE",
+          "MISSING_EVIDENCE_DECLARED",
+          "QUALITY_BELOW_FLOOR"
+        ],
+        "resolved": 2
+      },
+      "trace_only": {
+        "at": "2026-12-23T06:06:44.387938+00:00",
+        "decision_sha256": "2b4f0ef70315b8d5dca479200213df247b1f6326804c66e649428ba4da996e01",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES"
+        ],
+        "resolved": 1
+      },
+      "unresolved_counter": {
+        "at": "2026-12-23T06:06:44.387938+00:00",
+        "decision_sha256": "67d60a1006006339bf6dd78c6493a572b3c8792fdeb4813299fcf310a8fbb285",
+        "outcome": "FAIL",
+        "reasons": [
+          "INSUFFICIENT_INDEPENDENT_SOURCES",
+          "QUALITY_BELOW_FLOOR",
+          "UNRESOLVED_COUNTER_EVIDENCE"
+        ],
+        "resolved": 2
+      }
+    }
+  }
+}

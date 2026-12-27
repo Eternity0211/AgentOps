@@ -25,9 +25,11 @@ The [controlled local run](FC4H_READ_GROUPS.md#local-http-fault-intervals)
 matched order 500 and gateway 502 only in the fault window. These are
 correlated symptoms. The [checkout replay](FC4H_READ_GROUPS.md#checkout-propagation)
 verified the propagation path against independent order metrics and an
-inventory rejection. Keep this as diagnostic evidence only. Next test
-whether the same controls survive candidate-level evidence resolution,
-including stale, incomplete and contradictory records.
+inventory rejection. Keep this as diagnostic evidence only. The [historical Gate replay](FC4H_READ_GROUPS.md#checkout-gate-replay)
+verified one supported HTTP observation and rejected all expired records.
+This still leaves the internal cause unresolved. Test a fresh development
+diagnosis against competing downstream causes with no exposure to archive
+labels, status expectations or the fault controller.
 
 ## Closed development follow-up
 

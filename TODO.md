@@ -656,6 +656,10 @@ measurement shows no need; closing it does not mean implementing it.
         with eight immutable local records. Distinguish five order 500 traces
         from an inventory 409 path with the same gateway 502 symptom.
         No provider, recovery or independent confirmation credit.
+      - [x] FC4h-aj Replay [checkout evidence decisions](docs/FC4H_READ_GROUPS.md#checkout-gate-replay)
+        on four sealed windows with the default Gate. Verify stale, expired,
+        missing-source and unresolved-counter refusals. Keep the historical
+        HTTP observation separate from a root cause or authorization.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

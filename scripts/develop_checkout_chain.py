@@ -13,6 +13,7 @@ from uuid import uuid4
 
 import httpx
 from evaluation.collect_recall_memory import acquire
+from evaluation.live_evidence import ExperimentEvidence
 from evaluation.live_gateway import VERSION, LocalReadAdapter
 from evaluation.recall_telemetry import nanos
 
@@ -194,9 +195,27 @@ async def collect(
         IntervalAdapter("query_metrics", start, end, transport=transport),
         store,
     )
+    result = verified_result(store, principal, start, end, datetime.now(UTC))
+    with (root / "audit.json").open("x", encoding="utf-8") as f:
+        json.dump(
+            dict(result=result, events=journal, evidence_ids=[i.value for i in store.records]),
+            f,
+            sort_keys=True,
+        )
+    return result
+
+
+def verified_result(
+    store: ExperimentEvidence, principal: Principal, start: datetime, end: datetime, now: datetime
+) -> Row:
+    incident = store.incident
+    if len(store.records) != 2 or {e.tool_name for e in store.records.values()} != {
+        "query_traces",
+        "query_metrics",
+    }:
+        raise ValueError("expected one trace and one metric record")
     outputs = {}
     for item in store.records.values():
-        now = datetime.now(UTC)
         content = store.storage.retrieve(
             item.artifact_id, incident_id=incident, principal=principal, at=now
         )
@@ -240,7 +259,7 @@ async def collect(
     metric = any(
         r["route"] == ROUTES["order"] and r["status"] == "500" for r in outputs["query_metrics"]
     )
-    result = dict(
+    return dict(
         policy=POLICY,
         start=start.isoformat(),
         end=end.isoformat(),
@@ -248,13 +267,6 @@ async def collect(
         order_500_metric=metric,
         corroborated_order_500=metric and all(t == {"gateway": 502, "order": 500} for t in traces),
     )
-    with (root / "audit.json").open("x", encoding="utf-8") as f:
-        json.dump(
-            dict(result=result, events=journal, evidence_ids=[i.value for i in store.records]),
-            f,
-            sort_keys=True,
-        )
-    return result
 
 
 WINDOWS = (

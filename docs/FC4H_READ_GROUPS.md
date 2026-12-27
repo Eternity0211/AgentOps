@@ -620,3 +620,32 @@ only for uniform gateway 502 to order 500 paths with an independent
 increase on the order route. This cannot establish an internal cause,
 rule out unobserved calls or authorize remediation. No Gate was bypassed
 and no provider, approval or execution was invoked.
+
+## Checkout Gate replay
+
+The [decision summary](../evaluation/recall_development/checkout-gate.json)
+binds all 20 offline decisions to the published checkout archive. With the
+matching private capture, run `python -m scripts.replay_checkout_gate PATH`
+where PATH contains the four capture directories. The command verifies the
+audit and manifest hashes, restores the two immutable artifacts per window,
+recomputes the signal match and checks the published decisions byte for byte.
+No telemetry backend or provider is contacted.
+
+The narrow claim is an observed order HTTP 500 on the failing checkout
+path. The historical evaluation time is when the second record became
+available. An absent match adds a declared gap before the default Gate
+runs. At capture, only the injected order window passed. Inventory 409,
+baseline and post-cleanup all failed for missing evidence and low quality
+on the empty order 500 metric projection.
+
+Each window has four additional refusal checks. The age check is one
+microsecond beyond the configured relevance window while both records
+are unexpired. The expiry check uses the later expiry instant. Trace alone
+fails source independence. Treating the metric as unresolved counter-evidence
+also removes it from support. A separate synthetic test retains two
+supporting sources and adds a third unresolved counter to isolate that rule.
+It also checks missing references and foreign incident ownership.
+
+The capture-time decision is a retrospective simulation. All four windows
+are expired for current use. None demonstrates an internal cause, a provider
+gain or recovery eligibility. Gate rules and runtime defaults are unchanged.

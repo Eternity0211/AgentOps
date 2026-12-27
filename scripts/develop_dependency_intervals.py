@@ -282,23 +282,36 @@ class ReservationAdapter(LocalReadAdapter):
     ) -> Mapping[str, Any]:
         if arguments != {"service": "inventory"}:
             raise ValueError("invalid reservation scope")
-        requests = []
         rows = []
         async with httpx.AsyncClient(
             timeout=5, trust_env=False, follow_redirects=False, transport=self.transport
         ) as client:
             for event in self.events:
                 endpoint = TEMPO + "traces/" + identity(event["trace_id"], 32)
-                requests.append(dict(endpoint=endpoint, parameters={}))
                 rows.append(reservation(self.window, event, await self._get(client, endpoint, {})))
+        return self.project_results(rows)
+
+    def project_results(self, rows: list[str]) -> Row:
         if len(set(rows)) != 1:
             raise ValueError("competing reservation failures")
+        return self.observations(rows, POLICY)
+
+    def observations(self, rows: list[str], policy: str) -> Row:
+        if len(rows) != len(self.events) or not set(rows) <= {
+            "redis_timeout",
+            "reservation_conflict",
+        }:
+            raise ValueError("incomplete reservation results")
+        requests = [
+            dict(endpoint=TEMPO + "traces/" + identity(e["trace_id"], 32), parameters={})
+            for e in self.events
+        ]
         summary = json.dumps(rows)
         proof = dict(
             tool=self.tool,
             version=VERSION.value,
             service="inventory",
-            summary_policy=POLICY,
+            summary_policy=policy,
             window_start=self.start.isoformat(),
             window_end=self.end.isoformat(),
             requests=requests,

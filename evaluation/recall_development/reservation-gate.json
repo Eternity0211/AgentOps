@@ -1,0 +1,175 @@
+{
+  "schema_version": "reservation-gate-development/1.0.0",
+  "windows": {
+    "conflict": {
+      "conflicts": 2,
+      "decisions": {
+        "at_capture": {
+          "at": "2026-12-27T16:59:31.937336+00:00",
+          "decision_sha256": "afadd31d632d98e99876b3f118c03eb4f193c5a584b4e0134cef6c8a94aadc14",
+          "outcome": "FAIL",
+          "reasons": [
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 3
+        },
+        "expired": {
+          "at": "2026-12-27T17:59:31.937336+00:00",
+          "decision_sha256": "163c1bde25f45264711e332d5f54bb0514d6f3967166d0c02a6fe3e5a9690913",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_EXPIRED",
+            "EVIDENCE_STALE",
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 3
+        },
+        "missing_trace": {
+          "at": "2026-12-27T16:59:31.937336+00:00",
+          "decision_sha256": "c8f82e46e7e589b68375cfb325d5a7e3c4e8ff6cbbdd8bf1bfb3eb490676cc11",
+          "outcome": "FAIL",
+          "reasons": [
+            "MISSING_EVIDENCE_DECLARED"
+          ],
+          "resolved": 2
+        },
+        "stale": {
+          "at": "2026-12-27T17:54:45.000001+00:00",
+          "decision_sha256": "89ea6c9cc76adf52ebaa9faaa6b4dcf21304b852d01ff3f57c33d6ebc60d9b3d",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE",
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 3
+        },
+        "undeclared_gap_control": {
+          "at": "2026-12-27T16:59:31.937336+00:00",
+          "decision_sha256": "9b0d85a066a00b57e22c7114c0aa0f2c51952a3976ddc2f49eb75fac9904fb32",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 2
+        }
+      },
+      "end": "2026-12-27T16:54:45+00:00",
+      "sha256": {
+        "audit.json": "4806baa5c7ec6010a825c38325ccc00f235ca3cc928de33141ee1adb214b1c84",
+        "evidence-records.json": "f689f991f36396e7a9c41ed1e0ab00693fc45cbc6b52d486846da4dd391a545e"
+      },
+      "start": "2026-12-27T16:53:53+00:00",
+      "timeouts": 0
+    },
+    "mixed": {
+      "conflicts": 2,
+      "decisions": {
+        "at_capture": {
+          "at": "2026-12-27T16:59:32.451618+00:00",
+          "decision_sha256": "e983cb581d6423cf11a9a0cd145f4e5627ef06c8ae1b2043c001d4580c8269eb",
+          "outcome": "FAIL",
+          "reasons": [
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 3
+        },
+        "expired": {
+          "at": "2026-12-27T17:59:32.451618+00:00",
+          "decision_sha256": "ef1c36d037732cad1e4be26d86341f2a78bdc7c06520eff08b3fddf62e7f6b36",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_EXPIRED",
+            "EVIDENCE_STALE",
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 3
+        },
+        "missing_trace": {
+          "at": "2026-12-27T16:59:32.451618+00:00",
+          "decision_sha256": "bd0820c2e7d530d0f354eb676d52b428432c4cd07527ec86f66b7bd80c64e937",
+          "outcome": "FAIL",
+          "reasons": [
+            "MISSING_EVIDENCE_DECLARED"
+          ],
+          "resolved": 2
+        },
+        "stale": {
+          "at": "2026-12-27T17:55:51.000001+00:00",
+          "decision_sha256": "ad2801c0761725649feebff3511ea7e58891df1459c5bf9e7319575c35ee8caa",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE",
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 3
+        },
+        "undeclared_gap_control": {
+          "at": "2026-12-27T16:59:32.451618+00:00",
+          "decision_sha256": "88d3cb0649687ea7298f1c934d77cadabd68f561a296829787e362ad1b1951a2",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 2
+        }
+      },
+      "end": "2026-12-27T16:55:51+00:00",
+      "sha256": {
+        "audit.json": "43a9e96b8178184c9afc0497cb358957c31a201b27b4b9659b9dc9d31b5216d2",
+        "evidence-records.json": "dae8eaaa366af7ce25bed960625913e2d09b7aa7d99e5e88f8245f1fc99b59e4"
+      },
+      "start": "2026-12-27T16:53:53+00:00",
+      "timeouts": 2
+    },
+    "timeout": {
+      "conflicts": 0,
+      "decisions": {
+        "at_capture": {
+          "at": "2026-12-27T16:59:32.153800+00:00",
+          "decision_sha256": "212ab6c1b8433a06180a717b7c18daf0898cbfdd211694625d5b2ec3c728fef3",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "expired": {
+          "at": "2026-12-27T17:59:32.153800+00:00",
+          "decision_sha256": "66d5bb7c32871a651fded1888a1e99549e1a20475f5872d8e578e9b496c4c8b2",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_EXPIRED",
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "missing_trace": {
+          "at": "2026-12-27T16:59:32.153800+00:00",
+          "decision_sha256": "59d4d32818f1481d9591300ea69432db6adf85d489dae25d7775b052db03bc17",
+          "outcome": "FAIL",
+          "reasons": [
+            "MISSING_EVIDENCE_DECLARED"
+          ],
+          "resolved": 2
+        },
+        "stale": {
+          "at": "2026-12-27T17:55:51.000001+00:00",
+          "decision_sha256": "cde1e57cf6195956f24e85bb4420dcb076e028d86b218ca44bacc28afc7fcd98",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "undeclared_gap_control": {
+          "at": "2026-12-27T16:59:32.153800+00:00",
+          "decision_sha256": "59602c85c5d2a081f980335ae917d29ebdfe33d3e2e4234e587ed8fd8fe47dc3",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 2
+        }
+      },
+      "end": "2026-12-27T16:55:51+00:00",
+      "sha256": {
+        "audit.json": "3341429c12c50eeb993994ee3dd6e5436164d3f1775b6af75e05a36e6ca8fa7b",
+        "evidence-records.json": "fda231e8f85cca1228b3741e286015ad272be1680d286d113b5b54420945fad1"
+      },
+      "start": "2026-12-27T16:54:55+00:00",
+      "timeouts": 2
+    }
+  }
+}

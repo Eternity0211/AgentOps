@@ -33,9 +33,12 @@ The [simulator signal audit](FC4H_READ_GROUPS.md#simulator-signal-coverage)
 found different labels, services and status codes. The subsequent
 [reservation comparison](FC4H_READ_GROUPS.md#redis-reservation-correlation)
 distinguished inventory conflicts from Redis timeouts on local traces.
-Next, verify whether these linked observations support an evidence-backed
-diagnosis under the existing Gate. Include missing spans, mixed failures
-and stale records as refusal controls before any provider comparison.
+The [Redis Gate replay](FC4H_READ_GROUPS.md#redis-timeout-gate-controls)
+found that a claim omitting both the trace and the gap passes on metrics
+and logs alone, including for inventory conflicts. Next, test a deterministic
+check on the diagnosis report before Gate evaluation. It must derive required
+references and counter-evidence from stored observations even if a proposed
+report omits them. Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up
 

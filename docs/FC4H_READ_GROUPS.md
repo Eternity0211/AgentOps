@@ -748,3 +748,39 @@ checks the original image and configuration hash, and verifies checkout 200
 after recovery. Both runs restored inventory. No historical confirmation
 cases, model calls, automatic recovery decisions or runtime Gate changes
 were involved. These controlled observations cannot estimate Gate recall.
+
+## Redis timeout Gate controls
+
+FC4h-an retrieved the preceding local observations through nine audited
+read-only Gateway calls. The [decision report](../evaluation/recall_development/reservation-gate.json)
+pins the evidence manifests and audits. Each window has its own incident,
+workflow and three verified artifacts. The combined interval reuses the same
+four requests. It tests contradictory evidence and adds no independent samples.
+
+The development claim asks whether Redis timeouts explain all observed
+reservation failures. Require a linked timeout on every error. A conflicting
+trace is unresolved counter-evidence. A withheld trace leaves a declared
+gap. The generic Gate checks the supplied claim and references.
+
+| Observations | Linked claim at capture | Trace omitted, gap declared | Trace omitted, gap hidden |
+| --- | --- | --- | --- |
+| Two inventory conflicts | Fail | Fail | Pass |
+| Two Redis timeouts | Pass | Fail | Pass |
+| Both causes together | Fail | Fail | Pass |
+
+The last column deliberately supplies only the metric and log references.
+The generic Gate accepts both source types even though the two signals
+cannot distinguish these causes. Those passes are unsupported. A diagnosis
+report needs an independent completeness check before this method can be
+used for provider evaluation. No runtime rule changed or action ran.
+
+All three linked claims failed at the simulated stale and expiry boundaries.
+The replay preserves observation times and evaluates at recorded collection
+time, one microsecond after the one-hour age limit, and at artifact-backed
+evidence expiry. It checks all 15 decisions and fingerprints with
+`python -m scripts.replay_reservation_gate artifacts/reservation-gate/51c0ec0514b347bfaeb05b07f2838bde`
+on the capture host. Raw local artifacts remain private. Other hosts can
+run `python -m pytest --no-cov tests/unit/test_replay_reservation_gate.py`
+for public decision checks and isolated claim tests. The archive test
+requires the original files. These observations measure neither model
+quality nor general Gate recall.

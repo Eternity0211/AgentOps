@@ -588,3 +588,35 @@ This single development run demonstrates service-specific temporal overlap.
 Telemetry retention limits historical replay. It cannot identify the cause
 from the gateway error alone. Evaluator cleanup carries no product recovery
 credit. No model, approval or production action was involved.
+
+## Checkout propagation
+
+The [development summary](../evaluation/recall_development/checkout-chain.json)
+records four retrospective windows on 2026-12-23 UTC. While the local
+backends retain those windows, `python -m scripts.develop_checkout_chain`
+runs the read-only trace and metric tools through the Gateway and writes
+a fresh private archive in `artifacts/checkout-chain`. Compare service
+statuses and metric flags. Each capture has new incident and call IDs,
+so archive hashes identify one capture only. Private trace IDs, provider
+data and request bodies are excluded from the published summary.
+
+| Window end UTC | Seconds | Completed checkout paths | Order HTTP 500 metric |
+| --- | ---: | --- | --- |
+| 05:55:40 | 60 | One gateway 502, order 502, inventory 409 | Absent |
+| 05:58:28 | 70 | One successful checkout through all four services | Absent |
+| 05:59:29 | 52 | Five gateway 502, order 500 | Present |
+| 06:00:39 | 70 | One successful checkout through all four services | Absent |
+
+The longer normal windows include actual checkouts outside the earlier
+52-second metric samples. The inventory rejection came from the original
+failed preflight. It is a retrospective contrast, not an independent trial.
+
+The adapter checks trace identity, parent links, unique span IDs, nested
+times, service resources, HTTP routes and matching client/server codes.
+Empty or saturated searches cannot corroborate a failure. For each window
+the collector reads back both immutable artifacts and validates their
+content, ownership, expiry and query lineage. It reports corroboration
+only for uniform gateway 502 to order 500 paths with an independent
+increase on the order route. This cannot establish an internal cause,
+rule out unobserved calls or authorize remediation. No Gate was bypassed
+and no provider, approval or execution was invoked.

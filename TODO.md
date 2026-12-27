@@ -652,6 +652,10 @@ measurement shows no need; closing it does not mean implementing it.
         across baseline, bounded order HTTP 500 and post-cleanup windows.
         Both expected service errors matched only during the fault. No
         automated recovery or diagnosis quality credit.
+      - [x] FC4h-ai Verify [checkout propagation](docs/FC4H_READ_GROUPS.md#checkout-propagation)
+        with eight immutable local records. Distinguish five order 500 traces
+        from an inventory 409 path with the same gateway 502 symptom.
+        No provider, recovery or independent confirmation credit.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -1,0 +1,98 @@
+{
+  "schema_version": "checkout-chain-development/1.0.0",
+  "windows": {
+    "after": {
+      "corroborated_order_500": false,
+      "end": "2026-12-23T06:00:39+00:00",
+      "order_500_metric": false,
+      "policy": "checkout-propagation/1.0.0",
+      "sha256": {
+        "audit.json": "06b2abff28eb754f57dadb8f2f595c7165296bbe27d5f46e8d5ae0f41bea4b33",
+        "evidence-records-1.json": "2851f393351cd17736379ab69a2ba94844a0d70ce539f5172aeb087087272b11",
+        "evidence-records.json": "4cd5684025074e17180ee15f453060916fcdef6e556e1993c2f151cf6c7e6dfe"
+      },
+      "start": "2026-12-23T05:59:29+00:00",
+      "traces": [
+        {
+          "gateway": 200,
+          "inventory": 200,
+          "order": 200,
+          "payment": 200
+        }
+      ]
+    },
+    "baseline": {
+      "corroborated_order_500": false,
+      "end": "2026-12-23T05:58:28+00:00",
+      "order_500_metric": false,
+      "policy": "checkout-propagation/1.0.0",
+      "sha256": {
+        "audit.json": "0efdc237186567ebebcfef9fdee43f69cf0af3373a927d7f48dac09df9a5006b",
+        "evidence-records-1.json": "c6cf917047a2a25de6f2b8b7174a82a482cafa7b67feae7d6a77e41060b8d783",
+        "evidence-records.json": "0234e2b1f2258efa3a60b73a07a544a53c3901182ddd2f39eb38728e4672b252"
+      },
+      "start": "2026-12-23T05:57:18+00:00",
+      "traces": [
+        {
+          "gateway": 200,
+          "inventory": 200,
+          "order": 200,
+          "payment": 200
+        }
+      ]
+    },
+    "fault": {
+      "corroborated_order_500": true,
+      "end": "2026-12-23T05:59:29+00:00",
+      "order_500_metric": true,
+      "policy": "checkout-propagation/1.0.0",
+      "sha256": {
+        "audit.json": "dfd7d61594504ca8de96e2388fa0dde7b283fbe849a95d467e9f6c7173ce722f",
+        "evidence-records-1.json": "a403f34b807c0f6c4fe7c604c98a1b9ae937ed2e12ec612f6b18c529ba4437cc",
+        "evidence-records.json": "4b7dd62d00f3f49df82c80b79679f2f184cbe09ec889badc267471196e4bacd7"
+      },
+      "start": "2026-12-23T05:58:37+00:00",
+      "traces": [
+        {
+          "gateway": 502,
+          "order": 500
+        },
+        {
+          "gateway": 502,
+          "order": 500
+        },
+        {
+          "gateway": 502,
+          "order": 500
+        },
+        {
+          "gateway": 502,
+          "order": 500
+        },
+        {
+          "gateway": 502,
+          "order": 500
+        }
+      ]
+    },
+    "inventory": {
+      "corroborated_order_500": false,
+      "end": "2026-12-23T05:55:40+00:00",
+      "order_500_metric": false,
+      "policy": "checkout-propagation/1.0.0",
+      "sha256": {
+        "audit.json": "95e8b0af8e53ad360130b059196b9b050629539967ac4f147f419ea83cff484a",
+        "evidence-records-1.json": "895af79b4ea3c24a1c977fcb63e69dfacb8961c4ceb4874837c8f0a728ba57a6",
+        "evidence-records.json": "104b418b58c1ee6d6c12c9851304faffe97b3a6bb75a2af6eaf4a3f10ce6b6c3"
+      },
+      "start": "2026-12-23T05:54:40+00:00",
+      "traces": [
+        {
+          "gateway": 502,
+          "inventory": 409,
+          "order": 502
+        }
+      ]
+    }
+  }
+}

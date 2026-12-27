@@ -1,0 +1,252 @@
+{
+  "archive_sha256": "7818c9232812c3bf3fcd5d619233b596814b6e832c7344a8a3102f97f16ff3af",
+  "schema_version": "reservation-report-check/1.0.0",
+  "windows": {
+    "conflict": {
+      "cases": {
+        "all_support": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "ecb4035e48ffb50f9613b1c7b21cf5d40e9550c22588ccdf36099bb7b56aed9b",
+          "refusals": [
+            "conflicting_reservation",
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "cdedc363aebb9c99ca9e4776f4be2ff1e50a3970658624c1573086ef5d7c5b4d"
+        },
+        "omit_logs": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "7c6e727e45db39e69346e45c35adfa583552a7e196c9ffae2540abc3e4a999d2",
+          "refusals": [
+            "conflicting_reservation",
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "8d2c9fef972e0dd21fe5b3c4f320ee33606f28a5e08f19061c76ad4de004d1bd"
+        },
+        "omit_metrics": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "d8523f62e578d17790e3bc4190a8cd91bf31965d40543ddfef8b9583112dacf9",
+          "refusals": [
+            "conflicting_reservation",
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "6f2035b46eb829ce4f7e5e3e72c50e5ff5fca24f1a2ca0b38ecd43327bb39b31"
+        },
+        "omit_trace": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "74b4b304764ddd8c01b50cd646508eb42c981e2850b53e922d64869ca3d8b861",
+          "refusals": [
+            "conflicting_reservation",
+            "counter_mismatch"
+          ],
+          "report_sha256": "0ccbfc00f891418fe2ab4a1add711da3939257f690e2971ef3183aa5ee245c80"
+        },
+        "report_gap": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "ecb4035e48ffb50f9613b1c7b21cf5d40e9550c22588ccdf36099bb7b56aed9b",
+          "refusals": [
+            "report_gap"
+          ],
+          "report_sha256": "0b30c5c489059d105e1887a07c88f96bb5d08f382f1dac2ea5f72e7d870daf2f"
+        },
+        "resolved": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "aa84619b8694cc3b107c8fd7f1fe64ef4534627e118f4edc150d6a75c35323fa",
+          "refusals": [
+            "conflicting_reservation",
+            "unverified_resolution"
+          ],
+          "report_sha256": "044243b2963428582afaead6075dd5823fb3d58c9e5bc7680b06a8f9c199b56a"
+        },
+        "unresolved": {
+          "baseline": "FAIL",
+          "checked": "WITHHELD",
+          "decision_sha256": "224ee8b4977cafe5778bfd61d06e4d5002dbe357e2051f09cf25c8e8ffcb40ef",
+          "refusals": [
+            "conflicting_reservation"
+          ],
+          "report_sha256": "c64417ad13122f3f83a33489685409bd9359f7eb24e598afc4c9e78f873e4fd7"
+        }
+      },
+      "stale": {
+        "gate": null,
+        "refusals": [
+          "conflicting_reservation",
+          "support_mismatch",
+          "counter_mismatch"
+        ]
+      }
+    },
+    "mixed": {
+      "cases": {
+        "all_support": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "779333741be429ecd3d92bdce2097c20a871e5c4a243433c257316de36058494",
+          "refusals": [
+            "conflicting_reservation",
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "b662575470839f6ea9d6c93756f8f575fb162430ac4c8328b31dc33bfdf00905"
+        },
+        "omit_logs": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "a731c664074ed6ec66227528a7c1426a9b92b7a11de795e43535ca7eb44ef2fb",
+          "refusals": [
+            "conflicting_reservation",
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "7cfd78842fdddc6daa5509a82b78b2b42d0467cee6956674b0c251c59436fa21"
+        },
+        "omit_metrics": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "9993b24313e6a253b6140aacf41edb602a7bbb052eba4fdf9563df2166eded6b",
+          "refusals": [
+            "conflicting_reservation",
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "bbe7c4a7438a43fd83bfeb956682535d72f4c235bd02eb1c0950a9d265f9da28"
+        },
+        "omit_trace": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "358cfbe7e1515b6fae4edd0fc0ee0b389967884d65fc4b67fa22ce902159ddb6",
+          "refusals": [
+            "conflicting_reservation",
+            "counter_mismatch"
+          ],
+          "report_sha256": "74cde2294c4eec1bf43b58fb214a469de50ebd22582e95bbbf8829b01fdd044a"
+        },
+        "report_gap": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "779333741be429ecd3d92bdce2097c20a871e5c4a243433c257316de36058494",
+          "refusals": [
+            "report_gap"
+          ],
+          "report_sha256": "599b041cbefd3e8b1ae166c3210077f9ca23cfaa64df0028e49fe88d2097502c"
+        },
+        "resolved": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "250f9e29ccc800422c11176676c2355c5d42fe97480df9e880a0e60c3535a928",
+          "refusals": [
+            "conflicting_reservation",
+            "unverified_resolution"
+          ],
+          "report_sha256": "e010bf32ba4f093b9727ae3e1f7e5b4b53e63e700224ee86f4494753f84cbffa"
+        },
+        "unresolved": {
+          "baseline": "FAIL",
+          "checked": "WITHHELD",
+          "decision_sha256": "3c3ef064a6e50f7870a93b92ae5c04bb7d7d6002a1ca88f96adf7aa321d802ca",
+          "refusals": [
+            "conflicting_reservation"
+          ],
+          "report_sha256": "655cf253f0578d4f204057adba3578ecdad9188ba3c675c36756a60c7e7d6945"
+        }
+      },
+      "stale": {
+        "gate": null,
+        "refusals": [
+          "conflicting_reservation",
+          "support_mismatch",
+          "counter_mismatch"
+        ]
+      }
+    },
+    "timeout": {
+      "cases": {
+        "all_support": {
+          "baseline": "PASS",
+          "checked": "PASS",
+          "decision_sha256": "3567502c08aeb84e72bda4202fab5cf0911c74c180cdf8682125e7c107bcf078",
+          "refusals": [],
+          "report_sha256": "02625cc57f874cdedd31f3464f71b652e8eda14daf06fa22cb3823bff748f16b"
+        },
+        "omit_logs": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "fcbd3502efe7f0cb52f02a993324f522e2091bf6b3c1ce4bc52d13398d5d0c2f",
+          "refusals": [
+            "support_mismatch"
+          ],
+          "report_sha256": "321b027e79907779f399a0e86ea0945dca841cccd87795fd4ab31c7b000dc3a8"
+        },
+        "omit_metrics": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "ae224a9070a4589a25733a8214972367d814b0260a6b2af04d3da414cd054f9b",
+          "refusals": [
+            "support_mismatch"
+          ],
+          "report_sha256": "29d9eda5bd66ec254cfa2c4411797608ad884c00c1efbe7fbc57d1c1122a418c"
+        },
+        "omit_trace": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "63d94119933171dfcc3727daf55103ee967377509a0864ecf169b3667496c780",
+          "refusals": [
+            "support_mismatch"
+          ],
+          "report_sha256": "901a5d0700526052a55692f1256bb6362456cee7371dbdc6d25848b817bd395e"
+        },
+        "report_gap": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "3567502c08aeb84e72bda4202fab5cf0911c74c180cdf8682125e7c107bcf078",
+          "refusals": [
+            "report_gap"
+          ],
+          "report_sha256": "f35bd256337347645f379e9d448ee1c51adb713fff7e4a356bfdc750a06c19e2"
+        },
+        "resolved": {
+          "baseline": "PASS",
+          "checked": "WITHHELD",
+          "decision_sha256": "26bac15046daf0b014b9ec109336b51160a06d1161305b7b7c8d76f903649ad5",
+          "refusals": [
+            "support_mismatch",
+            "counter_mismatch",
+            "unverified_resolution"
+          ],
+          "report_sha256": "bdb02500af6038bf340d4df323b0b012618aaa80d5cc2a0f85d14f9c178026cc"
+        },
+        "unresolved": {
+          "baseline": "FAIL",
+          "checked": "WITHHELD",
+          "decision_sha256": "36dce477ef904793fcf3bced780059ca3d567b8fcad85cdb07a5899efa724e48",
+          "refusals": [
+            "support_mismatch",
+            "counter_mismatch"
+          ],
+          "report_sha256": "da3b200f4bbd0626cb0512b3df1057f1deb97323f5f54e5c5d8bd152b5836ce2"
+        }
+      },
+      "stale": {
+        "gate": {
+          "at": "2026-12-27T17:55:51.000001+00:00",
+          "decision_sha256": "7864cf27334c74a9d2210b2cc37101e0916118e2ac6ad3f3516561aaf7d03ad2",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "refusals": []
+      }
+    }
+  }
+}

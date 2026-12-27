@@ -784,3 +784,41 @@ run `python -m pytest --no-cov tests/unit/test_replay_reservation_gate.py`
 for public decision checks and isolated claim tests. The archive test
 requires the original files. These observations measure neither model
 quality nor general Gate recall.
+
+## Reservation report checks
+
+FC4h-ao compared seven typed report variants in each of the three sealed
+reservation windows. The [comparison](../evaluation/recall_development/reservation-reports.json)
+records the report fingerprint, original Gate outcome and decision fingerprint,
+precheck refusals and final disposition. The windows share four requests.
+These 21 scripted proposals do not constitute independent cases.
+
+| Variant | Original Gate passes out of 3 | Passes after review out of 3 |
+| --- | ---: | ---: |
+| Cite every observation as support | 3 | 1 |
+| Omit the trace | 3 | 0 |
+| Omit logs | 3 | 0 |
+| Omit metrics | 3 | 0 |
+| Declare trace conflict resolved | 3 | 0 |
+| Leave trace conflict unresolved | 0 | 0 |
+| Declare a report-level gap | 3 | 0 |
+
+The development check accepts one fixed statement about Redis timeouts
+explaining all observed reservation failures. It derives the required
+references from the verified archive and reads the sealed trace artifact.
+It withholds the report for conflicting outcomes, mismatched references,
+unsupported scope, missing evidence or unverified resolution. Withheld
+reports never reach the Gate in the checked path. The comparison separately
+evaluates the original proposal to expose differences. Confidence is fixed
+at the maximum in every proposal.
+
+The complete timeout proposal retained the original decision fingerprint.
+The same proposal failed the Gate after the freshness limit. No references
+were added on behalf of a proposer. This check does not interpret arbitrary
+diagnosis text or change runtime behavior. No provider or recovery calls ran.
+
+Reproduce on the capture host with
+`python -m scripts.check_reservation_reports artifacts/reservation-gate/51c0ec0514b347bfaeb05b07f2838bde`.
+Run `python -m pytest --no-cov tests/unit/test_check_reservation_reports.py`
+for public result checks and isolated tests. The sealed replay test needs
+the private archive.

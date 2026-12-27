@@ -672,6 +672,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-an Replay the [Redis timeout Gate controls](docs/FC4H_READ_GROUPS.md#redis-timeout-gate-controls).
         Verify linked references, unresolved conflicts, missing traces, age and expiry.
         Keep the undeclared-gap failure visible before any provider comparison.
+      - [x] FC4h-ao Compare [reservation report checks](docs/FC4H_READ_GROUPS.md#reservation-report-checks)
+        on 21 scripted reports. Withhold incomplete and contradictory claims
+        before the Gate. Preserve the original decision for complete support.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

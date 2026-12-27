@@ -13,6 +13,7 @@ from evaluation.autonomous_diagnosis import JournalAudit
 from evaluation.live_gateway import VERSION, local_definitions
 from evaluation.recall_telemetry import nanos
 from evaluation.run_live_diagnosis import checkout, wait_target
+from scripts import develop_dependency_intervals as dep
 from scripts.develop_http_intervals import IntervalAdapter, Window, overlaps, project
 
 from agentops_incident_commander import faults
@@ -65,14 +66,16 @@ def streams(ns: int) -> dict[str, Any]:
     )
 
 
-async def read(window: Window, source: str, body: dict[str, Any] | None) -> dict[str, Any]:
+async def read(
+    window: Window, source: str, body: dict[str, Any] | None, *, dependency: bool = False
+) -> dict[str, Any]:
     def serve(request: httpx.Request) -> httpx.Response:
-        url, params = window.request(source)
+        url, params = dep.request(window, source) if dependency else window.request(source)
         assert request.method == "GET" and request.url == httpx.URL(url, params=params)
         return httpx.Response(200, json=body)
 
     tool = "query_" + source
-    adapter = IntervalAdapter(
+    adapter = (dep.DependencyAdapter if dependency else IntervalAdapter)(
         tool,
         window.start,
         window.end,
@@ -291,3 +294,87 @@ async def test_local_http_fault() -> None:
         await asyncio.sleep(53)
         assert checkout(client, sku=sku)["status"] == 200
         await verify_phase(datetime.now(UTC).replace(microsecond=0) - timedelta(seconds=3), False)
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("service", ["order", "inventory"])
+async def test_dependency_pair(service: str) -> None:
+    window = Window(service, METRIC.start, METRIC.end)
+    dependency, operation = dep.TARGETS[service]
+    labels = dict(dependency=dependency, operation=operation, result="error")
+    series = vector()
+    item = series["data"]["result"][0]
+    item["metric"] = labels
+    metrics = await read(window, "metrics", series, dependency=True)
+    assert "(dependency,operation,result)" in metrics["provenance"]
+
+    def event(ns: int, **changes: str) -> dict[str, Any]:
+        fields = {**labels, **changes}
+        return dict(
+            status="success",
+            data=dict(
+                resultType="streams",
+                result=[
+                    dict(
+                        stream=dict(service_name="agentops-simulator-" + service),
+                        values=[[str(ns), "dependency_operation", fields]],
+                    )
+                ],
+            ),
+        )
+
+    ns = nanos(END) - 1
+    for body, expected in (
+        (event(ns), True),
+        (event(ns, result="ok"), False),
+        (event(ns, operation="ready"), False),
+        (event(nanos(window.start)), False),
+    ):
+        logs = await read(window, "logs", body, dependency=True)
+        assert dep.corroborated(window, metrics, logs) == expected
+    with pytest.raises(ValueError, match="provenance"):
+        dep.corroborated(window, metrics, dict(logs, summary="[]"))
+    saturated = event(ns)
+    saturated["data"]["result"][0]["values"] *= 40
+    with pytest.raises(ValueError, match="saturated"):
+        dep.project(window, "logs", saturated)
+    ambiguous = event(ns)
+    ambiguous["data"]["result"][0]["stream"]["result"] = "ok"
+    with pytest.raises(ValueError, match="ambiguous"):
+        dep.project(window, "logs", ambiguous)
+    item["metric"] = dict(labels, operation="ready")
+    ready = await read(window, "metrics", series, dependency=True)
+    failure = await read(window, "logs", event(ns), dependency=True)
+    assert not dep.corroborated(window, ready, failure)
+    for field in ("outcome", "unknown"):
+        item["metric"] = dict(dependency=dependency, operation=operation, **{field: "error"})
+        with pytest.raises(ValueError):
+            dep.project(window, "metrics", series)
+    with pytest.raises(ValueError):
+        dep.project(window, "logs", event(ns, dependency="other"))
+    with pytest.raises(ValueError):
+        dep.request(Window("payment", window.start, window.end), "metrics")
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(
+    os.environ.get("AGENTOPS_INTERVAL_SMOKE") != "1", reason="requires local telemetry"
+)
+async def test_local_dependency_intervals() -> None:
+    end = datetime.now(UTC).replace(microsecond=0) - timedelta(seconds=15)
+    for service in dep.TARGETS:
+        window = Window(service, end - timedelta(seconds=60), end)
+        metrics = await read(window, "metrics", None, dependency=True)
+        logs = await read(window, "logs", None, dependency=True)
+        for output in (metrics, logs):
+            assert any(
+                r["operation"] == "ready" and r["result"] == "ok"
+                for r in json.loads(output["summary"])
+            )
+        print(
+            service,
+            end.isoformat(),
+            metrics["records_seen"],
+            logs["records_seen"],
+            dep.corroborated(window, metrics, logs),
+        )

@@ -747,3 +747,50 @@ async def test_shutdown_timeout_is_nonfatal(
     event = json.loads(caplog.records[-1].message)
     assert event["event.name"] == "telemetry_shutdown_timeout"
     assert event["service.name"] == "agentops-simulator-gateway"
+
+
+@pytest.mark.parametrize(("timeout", "status"), [(True, 503), (False, 409)])
+def test_inventory_error_requires_trace_to_identify_timeout(timeout: bool, status: int) -> None:
+    class EmptyStock(UnusedRedisClient):
+        async def eval(self, script: str, numkeys: int, *keys_and_args: object) -> object:
+            return 0
+
+    spans = InMemorySpanExporter()
+    metrics = CapturingMetricExporter()
+    logs = in_memory_log_exporter()
+    observed = telemetry.SimulatorTelemetry(
+        "inventory",
+        enabled_settings(),
+        span_exporter=spans,
+        metric_exporter=metrics,
+        log_exporter=logs,
+    )
+    store = dependencies.RedisInventoryStore(
+        {"DEPENDENCY_TIMEOUT_SECONDS": "0.001"},
+        client=UnusedRedisClient() if timeout else EmptyStock(),
+        telemetry=observed,
+        force_timeout=timeout,
+    )
+    app = simulator_app.create_app("inventory", inventory_store=store, telemetry=observed)
+    with TestClient(app) as client:
+        response = client.post(
+            "/v1/reservations",
+            json=dict(
+                order_id="order-123",
+                items=[dict(sku="widget-1", quantity=1)],
+                amount_minor=500,
+                currency="USD",
+            ),
+        )
+    assert response.status_code == status
+    labels = dict(dependency="redis", operation="reserve_inventory", result="error")
+    point = metric_points(metrics)["simulator.dependency.operations"][0]
+    assert point.attributes == labels
+    events = [
+        row.log_record
+        for row in logs.get_finished_logs()
+        if row.log_record.body == "dependency_operation"
+    ]
+    assert len(events) == 1 and all(events[0].attributes[k] == v for k, v in labels.items())
+    span = next(s for s in spans.get_finished_spans() if s.name == "redis.reserve_inventory")
+    assert span.attributes and (span.attributes.get("error.type") == "timeout") is timeout

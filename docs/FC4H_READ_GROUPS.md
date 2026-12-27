@@ -680,3 +680,38 @@ unknown or unresolved references. These cases deliberately exercise known
 limitations of the scripted responder. They use constructed path summaries
 and synchronized timestamps. They cannot measure provider quality, prove
 that the same inputs exist in production or replace independent confirmation.
+
+## Simulator signal coverage
+
+FC4h-al compared the constructed checkout examples with simulator code,
+in-process telemetry and a read-only local check. The five synthetic
+signatures cannot be used verbatim as simulator queries.
+
+| Development example | Simulator observation and limits |
+| --- | --- |
+| Order HTTP 500 | HTTP request logs and counters record status 500. The status alone cannot identify the failed mechanism. |
+| Pool exhaustion | Check the order service's PostgreSQL save operation and acquisition timeout evidence. A failed save alone cannot show pool saturation. |
+| Redis timeout with HTTP 504 | Inventory returns 503 for a forced timeout. Insufficient stock returns 409. Both emit the same Redis reservation error labels. |
+| Downstream latency with HTTP 504 | A delayed payment request can complete with 200. Compare its duration and the caller's deadline on the same trace. |
+| Inventory configuration rejection | The simulator targets payment. A payment 503 needs separate configuration evidence. |
+
+The frozen gateway groups dependency counters by `outcome`. The simulator
+exports `result`. The development adapter in
+`scripts/develop_dependency_intervals.py` preserves dependency, operation
+and result. It checks for a counter increase of at least one and a matching
+business error log strictly inside the interval. Readiness cannot qualify.
+Ambiguous labels and queries reaching the 40-log limit fail closed.
+An interval match cannot prove request identity or complete coverage.
+
+With `AGENTOPS_INTERVAL_SMOKE=1`, run
+`python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k dependency`.
+In the local minute ending 2026-12-27T16:43:52Z, order and inventory each
+returned one readiness series and 11 log records. Neither matched a business
+failure. Positive interval matches used controlled responses.
+
+Run `python -m pytest --no-cov tests/unit/test_simulator_telemetry.py -k inventory_error`
+for the in-process pair. A forced timeout and a simulated empty stock reply
+both produced `redis/reserve_inventory/error` in metrics and logs. Only the
+timeout span carried `error.type=timeout`. This check used in-memory exporters.
+Live fault correlation across Prometheus, Loki and Tempo remains open.
+No frozen evaluation or runtime Gate behavior changed.

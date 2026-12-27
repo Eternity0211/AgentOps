@@ -29,8 +29,10 @@ inventory rejection. Keep this as diagnostic evidence only. The [historical Gate
 verified one supported HTTP observation and rejected all expired records.
 This still leaves the internal cause unresolved. The [competing-signal replay](FC4H_READ_GROUPS.md#competing-checkout-signals)
 verified that a scripted responder can withhold ambiguous hypotheses.
-The synthetic event taxonomy and synchronized sample times need validation
-against actual simulator observations before any provider comparison.
+The [simulator signal audit](FC4H_READ_GROUPS.md#simulator-signal-coverage)
+found different labels, services and status codes. Next, link business
+errors to matching trace spans and test competing causes under real scrape
+timing before any provider comparison. Preserve handoff on missing spans.
 
 ## Closed development follow-up
 

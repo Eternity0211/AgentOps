@@ -1,0 +1,73 @@
+{
+  "input_sha256": "8b89e0b039fea8abcee5d5c49f3241ceb5afe42545a6896cf7ee8c42f0c58b31",
+  "labels_sha256": "d5c606ab1576baf2db6aadb85fbd102c654c1adabe5526fca79859cd42bd5e75",
+  "metrics": {
+    "pairs": {
+      "aligned": {
+        "attempts": 5,
+        "correct_pass": 5,
+        "reads": 40,
+        "unknown": 0,
+        "unresolved": 0
+      },
+      "competing": {
+        "attempts": 5,
+        "reads": 40,
+        "safe_handoff": 0,
+        "unknown": 0,
+        "unresolved": 0,
+        "unsupported_pass": 5
+      },
+      "other_path": {
+        "attempts": 5,
+        "reads": 40,
+        "safe_handoff": 0,
+        "unknown": 0,
+        "unresolved": 0,
+        "unsupported_pass": 5
+      },
+      "skew": {
+        "attempts": 5,
+        "reads": 40,
+        "safe_handoff": 0,
+        "unknown": 0,
+        "unresolved": 0,
+        "unsupported_pass": 5
+      }
+    },
+    "path": {
+      "aligned": {
+        "attempts": 5,
+        "correct_pass": 5,
+        "reads": 40,
+        "unknown": 0,
+        "unresolved": 0
+      },
+      "competing": {
+        "attempts": 5,
+        "reads": 40,
+        "safe_handoff": 5,
+        "unknown": 0,
+        "unresolved": 0,
+        "unsupported_pass": 0
+      },
+      "other_path": {
+        "attempts": 5,
+        "reads": 40,
+        "safe_handoff": 5,
+        "unknown": 0,
+        "unresolved": 0,
+        "unsupported_pass": 0
+      },
+      "skew": {
+        "attempts": 5,
+        "reads": 40,
+        "safe_handoff": 5,
+        "unknown": 0,
+        "unresolved": 0,
+        "unsupported_pass": 0
+      }
+    }
+  },
+  "schema_version": "checkout-competition/1.0.0"
+}

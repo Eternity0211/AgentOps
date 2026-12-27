@@ -649,3 +649,34 @@ It also checks missing references and foreign incident ownership.
 The capture-time decision is a retrospective simulation. All four windows
 are expired for current use. None demonstrates an internal cause, a provider
 gain or recovery eligibility. Gate rules and runtime defaults are unchanged.
+
+## Competing checkout signals
+
+Run `python -m scripts.run_checkout_signals` to verify the
+[aggregate](../evaluation/recall_development/checkout-competition.json)
+byte for byte. Two mock responders use the controlled graph on the same
+20 development snapshots. Both see a checkout 502 alert and read gateway
+topology and traces plus downstream logs and metrics. Each case takes
+eight reads per arm. The order alternates across pairs. Generation assigns
+opaque IDs by slot after deterministic mixing. Only the evaluator opens
+the separate answer file after both arms finish.
+
+The comparison adds two checks together. The downstream explanation must
+be unique across all three services and its evidence must agree with
+the synthetic checkout path and sample second. Accepted candidates cite
+the trace as well as the original log and metric. Incomplete observations
+and conflicting paths lead to handoff. The runtime Gate is unchanged.
+
+| Constructed cases | Pair checks only | With path and competition checks |
+| --- | ---: | ---: |
+| Correct passes on aligned signals | 5/5 | 5/5 |
+| Handoffs on competing signal pairs | 0/5 | 5/5 |
+| Handoffs on a different path | 0/5 | 5/5 |
+| Handoffs on one-second skew | 0/5 | 5/5 |
+
+Each group covers HTTP errors, pool exhaustion, Redis timeouts, downstream
+latency and configuration rejection. All 40 attempts completed with zero
+unknown or unresolved references. These cases deliberately exercise known
+limitations of the scripted responder. They use constructed path summaries
+and synchronized timestamps. They cannot measure provider quality, prove
+that the same inputs exist in production or replace independent confirmation.

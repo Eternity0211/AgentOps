@@ -660,6 +660,9 @@ measurement shows no need; closing it does not mean implementing it.
         on four sealed windows with the default Gate. Verify stale, expired,
         missing-source and unresolved-counter refusals. Keep the historical
         HTTP observation separate from a root cause or authorization.
+      - [x] FC4h-ak Run [competing checkout signals](docs/FC4H_READ_GROUPS.md#competing-checkout-signals)
+        on 20 fresh synthetic pairs. Both scripts passed five aligned cases.
+        The path check handed off all 15 conflicts. No provider credit.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

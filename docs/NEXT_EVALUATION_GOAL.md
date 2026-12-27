@@ -27,9 +27,10 @@ correlated symptoms. The [checkout replay](FC4H_READ_GROUPS.md#checkout-propagat
 verified the propagation path against independent order metrics and an
 inventory rejection. Keep this as diagnostic evidence only. The [historical Gate replay](FC4H_READ_GROUPS.md#checkout-gate-replay)
 verified one supported HTTP observation and rejected all expired records.
-This still leaves the internal cause unresolved. Test a fresh development
-diagnosis against competing downstream causes with no exposure to archive
-labels, status expectations or the fault controller.
+This still leaves the internal cause unresolved. The [competing-signal replay](FC4H_READ_GROUPS.md#competing-checkout-signals)
+verified that a scripted responder can withhold ambiguous hypotheses.
+The synthetic event taxonomy and synchronized sample times need validation
+against actual simulator observations before any provider comparison.
 
 ## Closed development follow-up
 

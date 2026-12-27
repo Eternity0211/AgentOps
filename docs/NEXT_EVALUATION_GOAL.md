@@ -30,9 +30,12 @@ verified one supported HTTP observation and rejected all expired records.
 This still leaves the internal cause unresolved. The [competing-signal replay](FC4H_READ_GROUPS.md#competing-checkout-signals)
 verified that a scripted responder can withhold ambiguous hypotheses.
 The [simulator signal audit](FC4H_READ_GROUPS.md#simulator-signal-coverage)
-found different labels, services and status codes. Next, link business
-errors to matching trace spans and test competing causes under real scrape
-timing before any provider comparison. Preserve handoff on missing spans.
+found different labels, services and status codes. The subsequent
+[reservation comparison](FC4H_READ_GROUPS.md#redis-reservation-correlation)
+distinguished inventory conflicts from Redis timeouts on local traces.
+Next, verify whether these linked observations support an evidence-backed
+diagnosis under the existing Gate. Include missing spans, mixed failures
+and stale records as refusal controls before any provider comparison.
 
 ## Closed development follow-up
 

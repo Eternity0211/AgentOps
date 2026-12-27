@@ -8,6 +8,8 @@ import httpx
 import pytest
 from evaluation.recall_telemetry import nanos
 from scripts.develop_checkout_chain import POLICY, WINDOWS, chain, collect
+from scripts.develop_dependency_intervals import reservation
+from scripts.develop_http_intervals import Window
 
 END = datetime(2026, 11, 1, tzinfo=UTC)
 START = END - timedelta(seconds=52)
@@ -140,3 +142,101 @@ def test_client_cannot_replace_order_server() -> None:
     server["attributes"].append(dict(key="server.address", value=dict(stringValue="order")))
     with pytest.raises(ValueError, match="invalid checkout span"):
         chain(raw, f"{1:032x}", nanos(START), nanos(END))
+
+
+def test_reservation_link_requires_unique_nested_timeout() -> None:
+    raw = detail(status=502)
+    batches = raw["batches"]
+    log = dict(
+        dependency="redis",
+        operation="reserve_inventory",
+        result="error",
+        trace_id=f"{1:032x}",
+        span_id=f"{5:016x}",
+        event_ns=nanos(END) - 6,
+    )
+    window = Window("inventory", START, END)
+    for i, service in ((4, "order"), (5, "inventory"), (6, "inventory")):
+        fields = {
+            "http.route": dict(stringValue="/v1/reservations"),
+            "http.response.status_code": dict(intValue="503"),
+        }
+        name = "POST /v1/reservations"
+        if i == 4:
+            name = "POST inventory"
+            fields["server.address"] = dict(stringValue="inventory")
+        if i == 6:
+            name = "redis.reserve_inventory"
+            fields = {
+                "db.system.name": dict(stringValue="redis"),
+                "db.operation.name": dict(stringValue="reserve_inventory"),
+                "error.type": dict(stringValue="timeout"),
+            }
+        span = dict(
+            traceId=encoded(1, 16),
+            spanId=encoded(i),
+            parentSpanId=encoded(i - 1),
+            name=name,
+            kind="SPAN_KIND_SERVER" if i == 5 else "SPAN_KIND_CLIENT",
+            status=dict(code="STATUS_CODE_ERROR"),
+            attributes=[dict(key=k, value=v) for k, v in fields.items()],
+            startTimeUnixNano=str(nanos(START) + i),
+            endTimeUnixNano=str(nanos(END) - i),
+        )
+        batches.append(
+            dict(
+                resource=dict(
+                    attributes=[
+                        dict(
+                            key="service.name",
+                            value=dict(stringValue="agentops-simulator-" + service),
+                        )
+                    ]
+                ),
+                scopeSpans=[dict(spans=[span])],
+            )
+        )
+    assert reservation(window, log, raw) == "redis_timeout"
+    for changes in (
+        dict(span_id=f"{4:016x}"),
+        dict(trace_id=f"{2:032x}"),
+        dict(event_ns=nanos(START)),
+        dict(trace_id="../other"),
+        dict(span_id=None),
+    ):
+        with pytest.raises(ValueError):
+            reservation(window, {**log, **changes}, raw)
+    calls = batches[-1]["scopeSpans"][0]["spans"]
+    calls.append(dict(span, spanId=encoded(7)))
+    with pytest.raises(ValueError):
+        reservation(window, log, raw)
+    calls.pop()
+    calls[0]["attributes"].pop()
+    with pytest.raises(ValueError):
+        reservation(window, log, raw)
+    calls.clear()
+    with pytest.raises(ValueError):
+        reservation(window, log, raw)
+
+
+def test_transport_failure_is_opt_in_and_requires_overlapping_error() -> None:
+    raw = detail(status=502)
+    client = raw["batches"][1]["scopeSpans"][0]["spans"][0]
+    server = raw["batches"][2]["scopeSpans"][0]["spans"][0]
+    client["endTimeUnixNano"] = str(nanos(END) - 100)
+    client["status"] = dict(code="STATUS_CODE_ERROR")
+    client["attributes"][1] = dict(key="error.type", value=dict(stringValue="transport"))
+    args = (raw, f"{1:032x}", nanos(START), nanos(END))
+    with pytest.raises(ValueError):
+        chain(*args)
+    assert chain(*args, allow_transport=True) == {"gateway": 502, "order": 502}
+    server["startTimeUnixNano"] = str(nanos(END) - 90)
+    with pytest.raises(ValueError):
+        chain(*args, allow_transport=True)
+    server["startTimeUnixNano"] = str(nanos(START) + 3)
+    client["status"] = {}
+    with pytest.raises(ValueError):
+        chain(*args, allow_transport=True)
+    client["attributes"][1] = dict(key="http.response.status_code", value=dict(intValue=None))
+    with pytest.raises(ValueError):
+        chain(*args, allow_transport=True)

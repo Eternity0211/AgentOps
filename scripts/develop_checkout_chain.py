@@ -48,7 +48,9 @@ def identifier(raw: str, size: int) -> bytes:
     return value
 
 
-def chain(detail: Row, trace_id: str, start: int, end: int) -> dict[str, int]:
+def chain(
+    detail: Row, trace_id: str, start: int, end: int, *, allow_transport: bool = False
+) -> dict[str, int]:
     """Require a single unambiguous synchronous HTTP path per checkout."""
     spans = {}
     seen = set()
@@ -76,7 +78,19 @@ def chain(detail: Row, trace_id: str, start: int, end: int) -> dict[str, int]:
                     fields[a["key"]] = a["value"]
                 client = span["kind"] == "SPAN_KIND_CLIENT"
                 target = fields["server.address"]["stringValue"] if client else service
-                code = fields["http.response.status_code"]["intValue"]
+                transport = (
+                    allow_transport
+                    and client
+                    and target in ("order", "inventory")
+                    and "http.response.status_code" not in fields
+                    and fields.get("error.type") == {"stringValue": "transport"}
+                    and span.get("status", {}).get("code") == "STATUS_CODE_ERROR"
+                )
+                code = (
+                    None
+                    if transport
+                    else fields.get("http.response.status_code", {}).get("intValue", "")
+                )
                 left, right = int(span["startTimeUnixNano"]), int(span["endTimeUnixNano"])
                 if (
                     target not in ROUTES
@@ -84,7 +98,10 @@ def chain(detail: Row, trace_id: str, start: int, end: int) -> dict[str, int]:
                     or fields["http.route"]["stringValue"] != ROUTES[target]
                     or span["name"] != "POST " + (target if client else ROUTES[target])
                     or span["kind"] not in ("SPAN_KIND_CLIENT", "SPAN_KIND_SERVER")
-                    or not re.fullmatch("[1-5][0-9]{2}", code)
+                    or (
+                        not transport
+                        and (not isinstance(code, str) or not re.fullmatch("[1-5][0-9]{2}", code))
+                    )
                     or not start <= left <= right <= end
                 ):
                     raise ValueError("invalid checkout span")
@@ -92,7 +109,7 @@ def chain(detail: Row, trace_id: str, start: int, end: int) -> dict[str, int]:
                 if key in spans:
                     raise ValueError("ambiguous checkout path")
                 parent = identifier(span["parentSpanId"], 8) if span.get("parentSpanId") else None
-                spans[key] = (sid, parent, left, right, int(code))
+                spans[key] = (sid, parent, left, right, None if code is None else int(code))
     root = spans.pop(("gateway", "gateway"), None)
     if root is None:
         raise ValueError("missing checkout server")
@@ -104,15 +121,21 @@ def chain(detail: Row, trace_id: str, start: int, end: int) -> dict[str, int]:
             continue
         client = spans.pop((source, target), None)
         child = spans.pop((target, target), None)
-        if not client or not child or client[4] != child[4]:
+        if not client or not child or child[4] is None:
+            raise ValueError("missing checkout edge")
+        if client[4] is None:
+            if servers[source][4] != 502 or child[4] < 500:
+                raise ValueError("inconsistent transport failure")
+        elif client[4] != child[4]:
             raise ValueError("missing or contradictory dependency")
         for a, b in ((servers[source], client), (client, child)):
-            if b[1] != a[0] or not a[2] <= b[2] <= b[3] <= a[3]:
+            # A client can abandon the request before the server finishes.
+            if b[1] != a[0] or not a[2] <= b[2] <= a[3] or (a[4] is not None and b[3] > a[3]):
                 raise ValueError("disconnected checkout spans")
         servers[target] = child
     if spans:
         raise ValueError("unrecognized checkout edge")
-    return {service: span[4] for service, span in servers.items()}
+    return {service: span[4] for service, span in servers.items() if span[4] is not None}
 
 
 class CheckoutAdapter(LocalReadAdapter):

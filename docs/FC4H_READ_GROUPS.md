@@ -713,5 +713,38 @@ Run `python -m pytest --no-cov tests/unit/test_simulator_telemetry.py -k invento
 for the in-process pair. A forced timeout and a simulated empty stock reply
 both produced `redis/reserve_inventory/error` in metrics and logs. Only the
 timeout span carried `error.type=timeout`. This check used in-memory exporters.
-Live fault correlation across Prometheus, Loki and Tempo remains open.
+The next section covers the subsequent local correlation test.
 No frozen evaluation or runtime Gate behavior changed.
+
+## Redis reservation correlation
+
+FC4h-am used the local Compose simulator and read-only Tool Gateway queries
+against Prometheus, Loki and Tempo. Both cases produced gateway 502 responses
+and Redis reservation errors. A Prometheus increase corroborates the interval
+only. Each Loki business error must identify a unique trace and the inventory
+server span. Check that server's Redis child, its operation, error status,
+parentage and timing before the log event. The adapter accepts one to six
+distinct matching traces and refuses mixed outcomes or missing identifiers.
+
+The initial run recognized both inventory conflicts but rejected timeout
+traces with no HTTP status on the client spans. The client transport errors
+overlapped downstream work that continued after a caller stopped waiting.
+The reservation check permits that ordering only with explicit transport
+error spans, a 502 from the caller and a downstream 5xx. The default checkout
+check still requires matching client and server codes. Replaying both initial
+windows after the change resolved the two conflicts and two timeouts.
+
+| Fresh run window end (UTC) | Metric series | Dependency logs incl. readiness | Linked reservation failures |
+| --- | ---: | ---: | --- |
+| 2026-12-27T16:54:45Z | 4 | 12 | 2 conflicts (inventory 409) |
+| 2026-12-27T16:55:51Z | 4 | 9 | 2 timeouts (inventory 503 and Redis timeout attribute) |
+
+To reproduce on a dedicated local Docker Desktop simulator, set
+`AGENTOPS_INTERVAL_FAULT=local-redis-timeout` for
+`python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k local_reservation`.
+This creates test orders with unique SKUs, exhausts one SKU, and temporarily
+recreates inventory with forced timeouts. The harness cleans its own injection,
+checks the original image and configuration hash, and verifies checkout 200
+after recovery. Both runs restored inventory. No historical confirmation
+cases, model calls, automatic recovery decisions or runtime Gate changes
+were involved. These controlled observations cannot estimate Gate recall.

@@ -666,6 +666,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-al Check [simulator signal coverage](docs/FC4H_READ_GROUPS.md#simulator-signal-coverage).
         Preserve dependency results in local development reads. Separate readiness
         from business failures and test inventory rejection against forced timeout.
+      - [x] FC4h-am Verify [Redis reservation correlation](docs/FC4H_READ_GROUPS.md#redis-reservation-correlation)
+        across local metrics, logs and traces. Distinguish inventory conflicts from
+        forced Redis timeouts and verify cleanup and successful checkout.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

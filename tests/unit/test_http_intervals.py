@@ -10,7 +10,7 @@ from uuid import uuid4
 import httpx
 import pytest
 from evaluation.autonomous_diagnosis import JournalAudit
-from evaluation.live_gateway import VERSION, local_definitions
+from evaluation.live_gateway import VERSION, LocalReadAdapter, local_definitions
 from evaluation.recall_telemetry import nanos
 from evaluation.run_live_diagnosis import checkout, wait_target
 from scripts import develop_dependency_intervals as dep
@@ -81,6 +81,11 @@ async def read(
         window.end,
         transport=httpx.MockTransport(serve) if body is not None else None,
     )
+    return await invoke(window, adapter)
+
+
+async def invoke(window: Window, adapter: LocalReadAdapter) -> dict[str, Any]:
+    tool = adapter.tool
     definition = next(d for d in local_definitions() if d.name == tool)
     audit: list[dict[str, Any]] = []
     gateway = ToolGateway(
@@ -197,17 +202,17 @@ def docker(*args: str) -> str:
     return subprocess.check_output(["docker", *args], cwd=ROOT, timeout=15, text=True).strip()
 
 
-def baseline_container() -> str:
+def baseline_container(service: str = "order") -> str:
     base = ("compose", "-f", "compose.yaml", "--profile", "simulator", "--profile", "observability")
-    cid = docker(*base, "ps", "-q", "order")
+    cid = docker(*base, "ps", "-q", service)
     label = docker(
         "inspect", "--format", '{{ index .Config.Labels "com.docker.compose.config-hash" }}', cid
     )
-    if not label or docker(*base, "config", "--hash", "order") != "order " + label:
-        raise ValueError("order configuration drift")
+    if not label or docker(*base, "config", "--hash", service) != service + " " + label:
+        raise ValueError(f"{service} configuration drift")
     image = docker("inspect", "--format", "{{.Image}}", cid)
     if docker("image", "inspect", "--format", "{{.Id}}", "agentops-simulator:local") != image:
-        raise ValueError("order image drift")
+        raise ValueError(f"{service} image drift")
     return label
 
 
@@ -342,6 +347,13 @@ async def test_dependency_pair(service: str) -> None:
     ambiguous["data"]["result"][0]["stream"]["result"] = "ok"
     with pytest.raises(ValueError, match="ambiguous"):
         dep.project(window, "logs", ambiguous)
+    if service == "inventory":
+        for fields in ({}, dict(trace_id="1" * 32, span_id="2" * 16)):
+            duplicate = event(ns, **fields)
+            duplicate["data"]["result"][0]["values"] *= 2
+            repeated = await read(window, "logs", duplicate, dependency=True)
+            with pytest.raises(ValueError):
+                dep.ReservationAdapter(window, metrics, repeated)
     item["metric"] = dict(labels, operation="ready")
     ready = await read(window, "metrics", series, dependency=True)
     failure = await read(window, "logs", event(ns), dependency=True)
@@ -378,3 +390,70 @@ async def test_local_dependency_intervals() -> None:
             logs["records_seen"],
             dep.corroborated(window, metrics, logs),
         )
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(
+    os.environ.get("AGENTOPS_INTERVAL_FAULT") != "local-redis-timeout",
+    reason="opt-in Compose simulator mutation",
+)
+async def test_local_reservation() -> None:
+    if os.environ.get("DOCKER_HOST") or docker("context", "show") != "desktop-linux":
+        pytest.fail("requires local Docker Desktop")
+    assert docker("compose", "-f", "compose.yaml", "port", "gateway", "8000") == "127.0.0.1:8080"
+    state = ROOT / faults.RUNTIME_DIRECTORY / faults.STATE_FILENAME
+    assert not state.exists()
+    label = baseline_container("inventory")
+    env = dict(os.environ)
+    run_id = faults.new_run_id()
+    sku = "interval-" + uuid4().hex[:12]
+    with httpx.Client(timeout=10, trust_env=False) as client:
+
+        def send(quantity: int = 1) -> int:
+            return client.post(
+                "http://127.0.0.1:8080/v1/checkout",
+                json=dict(
+                    order_id="evaluation-" + uuid4().hex[:16],
+                    items=[dict(sku=sku, quantity=quantity)],
+                    amount_minor=500,
+                    currency="USD",
+                ),
+            ).status_code
+
+        async def verify(expected: str) -> None:
+            start = datetime.now(UTC).replace(microsecond=0) - timedelta(seconds=1)
+            assert send() == 502
+            await asyncio.sleep(25)
+            assert send() == 502
+            await asyncio.sleep(26)
+            window = Window("inventory", start, datetime.now(UTC).replace(microsecond=0))
+            metrics = await read(window, "metrics", None, dependency=True)
+            logs = await read(window, "logs", None, dependency=True)
+            print(
+                window.end.isoformat(),
+                metrics["records_seen"],
+                logs["records_seen"],
+                dep.corroborated(window, metrics, logs),
+                flush=True,
+            )
+            traces = await invoke(window, dep.ReservationAdapter(window, metrics, logs))
+            print(traces["summary"], flush=True)
+            assert json.loads(traces["summary"]) == [expected, expected]
+
+        assert send(100) == 200
+        await verify("reservation_conflict")
+        sku = "interval-" + uuid4().hex[:12]
+        try:
+            assert faults.inject("redis-timeout", root=ROOT, environment=env, run_id=run_id) == 0
+            wait_target("inventory", env)
+            await verify("redis_timeout")
+        finally:
+            if (
+                state.exists()
+                and faults.FaultState.from_json(state.read_text(encoding="utf-8")).run_id == run_id
+            ):
+                assert faults.clean(root=ROOT, environment=env, run_id=run_id) == 0
+            wait_target("inventory", env)
+            assert not state.exists() and baseline_container("inventory") == label
+            assert send() == 200
+            print("Inventory baseline restored", flush=True)

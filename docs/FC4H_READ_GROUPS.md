@@ -822,3 +822,36 @@ Reproduce on the capture host with
 Run `python -m pytest --no-cov tests/unit/test_check_reservation_reports.py`
 for public result checks and isolated tests. The sealed replay test needs
 the private archive.
+
+## Structured hypotheses
+
+FC4h-aq adds an offline proposal format in `scripts/structured_hypothesis.py`.
+The service and mechanism determine the evidence requirement. The adapter
+renders a bounded statement and candidate ID and preserves the supplied
+citations, counter-evidence treatment, gaps, uncertainty and confidence.
+The explanation remains part of the report fingerprint and cannot select
+a rule. Unknown fields, duplicate keys and incompatible services fail
+validation.
+
+| Service | Mechanism | Required observations in acquisition order |
+| --- | --- | --- |
+| inventory | redis-timeout | Dependency metric, operation logs and linked reservation spans |
+| order | continuous-retention | Earlier and later process readings followed by the trace query covering the interval |
+
+The caller first verifies the sealed archive. The adapter checks incident,
+tenant, workflow, collection time, expiry, tool, call ID, service and
+projection policy against the stored artifacts. The corresponding offline
+checker then reviews the evidence before invoking the original Gate.
+
+Run `python -m pytest --no-cov tests/unit/test_structured_hypothesis.py`.
+The two private replay tests require the original development archives.
+They reconstructed all 21 reservation and 56 retention report fingerprints,
+refusals and applicable Gate decisions. Changing only the explanation
+changed each report fingerprint and preserved each outcome. Each of the
+11 capture windows also rejected the other hypothesis and refused evidence
+before collection and after expiry.
+
+These tests supply the hypothesis explicitly. They measure compatibility
+and refusal behavior on reused development data. They do not evaluate model
+selection, independent recall, deployment attribution or recovery eligibility.
+The runtime schema and provider settings remain unchanged.

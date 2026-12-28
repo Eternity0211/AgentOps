@@ -26,6 +26,7 @@ from agentops_incident_commander.domain import (
 )
 from scripts.develop_checkout_chain import CheckoutAdapter, chain, identifier
 from scripts.develop_dependency_intervals import DependencyAdapter
+from scripts.develop_http_intervals import IntervalAdapter
 from scripts.replay_checkout_gate import PRINCIPAL
 
 Row = dict[str, Any]
@@ -130,7 +131,43 @@ class CommonTraceAdapter(CheckoutAdapter):
         return project(detail, key, nanos(self.start), nanos(self.end))
 
 
-async def capture(root: Path, *, skus: tuple[str, ...] | None = None) -> list[int]:
+class LinkedHTTP(IntervalAdapter):
+    linked = True
+
+
+def checkout_path(detail: Row, key: str, start: int, end: int) -> Row:
+    path = chain(detail, key, start, end, allow_transport=True)
+    if "inventory" in path:
+        return project(detail, key, start, end)
+    spans = [
+        s for batch in detail["batches"] for scope in batch["scopeSpans"] for s in scope["spans"]
+    ]
+    if path != {"gateway": 502, "order": 500} or len(spans) != 3:
+        raise ValueError("unsupported early checkout path")
+    # Both client and server must explicitly report 500.
+    chain(detail, key, start, end)
+    order = next(s for s in spans if s["name"] == "POST /v1/orders")
+    if any(k.startswith("process.memory.") for k in attributes(order)):
+        raise ValueError("competing memory evidence")
+    return dict(
+        http=path,
+        trace_id=key,
+        order_span=identifier(order["spanId"], 8).hex(),
+        order_start=int(order["startTimeUnixNano"]),
+        order_end=int(order["endTimeUnixNano"]),
+    )
+
+
+class ExtendedTraceAdapter(CheckoutAdapter):
+    policy = "checkout-attributes/2.0.0"
+
+    def observation(self, detail: Row, key: str) -> Row:
+        return checkout_path(detail, key, nanos(self.start), nanos(self.end))
+
+
+async def capture(
+    root: Path, *, extended: bool = False, skus: tuple[str, ...] | None = None
+) -> list[int]:
     if skus is None:
         skus = ("interval-" + uuid4().hex[:12],) * 6
     if len(skus) != 6 or any(not re.fullmatch("interval-[a-f0-9]{12}", sku) for sku in skus):
@@ -216,5 +253,10 @@ async def capture(root: Path, *, skus: tuple[str, ...] | None = None) -> list[in
     await asyncio.sleep(30)
     await read("inventory", DependencyAdapter("query_metrics", start, end + timedelta(seconds=20)))
     await read("inventory", DependencyAdapter("query_logs", start, end))
-    await read("gateway", CommonTraceAdapter("query_traces", start, end))
+    if extended:
+        await read("order", LinkedHTTP("query_metrics", start, end + timedelta(seconds=20)))
+        await read("order", LinkedHTTP("query_logs", start, end))
+        await read("gateway", ExtendedTraceAdapter("query_traces", start, end))
+    else:
+        await read("gateway", CommonTraceAdapter("query_traces", start, end))
     return statuses

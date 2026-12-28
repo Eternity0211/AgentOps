@@ -48,10 +48,11 @@ now retain selected span attributes from the same five reads in each window.
 The [common Gate replay](FC4H_READ_GROUPS.md#common-checkout-gate-decisions)
 passed both supported candidates and handed off the baseline. The [fresh inventory controls](FC4H_READ_GROUPS.md#inventory-rejection-controls)
 both reached handoff. The generic Gate alone accepted all four deliberately
-unsupported claims. Preserve the independent content checks. Next, extend
-the shared acquisition plan to cover earlier checkout failures, starting
-with order HTTP 500 where no inventory span exists. Keep all development
-windows out of independent confirmation.
+unsupported claims. Preserve the independent content checks. The [early order replay](FC4H_READ_GROUPS.md#early-order-failures)
+verified order HTTP 500 on a seven-read plan. Next, apply the extended
+plan to downstream controls and faults and route by verified observations
+without assuming that gateway 502 means an order failure. Keep all
+development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

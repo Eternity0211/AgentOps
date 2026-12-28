@@ -7,10 +7,13 @@ from typing import Any
 import httpx
 import pytest
 from evaluation.recall_telemetry import nanos
+from scripts.common_checkout import checkout_path
 from scripts.common_checkout import project as common_project
 from scripts.develop_checkout_chain import POLICY, WINDOWS, chain, collect
 from scripts.develop_dependency_intervals import reservation
 from scripts.develop_http_intervals import Window
+from scripts.early_checkout import OUTPUT, linked
+from scripts.early_checkout import replay as replay_early
 
 END = datetime(2026, 11, 1, tzinfo=UTC)
 START = END - timedelta(seconds=52)
@@ -256,3 +259,65 @@ def test_transport_failure_is_opt_in_and_requires_overlapping_error() -> None:
     client["attributes"][1] = dict(key="http.response.status_code", value=dict(intValue=None))
     with pytest.raises(ValueError):
         chain(*args, allow_transport=True)
+
+
+def test_early_order_evidence() -> None:
+    left, right = nanos(START), nanos(END)
+    traces = [checkout_path(detail(n), f"{n:032x}", left, right) for n in range(1, 7)]
+    logs = [
+        dict(
+            route="/v1/orders",
+            status="500",
+            trace_id=t["trace_id"],
+            span_id=t["order_span"],
+            event_ns=left + 5,
+        )
+        for t in traces
+    ]
+    metric = [dict(route="/v1/orders", status="500", evaluated_ns=right + 20)]
+    assert linked(metric, logs[::-1], traces, left, right, right + 20)
+    for change in (
+        dict(event_ns=left),
+        dict(span_id="0" * 16),
+        dict(trace_id=logs[1]["trace_id"]),
+        dict(status="502"),
+        dict(route="/other"),
+    ):
+        assert not linked(
+            metric, [{**logs[0], **change}, *logs[1:]], traces, left, right, right + 20
+        )
+    assert not linked(metric, logs, traces[:-1], left, right, right + 20)
+    assert not linked(metric, logs, traces, left, right, right)
+    assert not linked([], logs, traces, left, right, right + 20)
+    for status in (200, 502, 503):
+        with pytest.raises(ValueError):
+            checkout_path(detail(status=status), f"{1:032x}", left, right)
+    raw = detail()
+    raw["batches"].pop()
+    with pytest.raises(ValueError):
+        checkout_path(raw, f"{1:032x}", left, right)
+    raw = detail()
+    raw["batches"][-1]["scopeSpans"][0]["spans"][0]["attributes"].append(
+        dict(key="process.memory.retained_bytes", value=dict(intValue="1"))
+    )
+    with pytest.raises(ValueError, match="competing"):
+        checkout_path(raw, f"{1:032x}", left, right)
+
+
+def test_early_published() -> None:
+    windows = json.loads(OUTPUT.read_bytes())["windows"]
+    assert set(windows) == {"baseline", "order"}
+    assert windows["baseline"]["decision"]["disposition"] == "HUMAN_HANDOFF"
+    assert windows["baseline"]["order_errors"] == windows["baseline"]["order_500_traces"] == 0
+    fault = windows["order"]
+    assert fault["error_metric"] and fault["order_errors"] == fault["order_500_traces"] == 6
+    assert fault["decision"]["gate"]["outcome"] == "PASS"
+    assert fault["decision"]["gate"]["resolved"] == 3
+
+
+@pytest.mark.anyio
+async def test_early_private() -> None:
+    base = Path("artifacts/common-checkout/80aeb016ef8c4a98b999ef08e9d4afed")
+    if not base.exists():
+        pytest.skip("private checkout archive unavailable")
+    assert await replay_early(base) == json.loads(OUTPUT.read_bytes())

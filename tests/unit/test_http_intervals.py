@@ -461,7 +461,8 @@ async def test_local_reservation() -> None:
 
 @pytest.mark.anyio
 @pytest.mark.skipif(
-    os.environ.get("AGENTOPS_INTERVAL_FAULT") != "local-common-checkout",
+    os.environ.get("AGENTOPS_INTERVAL_FAULT")
+    not in ("local-common-checkout", "local-order-errors"),
     reason="opt-in Compose simulator mutation",
 )
 async def test_local_common_checkout() -> None:
@@ -475,18 +476,21 @@ async def test_local_common_checkout() -> None:
     base = ROOT / "artifacts/common-checkout" / uuid4().hex
     env = dict(os.environ)
     print(base, flush=True)
-    assert await capture(base / "baseline") == [200] * 6
+    extended = os.environ.get("AGENTOPS_INTERVAL_FAULT") == "local-order-errors"
+    assert await capture(base / "baseline", extended=extended) == [200] * 6
     scenarios: tuple[tuple[faults.ScenarioName, str, int], ...] = (
         ("redis-timeout", "inventory", 502),
         ("memory-leak", "order", 200),
     )
+    if extended:
+        scenarios = (("http-500", "order", 502),)
     for scenario, service, status in scenarios:
         assert not state.exists() and baseline_container(service) == labels[service]
         run_id = faults.new_run_id()
         try:
             assert faults.inject(scenario, root=ROOT, environment=env, run_id=run_id) == 0
             wait_target(service, env)
-            statuses = await capture(base / service)
+            statuses = await capture(base / service, extended=extended)
             print(service, statuses, flush=True)
             assert statuses == [status] * 6
         finally:
@@ -551,3 +555,18 @@ async def test_local_inventory_controls() -> None:
             baseline_container(s) == label for s, label in labels.items()
         )
         assert send(fresh, 1) == 200
+
+
+def test_order_log_identity() -> None:
+    body = streams(nanos(END) - 1)
+    stream = body["data"]["result"][0]["stream"]
+    for value in (None, "0" * 32, "e" * 31, "g" * 32):
+        stream.update(trace_id=value, span_id="a" * 16)
+        with pytest.raises(ValueError, match="identity"):
+            project(LOG, "logs", body, linked=True)
+    stream["trace_id"] = "b" * 32
+    rows, _ = project(LOG, "logs", body, linked=True)
+    assert rows[0]["span_id"] == "a" * 16 and rows[0]["trace_id"] == "b" * 32
+    body["data"]["result"][0]["values"][0][2]["trace_id"] = "b" * 32
+    with pytest.raises(ValueError, match="identity"):
+        project(LOG, "logs", body, linked=True)

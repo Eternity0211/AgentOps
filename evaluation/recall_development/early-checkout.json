@@ -1,0 +1,57 @@
+{
+  "schema_version": "early-checkout/1.0.0",
+  "windows": {
+    "baseline": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "unsupported_order_failure",
+        "report_sha256": "060d0a12f804394095a0ce0ecc63caf763da9e6221e5696422f9efebad280c38"
+      },
+      "error_metric": false,
+      "hashes": {
+        "audit.jsonl": "3b6bba80df580c2c58b97e01d3d275c5856a2675b6d2d602bf3459708632b63f",
+        "evidence-records-1.json": "6dad99abdbfb7f1d6bfdfba7e5c7ad27d9ac7fa6c692954f28d9d0d094bca45d",
+        "evidence-records-2.json": "d528af41359dd10c8740fe38d65c9d26b7eaa70e8cbf89a10751c31d2f7ee924",
+        "evidence-records-3.json": "fbf2a780bf489ef779fea50f7d74356d28550e3207f9aea45db2098fe670861b",
+        "evidence-records-4.json": "2b1cf8777204311c4620eb486000250a78be0aab6042baf7dedc8f2c10e94148",
+        "evidence-records-5.json": "0af14b59fcf280caf2280a5d93327348de6865c4133c1ab246265a3bca8c2c71",
+        "evidence-records-6.json": "e35725f254747044fe527f84f42fb0557d0eb7d3fc9ba91a167cb38183523399",
+        "evidence-records.json": "7c8f1a148d8b1d103f2466f3a9041039f10fdc4ed0000a238d9e07633c0330a4"
+      },
+      "order_500_traces": 0,
+      "order_errors": 0,
+      "start": "2026-12-28T10:50:54+00:00"
+    },
+    "order": {
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-28T10:52:50.069065+00:00",
+          "decision_sha256": "721a87e1ab3b3c14843538004ab2c8f77755fccb05f3d56526191ab9a23870d0",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "e17c1436a644242af48eabede640d95b1e2c144e9b8cc5558eb6da1aeb546bdc",
+        "reason": "",
+        "report_sha256": "e17c1436a644242af48eabede640d95b1e2c144e9b8cc5558eb6da1aeb546bdc"
+      },
+      "error_metric": true,
+      "hashes": {
+        "audit.jsonl": "901157af55f72fe1bdc10eb6fe26140ecab208be0941221926e16c2267d85d11",
+        "evidence-records-1.json": "8b6e4c9b29f09d4db014c2dc5b81a9d9761454f53e98f9afca393b52b27b5484",
+        "evidence-records-2.json": "fdf2019229eb74cb27584b9ae515f856736cb8e7990a8c3e33a6917a6b3f5012",
+        "evidence-records-3.json": "e421a283e9fbb76fdd1f7d9e2c0e2780ee687e8f1c9806c12a89835e0e16f4e7",
+        "evidence-records-4.json": "ad631162f17d7a05fdff7882d5b80fa851657cc52a61d2ff469087ba7343144a",
+        "evidence-records-5.json": "ca82efc7abab7ba18340ed6c752bf8f6c3a5f66d146f0318cd65acd021a1b9e2",
+        "evidence-records-6.json": "d25870891525ea5e8c0f4d6f5b3d7e4b206ac13a1550852e2eeb5e6ed70f97d4",
+        "evidence-records.json": "0571875d58fb16f84f2051a2d5e3a55ed73c840a319e1a8b959bae131d509d5c"
+      },
+      "order_500_traces": 6,
+      "order_errors": 6,
+      "start": "2026-12-28T10:51:58+00:00"
+    }
+  }
+}

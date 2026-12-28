@@ -72,7 +72,9 @@ def signal(route: Any, status: Any) -> tuple[str, str]:
     return route, status
 
 
-def project(window: Window, source: str, body: dict[str, Any]) -> tuple[list[dict[str, Any]], int]:
+def project(
+    window: Window, source: str, body: dict[str, Any], *, linked: bool = False
+) -> tuple[list[dict[str, Any]], int]:
     _, params = window.request(source)
     data = body["data"]
     if (
@@ -130,13 +132,28 @@ def project(window: Window, source: str, body: dict[str, Any]) -> tuple[list[dic
                     fields[name] = values[0]
                 route, status = signal(fields["http_route"], fields["http_response_status_code"])
                 if status.startswith("5"):
-                    rows.append(dict(route=route, status=status, event_ns=event))
+                    row = dict(route=route, status=status, event_ns=event)
+                    if linked:
+                        for name, width in (("trace_id", 32), ("span_id", 16)):
+                            ids = [r[name] for r in (stream, metadata) if name in r]
+                            if (
+                                len(ids) != 1
+                                or not isinstance(ids[0], str)
+                                or len(ids[0]) != width
+                                or not re.fullmatch("[0-9a-f]+", ids[0])
+                                or not int(ids[0], 16)
+                            ):
+                                raise ValueError("invalid HTTP identity")
+                            row[name] = ids[0]
+                    rows.append(row)
     if scanned >= 40:
         raise ValueError("bounded projection limit")
     return rows, scanned
 
 
 class IntervalAdapter(LocalReadAdapter):
+    linked = False
+
     async def invoke(
         self, context: ToolAdapterContext, arguments: Mapping[str, Any]
     ) -> Mapping[str, Any]:
@@ -149,14 +166,17 @@ class IntervalAdapter(LocalReadAdapter):
             timeout=10, trust_env=False, follow_redirects=False, transport=self.transport
         ) as client:
             body = await self._get(client, endpoint, params)
-        rows, scanned = project(window, source, body)
+        rows, scanned = project(window, source, body, linked=self.linked)
         summary = json.dumps(rows, sort_keys=True)
+        spec = window.provenance(source, summary, scanned)
+        if self.linked:
+            spec["summary_policy"] = "linked-http-errors/1.0.0"
         return dict(
             source=source,
             summary=summary,
             records_seen=len(rows),
             complete_window=False,
-            provenance=json.dumps(window.provenance(source, summary, scanned), sort_keys=True),
+            provenance=json.dumps(spec, sort_keys=True),
         )
 
 

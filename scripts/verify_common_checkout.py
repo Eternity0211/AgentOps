@@ -32,11 +32,14 @@ PLAN = (
 )
 
 
-def restore(root: Path) -> ExperimentEvidence:
+def restore(root: Path, *, count: int = 5) -> ExperimentEvidence:
+    if count not in (5, 7):
+        raise ValueError("unknown plan length")
     audit = [json.loads(line) for line in (root / "audit.jsonl").read_bytes().splitlines()]
     adapter = TypeAdapter(Evidence)
     records = []
-    for suffix in ("", "-1", "-2", "-3", "-4"):
+    for index in range(count):
+        suffix = f"-{index}" if index else ""
         (row,) = json.loads((root / f"evidence-records{suffix}.json").read_bytes())
         records.append(adapter.validate_json(json.dumps(row["evidence"])))
     if [(a["event_type"], a["call_id"], bool(a["result_hash"])) for a in audit] != [
@@ -51,7 +54,7 @@ def restore(root: Path) -> ExperimentEvidence:
         principal=PRINCIPAL,
         incident=records[0].incident_id.value,
         workflow=records[0].lineage.workflow_run_id.value,
-        batch=4,
+        batch=count - 1,
         at=max(e.collected_at for e in records),
     )
 
@@ -103,10 +106,12 @@ def signals(
     )
 
 
-def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]:
+def verified_rows(
+    store: ExperimentEvidence, plan: tuple[tuple[str, str, str], ...]
+) -> list[list[dict[str, Any]]]:
     records = list(store.records.values())
     data = []
-    for item, (service, source, policy) in zip(records, PLAN, strict=True):
+    for item, (service, source, policy) in zip(records, plan, strict=True):
         at = records[-1].collected_at
         artifact = store.storage.retrieve(
             item.artifact_id, incident_id=store.incident, principal=PRINCIPAL, at=at
@@ -136,8 +141,18 @@ def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]
             or spec["complete_window"] is not False
         ):
             raise ValueError("unbound projection")
+        if (
+            "summary_sha256" in spec
+            and spec["summary_sha256"] != hashlib.sha256(payload["summary"].encode()).hexdigest()
+        ):
+            raise ValueError("summary mismatch")
         data.append(rows)
-    first, last, metric, log, trace = records
+    return data
+
+
+def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]:
+    data = verified_rows(store, PLAN)
+    first, last, metric, log, trace = store.records.values()
     if not (
         first.observed_to <= trace.observed_from == metric.observed_from == log.observed_from
         and trace.observed_to == log.observed_to <= last.observed_from

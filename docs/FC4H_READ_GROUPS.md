@@ -1008,3 +1008,38 @@ for `python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k local_inv
 This creates simulator orders and consumes stock on isolated SKUs.
 The two windows are development controls and cannot measure provider
 performance or support an independent quality claim.
+
+## Early order failures
+
+FC4h-av extends the common plan with order HTTP counters and request logs
+for both the normal and injected window. The original five-read replay
+remains available. Each extended window has two process readings, inventory
+metrics and logs, order metrics and logs, and gateway checkout traces.
+Metric ranges end 20 seconds after the request interval to allow for scraping.
+
+An early order error requires a complete three-span path with gateway 502,
+order client 500 and order server 500. Missing nodes, duplicate identifiers,
+divergent codes, additional spans or competing memory observations invalidate
+that path. Every order 500 log must match one trace and its order server
+span within the server interval. A positive order 500 counter is required.
+Inventory reservation activity prevents this early-failure classification.
+
+| Six requests per window | Matched order 500 logs | Order 500 traces | Decision |
+| --- | ---: | ---: | --- |
+| Baseline | 0 | 0 | Human handoff |
+| Injected order errors | 6 | 6 | Gate passed with three resolved references |
+
+The [replay report](../evaluation/recall_development/early-checkout.json)
+pins both audits and evidence manifests. The decision covers the observed
+HTTP failure only. The internal mechanism, introducing release and stable
+predecessor remain unknown. No model calls or recovery actions ran.
+The harness removed the injection, checked image and configuration identity
+and verified a successful checkout. These development windows do not
+establish independent diagnosis performance.
+
+Run `python -m scripts.early_checkout artifacts/common-checkout/80aeb016ef8c4a98b999ef08e9d4afed`
+on the capture host. For fresh simulator orders and a temporary order
+fault on local Docker Desktop, set `AGENTOPS_INTERVAL_FAULT=local-order-errors`
+for `python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k local_common_checkout`.
+Run `python -m pytest --no-cov tests/unit/test_checkout_chain.py tests/unit/test_http_intervals.py`
+for linkage and refusal tests with opt-in mutation disabled.

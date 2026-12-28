@@ -693,6 +693,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-au Capture [inventory rejection controls](docs/FC4H_READ_GROUPS.md#inventory-rejection-controls)
         using the common plan. Verify handoff for six conflicts and an alternating
         sequence. Keep the generic Gate comparison and all four unsupported claims.
+      - [x] FC4h-av Verify [early order failures](docs/FC4H_READ_GROUPS.md#early-order-failures)
+        with seven common reads, matched order error events, a baseline and
+        cleanup. Reject incomplete traces and retain the deployment evidence gap.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

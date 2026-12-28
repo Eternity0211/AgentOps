@@ -684,6 +684,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-ar Exercise [blinded routing](docs/FC4H_READ_GROUPS.md#blinded-routing)
         on 11 archived development windows. Verify explicit handoff for missing,
         conflicting and unsupported observations and selector failure.
+      - [x] FC4h-as Run [common checkout reads](docs/FC4H_READ_GROUPS.md#common-checkout-reads)
+        across baseline, Redis timeout and memory retention. Verify the same
+        five reads, span relationships, private replay and simulator cleanup.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -43,8 +43,10 @@ kept three supported development faults and withheld the fourth. The
 reproduced both comparisons using typed service and mechanism fields.
 The [blinded routing replay](FC4H_READ_GROUPS.md#blinded-routing)
 produced four candidates and seven handoffs. The selector consumes derived
-signals. New development captures should preserve raw span attributes and
-use the same read plan across causes before testing diagnosis selection.
+signals. The [common checkout captures](FC4H_READ_GROUPS.md#common-checkout-reads)
+now retain selected span attributes from the same five reads in each window.
+Next, bind these five records to the structured report and Gate, preserving
+the wider metric window and refusing unrelated or competing observations.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

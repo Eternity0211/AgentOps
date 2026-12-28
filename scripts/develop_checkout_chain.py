@@ -139,6 +139,11 @@ def chain(
 
 
 class CheckoutAdapter(LocalReadAdapter):
+    policy = POLICY
+
+    def observation(self, detail: Row, key: str) -> Row:
+        return dict(chain(detail, key, nanos(self.start), nanos(self.end)))
+
     async def invoke(
         self, context: ToolAdapterContext, arguments: Mapping[str, Any]
     ) -> Mapping[str, Any]:
@@ -170,12 +175,12 @@ class CheckoutAdapter(LocalReadAdapter):
                 endpoint = TEMPO + "traces/" + key
                 requests.append(dict(endpoint=endpoint, parameters={}))
                 detail = await self._get(client, endpoint, {})
-                rows.append(chain(detail, key, nanos(self.start), nanos(self.end)))
+                rows.append(self.observation(detail, key))
         provenance = dict(
             tool=self.tool,
             version=VERSION.value,
             service="gateway",
-            summary_policy=POLICY,
+            summary_policy=self.policy,
             window_start=self.start.isoformat(),
             window_end=self.end.isoformat(),
             requests=requests,

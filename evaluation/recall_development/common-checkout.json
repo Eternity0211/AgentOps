@@ -1,0 +1,74 @@
+{
+  "schema_version": "common-checkout/1.0.0",
+  "windows": {
+    "baseline": {
+      "checkouts": 6,
+      "choice": "handoff",
+      "continuous": false,
+      "end": "2026-12-28T05:48:42+00:00",
+      "error_logs": 0,
+      "errors": 0,
+      "hashes": {
+        "audit.jsonl": "961e0ee8c834ff02ef14ddaa071234db0c63e598500e5451297485f50738edb1",
+        "evidence-records-1.json": "9a8dc0b0c97f42dbda0072e543e083d78ccab9b06445b6fa5021b7d26770ef21",
+        "evidence-records-2.json": "ba307a04aaef60dc0922006b0e7a0baeb62cbed32d97c68581aa73b7be761a6a",
+        "evidence-records-3.json": "bbf8469493a5640d6435448aed7f1f4115e4fbf051e72172046f72adc6ee5639",
+        "evidence-records-4.json": "4cd822a6218a56c47697485916b0f3539a51670aec93eb5f1e8c2eacc4fc0e09",
+        "evidence-records.json": "7c15e0e8486a2e74ae7dc55266ad19ab33b971b30fd3f5567ddfc1465772d5fc"
+      },
+      "linked": 0,
+      "memory_points": 0,
+      "reservation_error_metric": false,
+      "retained_growth": 0,
+      "rss_change": 4038656,
+      "start": "2026-12-28T05:48:21+00:00",
+      "timeouts": 0
+    },
+    "inventory": {
+      "checkouts": 6,
+      "choice": "redis-timeout",
+      "continuous": false,
+      "end": "2026-12-28T05:49:48+00:00",
+      "error_logs": 6,
+      "errors": 6,
+      "hashes": {
+        "audit.jsonl": "8be60eb951d74eac5696c87a337de3b6680b9eb42f20fe59edddc4fae1997730",
+        "evidence-records-1.json": "da443dbeeb7b9440dee255cecf78788799360b47648c2dded9e107691f7196c3",
+        "evidence-records-2.json": "eb0eef96e392c6e120df806d13aaa3ff1eb5fcc38a29140be9db8be127825af8",
+        "evidence-records-3.json": "9fe40e20424669b808f1833dcf1d7a99b99df1f62bbd7fb02e097199187f9fb7",
+        "evidence-records-4.json": "6e9cc771fb5d34cd889f651817dbef8e0b7646965199a5732815254122cc14ec",
+        "evidence-records.json": "05a9763c3e78dbba315495c1a280e87d07c3ac1cc5a75d3b56d869e2c0d369b9"
+      },
+      "linked": 6,
+      "memory_points": 0,
+      "reservation_error_metric": true,
+      "retained_growth": 0,
+      "rss_change": -1822720,
+      "start": "2026-12-28T05:49:25+00:00",
+      "timeouts": 6
+    },
+    "order": {
+      "checkouts": 6,
+      "choice": "continuous-retention",
+      "continuous": true,
+      "end": "2026-12-28T05:50:59+00:00",
+      "error_logs": 0,
+      "errors": 0,
+      "hashes": {
+        "audit.jsonl": "fe90b5c76a93106006cab6a84313e163cbb1b5d3af590865ab4f4d37cfcfbb67",
+        "evidence-records-1.json": "0e48d15a5d9cc0612fe8ec5d9c0d23b120acad85dfe717d226c24f34da4252b1",
+        "evidence-records-2.json": "e2ab3122c36d9e8a4ccb77e0dc969f6c4241a73254f1059e6156be2dbf596bb4",
+        "evidence-records-3.json": "1e029560d6e065d2dcd4340ed653afcfa5e336c4df8eefc1716e62c8127262b5",
+        "evidence-records-4.json": "26d9a09708074b24879dc41ad42c1c5cf4c665c7a3200ab7b0dd83bf135b26b1",
+        "evidence-records.json": "d3353e2418ef2b8a2133bed27d0a6b8d446861af6c451880717aeb78d84d8f51"
+      },
+      "linked": 0,
+      "memory_points": 6,
+      "reservation_error_metric": false,
+      "retained_growth": 5242880,
+      "rss_change": 5419008,
+      "start": "2026-12-28T05:50:38+00:00",
+      "timeouts": 0
+    }
+  }
+}

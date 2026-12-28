@@ -7,6 +7,7 @@ from typing import Any
 import httpx
 import pytest
 from evaluation.recall_telemetry import nanos
+from scripts.common_checkout import project as common_project
 from scripts.develop_checkout_chain import POLICY, WINDOWS, chain, collect
 from scripts.develop_dependency_intervals import reservation
 from scripts.develop_http_intervals import Window
@@ -197,6 +198,21 @@ def test_reservation_link_requires_unique_nested_timeout() -> None:
             )
         )
     assert reservation(window, log, raw) == "redis_timeout"
+    args = (raw, str(log["trace_id"]), nanos(START), nanos(END))
+    projected = common_project(*args)
+    assert projected["redis_error"] == "timeout" and projected["inventory_span"] == log["span_id"]
+    assert "correlation" not in json.dumps(projected)
+    redis = batches[-1]["scopeSpans"][0]["spans"][0]
+    redis["parentSpanId"] = encoded(3)
+    with pytest.raises(ValueError, match="unbound Redis"):
+        common_project(*args)
+    redis["parentSpanId"] = encoded(5)
+    order = batches[2]["scopeSpans"][0]["spans"][0]
+    order["attributes"].append(dict(key="process.memory.retained_bytes", value=dict(intValue="12")))
+    with pytest.raises(ValueError, match="partial"):
+        common_project(*args)
+    order["attributes"].pop()
+
     for changes in (
         dict(span_id=f"{4:016x}"),
         dict(trace_id=f"{2:032x}"),

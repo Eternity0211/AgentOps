@@ -892,3 +892,48 @@ independent recall.
 Run `python -m pytest --no-cov tests/unit/test_blinded_routing.py` for
 boundary and refusal tests. The private replay uses
 `python -m scripts.replay_blinded_routing artifacts/recall-dev/63387b2eda5343b6ae2b28da269047c0 artifacts/reservation-gate/51c0ec0514b347bfaeb05b07f2838bde`.
+
+## Common checkout reads
+
+FC4h-as ran three development windows on the local Compose simulator.
+The initial attempt failed Gateway argument validation before the first
+checkout. After correcting JSON serialization the complete run issued six
+checkouts per window at four-second intervals. The two injections ran
+separately. Each cleanup restored the target image and configuration hash
+and a new checkout returned 200.
+
+All windows used five audited Gateway reads. Two order process measurements
+bracketed the requests. After a 30-second export wait the harness queried
+inventory operation metrics, inventory logs and checkout traces. The metric
+window extended 20 seconds beyond checkout to allow for scraping.
+A counter increase alone cannot identify the affected request.
+
+The trace adapter validates the HTTP path and Redis parent and timing.
+It retains selected span attributes, including Redis error type and order
+memory counters and GC phase, without request bodies or arbitrary log text.
+The [capture manifest](../evaluation/recall_development/common-checkout.json)
+pins the private evidence manifests and audit. The previous numeric selector
+receives derived fields only after the same acquisition plan.
+
+| Window | Gateway responses | Linked Redis errors | Memory samples | Selector |
+| --- | --- | ---: | ---: | --- |
+| Baseline | 6 x 200 | 0 | 0 | Handoff |
+| Redis timeout | 6 x 502 | 6 | 0 | Redis timeout |
+| Memory retention | 6 x 200 | 0 | 6 | Continuous retention |
+
+Baseline anonymous process memory grew by 4,038,656 bytes without the
+retention series. In the memory window retained bytes grew by 5,242,880
+between observations and anonymous process memory grew by 5,419,008 bytes.
+The series includes both GC phases and continued growth after collection.
+The six Redis timeout spans each matched an error log on trace ID,
+inventory server span ID and time. The dependency error counter also rose.
+
+Reproduce the private replay with
+`python -m scripts.verify_common_checkout artifacts/common-checkout/29a25323a3c44d9b8da19e4eb81f317a`.
+For a fresh run on a dedicated local Docker Desktop simulator, set
+`AGENTOPS_INTERVAL_FAULT=local-common-checkout` for
+`python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k local_common_checkout`.
+This opt-in test creates orders and temporarily recreates inventory and
+order. The three windows demonstrate acquisition and selector behavior.
+They do not measure independent diagnosis quality, authorize recovery or
+verify the Gate on the new five-record layout.

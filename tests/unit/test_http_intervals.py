@@ -457,3 +457,57 @@ async def test_local_reservation() -> None:
             assert not state.exists() and baseline_container("inventory") == label
             assert send() == 200
             print("Inventory baseline restored", flush=True)
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(
+    os.environ.get("AGENTOPS_INTERVAL_FAULT") != "local-common-checkout",
+    reason="opt-in Compose simulator mutation",
+)
+async def test_local_common_checkout() -> None:
+    from scripts.common_checkout import capture
+
+    assert not os.environ.get("DOCKER_HOST") and docker("context", "show") == "desktop-linux"
+    assert docker("compose", "-f", "compose.yaml", "port", "gateway", "8000") == "127.0.0.1:8080"
+    state = ROOT / faults.RUNTIME_DIRECTORY / faults.STATE_FILENAME
+    assert not state.exists()
+    labels = {s: baseline_container(s) for s in ("order", "inventory")}
+    base = ROOT / "artifacts/common-checkout" / uuid4().hex
+    env = dict(os.environ)
+    print(base, flush=True)
+    assert await capture(base / "baseline") == [200] * 6
+    scenarios: tuple[tuple[faults.ScenarioName, str, int], ...] = (
+        ("redis-timeout", "inventory", 502),
+        ("memory-leak", "order", 200),
+    )
+    for scenario, service, status in scenarios:
+        assert not state.exists() and baseline_container(service) == labels[service]
+        run_id = faults.new_run_id()
+        try:
+            assert faults.inject(scenario, root=ROOT, environment=env, run_id=run_id) == 0
+            wait_target(service, env)
+            statuses = await capture(base / service)
+            print(service, statuses, flush=True)
+            assert statuses == [status] * 6
+        finally:
+            if (
+                state.exists()
+                and faults.FaultState.from_json(state.read_text(encoding="utf-8")).run_id == run_id
+            ):
+                assert faults.clean(root=ROOT, environment=env, run_id=run_id) == 0
+            wait_target(service, env)
+            assert not state.exists() and baseline_container(service) == labels[service]
+            with httpx.Client(timeout=10, trust_env=False) as client:
+                assert (
+                    client.post(
+                        "http://127.0.0.1:8080/v1/checkout",
+                        json=dict(
+                            order_id="evaluation-" + uuid4().hex[:16],
+                            items=[dict(sku="interval-" + uuid4().hex[:12], quantity=1)],
+                            amount_minor=500,
+                            currency="USD",
+                        ),
+                    ).status_code
+                    == 200
+                )
+            print(service, "restored", flush=True)

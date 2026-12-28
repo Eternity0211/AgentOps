@@ -937,3 +937,40 @@ This opt-in test creates orders and temporarily recreates inventory and
 order. The three windows demonstrate acquisition and selector behavior.
 They do not measure independent diagnosis quality, authorize recovery or
 verify the Gate on the new five-record layout.
+
+## Common checkout Gate decisions
+
+FC4h-at replays the three common development windows at their original
+collection times. The [decision report](../evaluation/recall_development/common-checkout-gate.json)
+pins the capture manifest and records hypothesis and final report
+fingerprints, handoff reasons and any Gate decision.
+
+All five records are checked for scope, time and consistency. The process
+readings bracket the checkout interval. The inventory metric ends 20 seconds
+later to allow for scraping. Each reservation timeout must link to an error
+log inside the checkout interval. A wider counter increase cannot establish
+request identity.
+
+| Window | Required support | Result at capture |
+| --- | --- | --- |
+| Baseline | No supported hypothesis | Human handoff |
+| Inventory | Reservation error metric, linked logs and checkout traces | Gate passed, three references resolved |
+| Order | Two process readings and chronological checkout traces | Gate passed, three references resolved |
+
+In each fault window the checker withheld a proposal missing its trace,
+a proposal citing all five records and a competing hypothesis using the
+other three references. All six were handed off before the generic Gate.
+The Gate refused both stale claims and both expired claims. An initial
+age probe also hit expiry on the order window. The published stale probe
+uses one microsecond beyond the earliest cited observation end plus the
+age limit, before any cited record expires. The expiry probe uses the
+last expiry across the five records.
+
+Reproduce with
+`python -m scripts.common_checkout_gate artifacts/common-checkout/29a25323a3c44d9b8da19e4eb81f317a`
+on the capture host. Run
+`python -m pytest --no-cov tests/unit/test_common_checkout_gate.py`
+for decision checks, ambiguous signal controls and private replay tests.
+The selector and proposal builder are deterministic. No model, runtime
+policy or recovery action was exercised. Reusing these three windows
+cannot establish independent recall or deployment attribution.

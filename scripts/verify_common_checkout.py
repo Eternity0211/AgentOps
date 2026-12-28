@@ -11,6 +11,7 @@ from typing import Any
 from evaluation.live_evidence import ExperimentEvidence
 from evaluation.memory_evidence import GcPhase, MemorySample
 from evaluation.recall_memory_gate import chronological
+from evaluation.recall_telemetry import nanos
 from evaluation.resident_adapter import PROBE, Resident
 from pydantic import TypeAdapter
 
@@ -102,8 +103,7 @@ def signals(
     )
 
 
-def verify(root: Path) -> dict[str, Any]:
-    store = restore(root)
+def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]:
     records = list(store.records.values())
     data = []
     for item, (service, source, policy) in zip(records, PLAN, strict=True):
@@ -116,7 +116,15 @@ def verify(root: Path) -> dict[str, Any]:
         spec = json.loads(payload["provenance"])
         rows = json.loads(payload["summary"])
         if (
-            item.tool_name != "query_" + source
+            item.incident_id != store.incident
+            or item.tenant_id != PRINCIPAL.tenant_id
+            or item.lineage.workflow_run_id != store.workflow
+            or item.id.value != "evidence-" + item.lineage.tool_call_id.value
+            or item.collected_at > at
+            or item.observed_to > item.collected_at
+            or item.normalized_query.as_dict()["source"] != source
+            or spec["version"] != item.tool_version
+            or item.tool_name != "query_" + source
             or spec["tool"] != item.tool_name
             or spec["service"] != service
             or spec.get("summary_policy", spec.get("probe")) != policy
@@ -145,6 +153,17 @@ def verify(root: Path) -> dict[str, Any]:
         or len({t["trace_id"] for t in traces}) != 6
     ):
         raise ValueError("incomplete checkout window")
+    left, right = nanos(trace.observed_from), nanos(trace.observed_to)
+    if any(
+        not (
+            left <= t["order_end"] <= right
+            and left <= t["redis_start"] <= t["redis_end"] <= t["inventory_end"] <= right
+        )
+        for t in traces
+    ):
+        raise ValueError("span outside checkout interval")
+    if any(not left <= r["event_ns"] < right for r in data[3]):
+        raise ValueError("log outside checkout interval")
     logs = [e for e in data[3] if e["operation"] == "reserve_inventory" and e["result"] == "error"]
     errors = [t for t in traces if t["redis_status"]]
     linked = sum(
@@ -168,8 +187,15 @@ def verify(root: Path) -> dict[str, Any]:
         metric_error,
         trace.id.value,
     )
-    return dict(
-        choice=isolated(packet),
+    reservations = [r for r in data[3] if r["operation"] == "reserve_inventory"]
+    if len(reservations) != 6 or any(r["dependency"] != "redis" for r in reservations):
+        packet = Signals()
+    if packet.continuous and any(
+        t["http"] != {"gateway": 200, "order": 200, "payment": 200, "inventory": 200}
+        for t in traces
+    ):
+        packet = Signals()
+    return packet, dict(
         retained_growth=packet.retained_growth,
         continuous=packet.continuous,
         start=trace.observed_from.isoformat(),
@@ -182,6 +208,14 @@ def verify(root: Path) -> dict[str, Any]:
         reservation_error_metric=metric_error,
         memory_points=sum(bool(t["memory"]) for t in traces),
         rss_change=after.anonymous_bytes - before.anonymous_bytes,
+    )
+
+
+def verify(root: Path) -> dict[str, Any]:
+    packet, facts = inspect_capture(restore(root))
+    return dict(
+        choice=isolated(packet),
+        **facts,
         hashes={
             p.name: hashlib.sha256(p.read_bytes()).hexdigest()
             for p in [root / "audit.jsonl", *root.glob("evidence-records*.json")]

@@ -45,8 +45,11 @@ The [blinded routing replay](FC4H_READ_GROUPS.md#blinded-routing)
 produced four candidates and seven handoffs. The selector consumes derived
 signals. The [common checkout captures](FC4H_READ_GROUPS.md#common-checkout-reads)
 now retain selected span attributes from the same five reads in each window.
-Next, bind these five records to the structured report and Gate, preserving
-the wider metric window and refusing unrelated or competing observations.
+The [common Gate replay](FC4H_READ_GROUPS.md#common-checkout-gate-decisions)
+passed both supported candidates and handed off the baseline. Next, exercise
+the same five-read plan on fresh development controls that can mimic the
+faults, including inventory rejection and mixed outcomes. Retain failures
+and keep these controls out of subsequent independent confirmation.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

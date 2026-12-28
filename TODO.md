@@ -687,6 +687,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-as Run [common checkout reads](docs/FC4H_READ_GROUPS.md#common-checkout-reads)
         across baseline, Redis timeout and memory retention. Verify the same
         five reads, span relationships, private replay and simulator cleanup.
+      - [x] FC4h-at Verify [common checkout Gate decisions](docs/FC4H_READ_GROUPS.md#common-checkout-gate-decisions)
+        with all five records in scope and only hypothesis-specific citations.
+        Replay missing, unrelated, competing, stale and expired evidence controls.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

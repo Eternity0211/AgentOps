@@ -1,0 +1,152 @@
+{
+  "archive_sha256": "07392b41e9d8de21275ceaf83b3c046cdfe3a46bdd461ed2880effd142f1288a",
+  "schema_version": "common-checkout-gate/1.0.0",
+  "windows": {
+    "baseline": {
+      "choice": "handoff",
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_supported_hypothesis",
+        "report_sha256": "99ffc4569b7569e44423ce50bbd42ca008ea1c957f49f3ba2b03ac0815744000"
+      }
+    },
+    "inventory": {
+      "choice": "redis-timeout",
+      "competing": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": "f5aa1ab435fe0a91ab1d8c5d8777195b1fe541f09ed0eb538e1f4af04f5a3699",
+        "reason": "insufficient_or_competing_signals",
+        "report_sha256": "96eb8d4000db2be67857ba1836ea828b890d2d26dcdf6fdb421e9b24c9f0024f"
+      },
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-28T05:50:18.769353+00:00",
+          "decision_sha256": "f80f5a9346afa12c689dfdbf99cf457e6e3e256362c4742bef4703ebe0b0ed1e",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "96d94f1eec418f23b74bf50e5b6726efaf3c82e4fdd1417a27c5845d04f4b73e",
+        "reason": "",
+        "report_sha256": "96d94f1eec418f23b74bf50e5b6726efaf3c82e4fdd1417a27c5845d04f4b73e"
+      },
+      "expired": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": {
+          "at": "2026-12-28T06:50:18.769353+00:00",
+          "decision_sha256": "ff88abfee1cfc313291b8955b3411a2bd7a067c4d4ae8b4292be2f7269ed190f",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_EXPIRED",
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "proposal_sha256": "96d94f1eec418f23b74bf50e5b6726efaf3c82e4fdd1417a27c5845d04f4b73e",
+        "reason": "gate_refused",
+        "report_sha256": "54cad55db4248777cecdb00193b8d4944001c58ca0ee36a088cba00e47c829d8"
+      },
+      "omitted_trace": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": "63ef4e08c7299b166d714c4c1d8a1eccc421aa1e1708b83b8fbf6bf72b558b73",
+        "reason": "incorrect_references",
+        "report_sha256": "35655cb15acf777326fd573e341828f1ca62c8639824d821df7dbeaf00debaf3"
+      },
+      "padded": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": "abfae6200a62aaf49f16df5d1cb8ce3564cdfb796ff57fcc229d41140c797a3a",
+        "reason": "incorrect_references",
+        "report_sha256": "35655cb15acf777326fd573e341828f1ca62c8639824d821df7dbeaf00debaf3"
+      },
+      "stale": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": {
+          "at": "2026-12-28T06:49:48.000001+00:00",
+          "decision_sha256": "7a8392def30cf70ea36bac18556f5210fadb006da0b3182778cec613c6e5e0c0",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "proposal_sha256": "96d94f1eec418f23b74bf50e5b6726efaf3c82e4fdd1417a27c5845d04f4b73e",
+        "reason": "gate_refused",
+        "report_sha256": "54cad55db4248777cecdb00193b8d4944001c58ca0ee36a088cba00e47c829d8"
+      }
+    },
+    "order": {
+      "choice": "continuous-retention",
+      "competing": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": "6a54e169025b187d004dc14fb42f8315b09eacf920a28439bf3d825602510177",
+        "reason": "insufficient_or_competing_signals",
+        "report_sha256": "0b85d331c644b82f5de71ff753ef55250a4fb2b3a0adbc5df001ff3c55888046"
+      },
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-28T05:51:31.556025+00:00",
+          "decision_sha256": "e0f418e7404e9d98e0b829e2957f3958f53e260b63db60d2b1a2611c9467edd2",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "8469a6bbb95095599a7c34d8ec2477bf70308c2c9b59847b84b3c2e23c95c096",
+        "reason": "",
+        "report_sha256": "8469a6bbb95095599a7c34d8ec2477bf70308c2c9b59847b84b3c2e23c95c096"
+      },
+      "expired": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": {
+          "at": "2026-12-28T06:51:31.556025+00:00",
+          "decision_sha256": "a4146d0869379bf48b5f80435619e4d546d47208974941a00fa69c652e8b6488",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_EXPIRED",
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "proposal_sha256": "8469a6bbb95095599a7c34d8ec2477bf70308c2c9b59847b84b3c2e23c95c096",
+        "reason": "gate_refused",
+        "report_sha256": "4cc698f060d950c00a028ded6cec72229becc0712bf3f0e6212cb8d656623347"
+      },
+      "omitted_trace": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": "b2d3e7b5a21cf74ac0a4e28f18a5833e7cc7fd5b987371518f6028a5c2db3857",
+        "reason": "incorrect_references",
+        "report_sha256": "82235ba9fa989708520e461371827a89b1a87d7082a76ab542399c6c4aa0594b"
+      },
+      "padded": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": "a0320cc710fba2bca2ecb58240b909e8872bc2d87ebb4c30a07c6975ba9d2755",
+        "reason": "incorrect_references",
+        "report_sha256": "82235ba9fa989708520e461371827a89b1a87d7082a76ab542399c6c4aa0594b"
+      },
+      "stale": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": {
+          "at": "2026-12-28T06:50:37.803680+00:00",
+          "decision_sha256": "5c98e6bf070bdafb4c8ba734472f359e4059f401d1d17905b77044978e6dbb43",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 3
+        },
+        "proposal_sha256": "8469a6bbb95095599a7c34d8ec2477bf70308c2c9b59847b84b3c2e23c95c096",
+        "reason": "gate_refused",
+        "report_sha256": "4cc698f060d950c00a028ded6cec72229becc0712bf3f0e6212cb8d656623347"
+      }
+    }
+  }
+}

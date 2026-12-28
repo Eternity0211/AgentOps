@@ -855,3 +855,40 @@ These tests supply the hypothesis explicitly. They measure compatibility
 and refusal behavior on reused development data. They do not evaluate model
 selection, independent recall, deployment attribution or recovery eligibility.
 The runtime schema and provider settings remain unchanged.
+
+## Blinded routing
+
+FC4h-ar reuses the three reservation windows and eight memory windows.
+The evaluator verifies the archives and projects six fields into a separate
+Python process. The selector receives timeout and conflict counts, trace
+point count, retained and process growth in bytes, and a continuity flag.
+It runs with an empty working directory, isolated interpreter flags and
+only Windows system directory variables. It receives no incident names,
+arm labels, archive paths, target answers, timestamps or credentials.
+The selector has no file readers. The test verifies data flow. OS-level filesystem isolation remains untested.
+
+The [routing results](../evaluation/recall_development/blinded-routing.json)
+record input digests, selections, report fingerprints, dispositions and
+Gate decisions. A selection must still pass the structured evidence checks
+and the Gate. The harness uses zero confidence and cannot authorize actions.
+Missing signals, conflicting observations, an unknown choice, a selector
+timeout or a rejected proposal produce a typed human handoff.
+
+| Reused development windows | Candidates | Human handoffs |
+| --- | ---: | ---: |
+| Redis timeout | 1 | 0 |
+| Inventory conflict and mixed failures | 0 | 2 |
+| Normal memory controls | 0 | 4 |
+| Injected memory faults | 3 | 1 |
+
+The first memory fault still lacked sufficient process growth. The mixed
+reservation window reuses the other two windows. Archived reservation traces
+already classify linked spans as timeout or conflict, and the memory
+projection computes continuity. Signal availability also reflects the
+collection plan. These checks measure deterministic routing from derived
+observations. They cannot establish raw trace diagnosis, model quality or
+independent recall.
+
+Run `python -m pytest --no-cov tests/unit/test_blinded_routing.py` for
+boundary and refusal tests. The private replay uses
+`python -m scripts.replay_blinded_routing artifacts/recall-dev/63387b2eda5343b6ae2b28da269047c0 artifacts/reservation-gate/51c0ec0514b347bfaeb05b07f2838bde`.

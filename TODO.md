@@ -681,6 +681,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-aq Bind [structured hypotheses](docs/FC4H_READ_GROUPS.md#structured-hypotheses)
         to the service, mechanism and verified capture. Replay 77 scripted reports
         and reject mismatched sources without routing on explanatory text.
+      - [x] FC4h-ar Exercise [blinded routing](docs/FC4H_READ_GROUPS.md#blinded-routing)
+        on 11 archived development windows. Verify explicit handoff for missing,
+        conflicting and unsupported observations and selector failure.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

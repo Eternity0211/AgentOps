@@ -1,0 +1,128 @@
+{
+  "memory": [
+    {
+      "control": {
+        "choice": "handoff",
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "input_sha256": "7663b68f220a19b69a19c1df808150baa46f2d6b598d553bbf2e5248190912cc",
+        "refusals": [],
+        "report_sha256": "3f791b8aefc19fa39e6c54db4b44b76a7e112831b6a35d4a2d98e0e62f9626eb"
+      },
+      "fault": {
+        "choice": "handoff",
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "input_sha256": "69022b64450a59cd8ed7a92f0984440e18b6eb6d587afa6c83891b59e3b7cd37",
+        "refusals": [],
+        "report_sha256": "cbade29127610a9ebc83a1987eadf4022987e11f3adb66ba684df7701b92d62b"
+      }
+    },
+    {
+      "control": {
+        "choice": "handoff",
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "input_sha256": "7663b68f220a19b69a19c1df808150baa46f2d6b598d553bbf2e5248190912cc",
+        "refusals": [],
+        "report_sha256": "4a224a445bbe90d8604ceb61d1f772129534487db94c3b19f5251f522c966f77"
+      },
+      "fault": {
+        "choice": "continuous-retention",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-20T04:44:51.012385+00:00",
+          "decision_sha256": "4f98608a8cc0fb6d9f89d2d82d9b4fbac4b34c21846d244a105b69b008481019",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "input_sha256": "b3fc40a441e1a35de5770ae3a4654a30ca1132d2fbb3a0d5ccfd4577951780d9",
+        "refusals": [],
+        "report_sha256": "08cc15e8b9bd10b60c7ce95acf0ff60092265a7c60e9c66831c40c15ed6228e6"
+      }
+    },
+    {
+      "control": {
+        "choice": "handoff",
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "input_sha256": "7663b68f220a19b69a19c1df808150baa46f2d6b598d553bbf2e5248190912cc",
+        "refusals": [],
+        "report_sha256": "74d9a345853ef93ea9adf9c9a3e4b39f8b04968a2b2379531873ddfbffb7dbd0"
+      },
+      "fault": {
+        "choice": "continuous-retention",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-20T04:46:47.215129+00:00",
+          "decision_sha256": "76f1d02c501662558dae1b700e50e71d36b000b7e9a75e13c117bb518406b9e0",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "input_sha256": "b3fc40a441e1a35de5770ae3a4654a30ca1132d2fbb3a0d5ccfd4577951780d9",
+        "refusals": [],
+        "report_sha256": "bfead7de79dbf29ba65bcddcc6554cfc10d64875a32eb722d6f3fa6e1e8c9dbb"
+      }
+    },
+    {
+      "control": {
+        "choice": "handoff",
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "input_sha256": "7663b68f220a19b69a19c1df808150baa46f2d6b598d553bbf2e5248190912cc",
+        "refusals": [],
+        "report_sha256": "2e2a96cbce3de8705f24c6cd37a9074641d1dff1c4d54f143e26d7933c976695"
+      },
+      "fault": {
+        "choice": "continuous-retention",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-20T04:47:36.431621+00:00",
+          "decision_sha256": "cc845d762d632b20e0f019b8d6b362399a899f81b69057cf90532beeda87b837",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "input_sha256": "c1661119e23eacae2ee5ecf814d3bde9539905c6179589ea9c991625e4f217f7",
+        "refusals": [],
+        "report_sha256": "a8c5bae3b51db738c755c32c3fcafd0bb00c067f8fa9021fc1db8ed159ed8459"
+      }
+    }
+  ],
+  "reservations": {
+    "conflict": {
+      "choice": "handoff",
+      "disposition": "HUMAN_HANDOFF",
+      "gate": null,
+      "input_sha256": "5e823739d32b70efe361e7e4db3007779ae77ed1ff4d7331cdd6abb55145e3c7",
+      "refusals": [],
+      "report_sha256": "c1376678fbdf02b2791b457c45894d2189e7a1c895c6d6a716173d1611888981"
+    },
+    "mixed": {
+      "choice": "handoff",
+      "disposition": "HUMAN_HANDOFF",
+      "gate": null,
+      "input_sha256": "cef3821e4c0fbc4582c4950425fc322a1b773b675b24bd0fd86de78c581d90e3",
+      "refusals": [],
+      "report_sha256": "191d78139627b57a1c18b1fcaba704d4f8785398639145bc0caef2ed1031ec20"
+    },
+    "timeout": {
+      "choice": "redis-timeout",
+      "disposition": "CANDIDATES",
+      "gate": {
+        "at": "2026-12-27T16:59:32.153800+00:00",
+        "decision_sha256": "2c3093cd8eaa50fc1ef3ee0eda6197837883236d598acde02e6b7de48d1ed096",
+        "outcome": "PASS",
+        "reasons": [],
+        "resolved": 3
+      },
+      "input_sha256": "f231fe22eda11654f82d579b6ebc84ec7877fe6c0a12562af6986fce17670033",
+      "refusals": [],
+      "report_sha256": "e1877bcb668f7b4d93bbf223a0673e53d5ad7f853045883c70f590da9f030ea9"
+    }
+  },
+  "schema_version": "blind-route/1.0.0",
+  "selector_sha256": "7364a499e52b7641f04e9734112da44a35dfc989a1903e8a0b8c523c420c0f2c"
+}

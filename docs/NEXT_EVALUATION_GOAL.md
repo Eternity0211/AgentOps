@@ -41,9 +41,11 @@ Redis hypothesis on reused observations. Keep it offline. The [retention report 
 kept three supported development faults and withheld the fourth. The
 [structured hypothesis check](FC4H_READ_GROUPS.md#structured-hypotheses)
 reproduced both comparisons using typed service and mechanism fields.
-Next, exercise that contract with blinded inputs and explicit handoff when
-no supported hypothesis fits. Keep the default unchanged pending independent
-validation.
+The [blinded routing replay](FC4H_READ_GROUPS.md#blinded-routing)
+produced four candidates and seven handoffs. The selector consumes derived
+signals. New development captures should preserve raw span attributes and
+use the same read plan across causes before testing diagnosis selection.
+Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up
 

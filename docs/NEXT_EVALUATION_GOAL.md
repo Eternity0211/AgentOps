@@ -37,9 +37,10 @@ The [Redis Gate replay](FC4H_READ_GROUPS.md#redis-timeout-gate-controls)
 found that a claim omitting both the trace and the gap passes on metrics
 and logs alone, including for inventory conflicts. The [report check](FC4H_READ_GROUPS.md#reservation-report-checks)
 withheld incomplete and conflicting scripted claims. It covers one fixed
-Redis hypothesis on reused observations. Keep it offline. Next, test
-chronological memory evidence and paired negative controls at the report
-boundary, including incomplete histories and omitted counter-evidence.
+Redis hypothesis on reused observations. Keep it offline. The [retention report replay](FC4H_MEMORY_GATE.md#retention-report-completeness)
+kept three supported development faults and withheld the fourth. Both
+checks use fixed statements. Next, test binding structured diagnosis
+candidates to evidence requirements without relying on exact statement text.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

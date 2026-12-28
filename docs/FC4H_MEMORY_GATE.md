@@ -606,3 +606,43 @@ usage. The scorer retains failures and observed calls. The original inputs,
 cost assumptions, analysis, arm order and single output root are unchanged.
 Existing prepared inputs can be verified without regeneration. Use only
 the new digest for dispatch with explicit authorization.
+
+## Retention report completeness
+
+FC4h-ap replayed the [four development pairs](../evaluation/recall_development/resident-v1.json)
+after verifying the archive digests and original decisions. Each of the eight
+observations received seven scripted reports. The [report comparison](../evaluation/recall_development/retention-reports.json)
+records report and baseline decision fingerprints and refusal reasons.
+Only the evaluator associates decisions with the control and fault arms.
+
+The fixed hypothesis describes continued retention in order after garbage
+collection with corresponding process growth. The checker requires both
+process readings and the intervening trace. It rejects gaps, disputed
+references and unsupported resolution claims even at maximum confidence.
+The continuous v2 rule checks timing, allocation and release counters,
+process identity and growth independently of the candidate. Only then does
+the unchanged proposal reach the generic Gate.
+
+| Report on the four fault windows | Generic Gate passes | Passes after review |
+| --- | ---: | ---: |
+| All three observations | 4 | 3 |
+| Omit earlier process reading | 4 | 0 |
+| Omit later process reading | 4 | 0 |
+| Omit trace | 0 | 0 |
+| Treat later reading as resolved counter-evidence | 4 | 0 |
+| Leave counter-evidence unresolved | 0 | 0 |
+| Declare report-level gap | 4 | 0 |
+
+All 28 normal-window proposals failed or were withheld. The first fault
+still missed the process growth requirement by 782,336 bytes. The three
+passes retained their exact Gate decisions. The 56 proposals reuse eight
+observations and cannot establish provider performance, independent recall
+or deployment attribution. No rollback is authorized by this replay.
+
+Reproduce with
+`python -m scripts.check_retention_reports artifacts/recall-dev/63387b2eda5343b6ae2b28da269047c0`
+on the capture host. Run `python -m pytest --no-cov tests/unit/test_resident_controls.py`
+for allocator controls at two allocation sizes. Only sustained growth passed.
+Two readings, release, rebound, plateau, hidden release and a missing
+allocation were withheld. These tests use recorded in-process spans and
+simulated process readings. The archive test requires the private capture.

@@ -675,6 +675,9 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-ao Compare [reservation report checks](docs/FC4H_READ_GROUPS.md#reservation-report-checks)
         on 21 scripted reports. Withhold incomplete and contradictory claims
         before the Gate. Preserve the original decision for complete support.
+      - [x] FC4h-ap Verify [retention report completeness](docs/FC4H_MEMORY_GATE.md#retention-report-completeness)
+        across four archived development pairs and controlled allocator timelines.
+        Preserve the missed fault and reject incomplete histories and counter claims.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

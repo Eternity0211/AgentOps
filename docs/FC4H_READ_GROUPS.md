@@ -974,3 +974,37 @@ for decision checks, ambiguous signal controls and private replay tests.
 The selector and proposal builder are deterministic. No model, runtime
 policy or recovery action was exercised. Reusing these three windows
 cannot establish independent recall or deployment attribution.
+
+## Inventory rejection controls
+
+FC4h-au used the same five reads, six checkout requests and four-second
+spacing on two new development windows. A setup checkout exhausted 100
+units of one unique SKU. The first window used that SKU throughout.
+The second alternated a fresh SKU and the depleted one. Both services
+retained their original image and configuration. A final checkout with
+the stocked SKU succeeded. Setup and final checks were outside scoring.
+
+| Window | Inventory responses | Linked error logs | Timeout spans | Selection |
+| --- | --- | ---: | ---: | --- |
+| Depleted | Six 409s | 6 | 0 | Human handoff |
+| Alternating | Three repetitions of 200 then 409 | 3 | 0 | Human handoff |
+
+Both windows had a positive reservation error metric. In each window
+the evaluator additionally proposed Redis timeout and continuous order
+memory retention using the respective three real references. The generic
+Gate resolved all references and passed all four proposals. The independent
+content checks withheld all four before the Gate in the reviewed path.
+These scripted challenges illustrate why reference validity alone cannot
+establish the cause. They were never executed as recovery requests.
+
+The [control report](../evaluation/recall_development/checkout-controls.json)
+records the capture hashes, status sequences, selection, reviewed dispositions
+and comparison decisions. Reproduce on the capture host with
+`python -m scripts.replay_checkout_controls artifacts/checkout-controls/0785d8eb91dc4bbb8721bb67ca92efb5`.
+Run `python -m pytest --no-cov tests/unit/test_checkout_controls.py` for
+schedule and result checks. The private test needs the original captures.
+For a new local run set `AGENTOPS_INTERVAL_FAULT=local-inventory-controls`
+for `python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k local_inventory_controls`.
+This creates simulator orders and consumes stock on isolated SKUs.
+The two windows are development controls and cannot measure provider
+performance or support an independent quality claim.

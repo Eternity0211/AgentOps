@@ -46,10 +46,12 @@ produced four candidates and seven handoffs. The selector consumes derived
 signals. The [common checkout captures](FC4H_READ_GROUPS.md#common-checkout-reads)
 now retain selected span attributes from the same five reads in each window.
 The [common Gate replay](FC4H_READ_GROUPS.md#common-checkout-gate-decisions)
-passed both supported candidates and handed off the baseline. Next, exercise
-the same five-read plan on fresh development controls that can mimic the
-faults, including inventory rejection and mixed outcomes. Retain failures
-and keep these controls out of subsequent independent confirmation.
+passed both supported candidates and handed off the baseline. The [fresh inventory controls](FC4H_READ_GROUPS.md#inventory-rejection-controls)
+both reached handoff. The generic Gate alone accepted all four deliberately
+unsupported claims. Preserve the independent content checks. Next, extend
+the shared acquisition plan to cover earlier checkout failures, starting
+with order HTTP 500 where no inventory span exists. Keep all development
+windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

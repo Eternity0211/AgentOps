@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+import re
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
 from typing import Any
@@ -129,7 +130,11 @@ class CommonTraceAdapter(CheckoutAdapter):
         return project(detail, key, nanos(self.start), nanos(self.end))
 
 
-async def capture(root: Path) -> list[int]:
+async def capture(root: Path, *, skus: tuple[str, ...] | None = None) -> list[int]:
+    if skus is None:
+        skus = ("interval-" + uuid4().hex[:12],) * 6
+    if len(skus) != 6 or any(not re.fullmatch("interval-[a-f0-9]{12}", sku) for sku in skus):
+        raise ValueError("six local checkout SKUs required")
     root.mkdir(parents=True)
     run = uuid4().hex
     wf = WorkflowRunId("wf-" + run)
@@ -190,9 +195,8 @@ async def capture(root: Path) -> list[int]:
     await read("order", ResidentAdapter())
     start = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=1)
     statuses = []
-    sku = "interval-" + uuid4().hex[:12]
     async with httpx.AsyncClient(timeout=10, trust_env=False) as client:
-        for i in range(6):
+        for i, sku in enumerate(skus):
             await asyncio.sleep(
                 max(0, (start + timedelta(seconds=4 * i) - datetime.now(UTC)).total_seconds())
             )

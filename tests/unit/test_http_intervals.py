@@ -511,3 +511,43 @@ async def test_local_common_checkout() -> None:
                     == 200
                 )
             print(service, "restored", flush=True)
+
+
+@pytest.mark.anyio
+@pytest.mark.skipif(
+    os.environ.get("AGENTOPS_INTERVAL_FAULT") != "local-inventory-controls",
+    reason="opt-in simulator orders",
+)
+async def test_local_inventory_controls() -> None:
+    from scripts.common_checkout import capture
+
+    assert not os.environ.get("DOCKER_HOST") and docker("context", "show") == "desktop-linux"
+    assert docker("compose", "-f", "compose.yaml", "port", "gateway", "8000") == "127.0.0.1:8080"
+    state = ROOT / faults.RUNTIME_DIRECTORY / faults.STATE_FILENAME
+    assert not state.exists()
+    labels = {s: baseline_container(s) for s in ("order", "inventory")}
+    base = ROOT / "artifacts/checkout-controls" / uuid4().hex
+    print(base, flush=True)
+    depleted, fresh = ("interval-" + uuid4().hex[:12] for _ in range(2))
+    with httpx.Client(timeout=10, trust_env=False) as client:
+
+        def send(sku: str, quantity: int) -> int:
+            return client.post(
+                "http://127.0.0.1:8080/v1/checkout",
+                json=dict(
+                    order_id="evaluation-" + uuid4().hex[:16],
+                    items=[dict(sku=sku, quantity=quantity)],
+                    amount_minor=500,
+                    currency="USD",
+                ),
+            ).status_code
+
+        assert send(depleted, 100) == 200
+        await asyncio.sleep(2)
+        assert await capture(base / "conflict", skus=(depleted,) * 6) == [502] * 6
+        assert not state.exists()
+        assert await capture(base / "mixed", skus=(fresh, depleted) * 3) == [200, 502] * 3
+        assert not state.exists() and all(
+            baseline_container(s) == label for s, label in labels.items()
+        )
+        assert send(fresh, 1) == 200

@@ -1,0 +1,159 @@
+{
+  "schema_version": "checkout-controls/1.0.0",
+  "windows": {
+    "conflict": {
+      "capture": {
+        "checkouts": 6,
+        "choice": "handoff",
+        "continuous": false,
+        "end": "2026-12-28T10:44:19+00:00",
+        "error_logs": 6,
+        "errors": 6,
+        "hashes": {
+          "audit.jsonl": "4a653843df822f5b9d8151b694401ebc1ef6aed08e0a9e92a8c12c172e800a16",
+          "evidence-records-1.json": "c29a10881104e0b7f828aa1f235610a16aecfef824c4efbaf8c4de6f2da62f75",
+          "evidence-records-2.json": "3e5306250191f7b88a944231bc2c23d09845f8a4fe5895a3df21393b66e8dace",
+          "evidence-records-3.json": "058cf39961cd6ccbba0c05434f3d0b4015c1e7f88f714fff2098c6175d2a6d62",
+          "evidence-records-4.json": "c5cc6126f18654f294255ffd5e5a2331777b3deab5f744461a57320061a1fb65",
+          "evidence-records.json": "87926c62746036b6e749cc90e7289145f353fa8ec10457f363ceaf9acd8de8a1"
+        },
+        "linked": 6,
+        "memory_points": 0,
+        "reservation_error_metric": true,
+        "retained_growth": 0,
+        "rss_change": 790528,
+        "start": "2026-12-28T10:43:58+00:00",
+        "timeouts": 0
+      },
+      "challenges": {
+        "continuous-retention": {
+          "generic_gate": {
+            "at": "2026-12-28T10:44:49.970997+00:00",
+            "decision_sha256": "4016e554475a10682d930415a9815e1df2963c5a6e04d5c80193609e12fcaf80",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "reviewed": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": "d1144b04ed30e236b00066682067a5b148762e96656b3da8e2be4be215d07b4c",
+            "reason": "insufficient_or_competing_signals",
+            "report_sha256": "22c5cf368c599c5bfbc6f01f4f9b107f30d9bc7463c964e7c1f9fe13bc787b5f"
+          }
+        },
+        "redis-timeout": {
+          "generic_gate": {
+            "at": "2026-12-28T10:44:49.970997+00:00",
+            "decision_sha256": "0fb60d2211f636830d840c6995afc7643a58879d639ecca122971c37a56f3ea5",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "reviewed": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": "c6a43fc86211477a931b131b4bc7621ca16f3a5d0babeeb2e3841ffc7755b1a0",
+            "reason": "insufficient_or_competing_signals",
+            "report_sha256": "22c5cf368c599c5bfbc6f01f4f9b107f30d9bc7463c964e7c1f9fe13bc787b5f"
+          }
+        }
+      },
+      "inventory_statuses": [
+        409,
+        409,
+        409,
+        409,
+        409,
+        409
+      ],
+      "selection": {
+        "choice": "handoff",
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_supported_hypothesis",
+          "report_sha256": "b063b8b9fbda06b0ded37f6337ef9ebde22cc8a0182be56a49d1c6c362b99573"
+        }
+      }
+    },
+    "mixed": {
+      "capture": {
+        "checkouts": 6,
+        "choice": "handoff",
+        "continuous": false,
+        "end": "2026-12-28T10:45:12+00:00",
+        "error_logs": 3,
+        "errors": 3,
+        "hashes": {
+          "audit.jsonl": "6754b6dacf4f304f54409e0673cd7c2adeeccae983721ebc66dfea81a54def24",
+          "evidence-records-1.json": "4365730a38b13b87c51e3bdfc23a8bc6e52c248b6ab14cfc30b2985bbbde113e",
+          "evidence-records-2.json": "d88e4ae0986d5aaaba566fe9697570a5a908203b0c2cda0aa651f94ccf7fec8e",
+          "evidence-records-3.json": "8d1a9369b241d4b1030008443b2034bc464f62a72dac5c1dcc97f383b755940b",
+          "evidence-records-4.json": "bc27df4551fa302a53e8ef46cf5d4e52a6950664b6026918f0d1820a3fe1b0b3",
+          "evidence-records.json": "2611848f95858c9f80ec69923eed12365228c59779a315a90fd6d6b12c57fefe"
+        },
+        "linked": 3,
+        "memory_points": 0,
+        "reservation_error_metric": true,
+        "retained_growth": 0,
+        "rss_change": 1818624,
+        "start": "2026-12-28T10:44:51+00:00",
+        "timeouts": 0
+      },
+      "challenges": {
+        "continuous-retention": {
+          "generic_gate": {
+            "at": "2026-12-28T10:45:42.773647+00:00",
+            "decision_sha256": "74f28ee626103595b00fc0b2f907b7b6b85f47cc7c4e91b0faa361f9c6bb6e03",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "reviewed": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": "3cca335ab4d418095d29cb1fa49a49d7b79f31e66ccdb2c17ada5729a3201b18",
+            "reason": "insufficient_or_competing_signals",
+            "report_sha256": "a801fba17998ba718943a46788147003683ff1467df86ded20278c66679130fa"
+          }
+        },
+        "redis-timeout": {
+          "generic_gate": {
+            "at": "2026-12-28T10:45:42.773647+00:00",
+            "decision_sha256": "1477174a677abc8f4efb4e19aeac8f1c92341b4f281af6c9554ae926e81cabb9",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "reviewed": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": "14a724b5e9dfd98145669f2afbec9b3905b8cc00aecdde13929c793aa3b5842b",
+            "reason": "insufficient_or_competing_signals",
+            "report_sha256": "a801fba17998ba718943a46788147003683ff1467df86ded20278c66679130fa"
+          }
+        }
+      },
+      "inventory_statuses": [
+        200,
+        409,
+        200,
+        409,
+        200,
+        409
+      ],
+      "selection": {
+        "choice": "handoff",
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_supported_hypothesis",
+          "report_sha256": "25c838572ef8c86fe34c2abf44fc4285f36890a0407e996916432e5e9a4e8c95"
+        }
+      }
+    }
+  }
+}

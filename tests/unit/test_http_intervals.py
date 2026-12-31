@@ -462,7 +462,7 @@ async def test_local_reservation() -> None:
 @pytest.mark.anyio
 @pytest.mark.skipif(
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    not in ("local-common-checkout", "local-order-errors", "local-downstream"),
+    not in ("local-payment", "local-common-checkout", "local-order-errors", "local-downstream"),
     reason="opt-in Compose simulator mutation",
 )
 async def test_local_common_checkout() -> None:
@@ -472,17 +472,20 @@ async def test_local_common_checkout() -> None:
     assert docker("compose", "-f", "compose.yaml", "port", "gateway", "8000") == "127.0.0.1:8080"
     state = ROOT / faults.RUNTIME_DIRECTORY / faults.STATE_FILENAME
     assert not state.exists()
-    labels = {s: baseline_container(s) for s in ("order", "inventory")}
+    labels = {s: baseline_container(s) for s in ("order", "inventory", "payment")}
     base = ROOT / "artifacts/common-checkout" / uuid4().hex
     env = dict(os.environ)
     print(base, flush=True)
     mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    extended = mode in ("local-order-errors", "local-downstream")
-    assert await capture(base / "baseline", extended=extended) == [200] * 6
+    payment = mode == "local-payment"
+    extended = payment or mode in ("local-order-errors", "local-downstream")
+    assert await capture(base / "baseline", extended=extended, payment=payment) == [200] * 6
     scenarios: tuple[tuple[faults.ScenarioName, str, int], ...] = (
         ("redis-timeout", "inventory", 502),
         ("memory-leak", "order", 200),
     )
+    if payment:
+        scenarios = (("bad-configuration", "payment", 502), ("downstream-latency", "payment", 502))
     if mode == "local-order-errors":
         scenarios = (("http-500", "order", 502),)
     for scenario, service, status in scenarios:
@@ -491,7 +494,9 @@ async def test_local_common_checkout() -> None:
         try:
             assert faults.inject(scenario, root=ROOT, environment=env, run_id=run_id) == 0
             wait_target(service, env)
-            statuses = await capture(base / service, extended=extended)
+            statuses = await capture(
+                base / (scenario if payment else service), extended=extended, payment=payment
+            )
             print(service, statuses, flush=True)
             assert statuses == [status] * 6
         finally:

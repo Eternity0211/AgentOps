@@ -1070,3 +1070,35 @@ private captures, verify the published bytes from the repository root.
 ```text
 python -m scripts.seven_read_routing artifacts/common-checkout/cd440602d4714e958d618024ff74b4c8 artifacts/checkout-controls/69a5654eb8fa4788b6267d0b44e2ab75 artifacts/common-checkout/517660a0bf734894a2c37fa7b8bfc078
 ```
+
+## Payment observations
+
+[Payment replay](../evaluation/recall_development/payment-observations.json)
+uses three new local windows with the same seven reads. Projection 2.2
+adds payment timing and an explicit client transport error flag. All
+three windows allow two extra seconds after the last gateway response
+for pending spans. The older projections still reject late payment edges.
+
+| Development window | Gateway | Payment server | Order 502 logs |
+| --- | --- | --- | --- |
+| Baseline | 6 × 200 | 6 × 200 | 0 |
+| Configuration injection | 6 × 502 | 6 × 503 | 6 |
+| Latency injection | 6 × 502 | 6 × 200 after client error | 6 |
+
+Each failure log matched the order trace, span, endpoint and interval.
+Payment completed 991.6–999.9 ms after the client span ended in the delay
+window. A Redis error series with zero increase contributes no new errors.
+A nonzero error increase, error log or mixed trace signatures prevents a
+uniform observation. The observer consumes evidence only. Window names
+belong to the evaluator. All three reports require human review before
+any candidate is proposed. A 503 cannot identify a configuration cause,
+and a late server response cannot establish successful checkout or safe
+retry. No Gate approval, recovery action or independent score follows.
+
+The opt-in local common checkout test used `AGENTOPS_INTERVAL_FAULT=local-payment`.
+Both injections were cleaned up and a fresh checkout succeeded after each.
+Replay the retained private records with the following command.
+
+```text
+python -m scripts.payment_observations artifacts/common-checkout/d6db5a34292e402785849a14ade60151
+```

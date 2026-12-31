@@ -47,8 +47,8 @@ def attributes(span: Row) -> Row:
     return values
 
 
-def project(detail: Row, key: str, start: int, end: int) -> Row:
-    path = chain(detail, key, start, end, allow_transport=True)
+def project(detail: Row, key: str, start: int, end: int, *, payment: bool = False) -> Row:
+    path = chain(detail, key, start, end, allow_transport=True, allow_late_payment=payment)
     selected = {}
     for batch in detail["batches"]:
         service = next(
@@ -135,13 +135,22 @@ class LinkedHTTP(IntervalAdapter):
     linked = True
 
 
-def checkout_path(detail: Row, key: str, start: int, end: int) -> Row:
-    path = chain(detail, key, start, end, allow_transport=True)
+def checkout_path(detail: Row, key: str, start: int, end: int, *, payment: bool = False) -> Row:
+    path = chain(detail, key, start, end, allow_transport=True, allow_late_payment=payment)
     spans = [
         s for batch in detail["batches"] for scope in batch["scopeSpans"] for s in scope["spans"]
     ]
     if "inventory" in path:
-        row = project(detail, key, start, end)
+        row = project(detail, key, start, end, payment=payment)
+        if payment and "payment" in path:
+            client = next(s for s in spans if s["name"] == "POST payment")
+            server = next(s for s in spans if s["name"] == "POST /v1/authorizations")
+            row.update(
+                payment_start=int(server["startTimeUnixNano"]),
+                payment_end=int(server["endTimeUnixNano"]),
+                client_end=int(client["endTimeUnixNano"]),
+                transport="http.response.status_code" not in attributes(client),
+            )
         order = next(s for s in spans if s["name"] == "POST /v1/orders")
         return dict(
             **row,
@@ -171,9 +180,22 @@ class ExtendedTraceAdapter(CheckoutAdapter):
         return checkout_path(detail, key, nanos(self.start), nanos(self.end))
 
 
+class PaymentTraceAdapter(CheckoutAdapter):
+    policy = "checkout-attributes/2.2.0"
+
+    def observation(self, detail: Row, key: str) -> Row:
+        return checkout_path(detail, key, nanos(self.start), nanos(self.end), payment=True)
+
+
 async def capture(
-    root: Path, *, extended: bool = False, skus: tuple[str, ...] | None = None
+    root: Path,
+    *,
+    extended: bool = False,
+    payment: bool = False,
+    skus: tuple[str, ...] | None = None,
 ) -> list[int]:
+    if payment and not extended:
+        raise ValueError("payment requires seven reads")
     if skus is None:
         skus = ("interval-" + uuid4().hex[:12],) * 6
     if len(skus) != 6 or any(not re.fullmatch("interval-[a-f0-9]{12}", sku) for sku in skus):
@@ -253,6 +275,8 @@ async def capture(
                 ),
             )
             statuses.append(response.status_code)
+    if payment:
+        await asyncio.sleep(2)
     end = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=1)
     await asyncio.sleep(1.1)
     await read("order", ResidentAdapter())
@@ -262,7 +286,8 @@ async def capture(
     if extended:
         await read("order", LinkedHTTP("query_metrics", start, end + timedelta(seconds=20)))
         await read("order", LinkedHTTP("query_logs", start, end))
-        await read("gateway", ExtendedTraceAdapter("query_traces", start, end))
+        adapter = PaymentTraceAdapter if payment else ExtendedTraceAdapter
+        await read("gateway", adapter("query_traces", start, end))
     else:
         await read("gateway", CommonTraceAdapter("query_traces", start, end))
     return statuses

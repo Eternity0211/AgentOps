@@ -1,0 +1,164 @@
+{
+  "schema_version": "payment-observations/1.0.0",
+  "windows": {
+    "bad-configuration": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "missing_independent_payment_evidence",
+        "report_sha256": "fef79a6d9c0b967ea3626cc9fc115326352f1b7564d322f05e25ac0e1ad5ba10"
+      },
+      "gateway": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "hashes": {
+        "audit.jsonl": "3067eaa4d04e5687fbaa78fa23e9399493b9c4232c4e0d07ed22ca196f783eef",
+        "evidence-records-1.json": "cc300622db6dc841d7b2490a47d721015fd8461d1cf6b3d6496cd4b6a55e9b1d",
+        "evidence-records-2.json": "b24cd0438f6d8c792f0854ae418126ab6aa1d3743037ba7598a4c1e006ba59cc",
+        "evidence-records-3.json": "d4118df461d2a72c53c316be497da2df020c19413755901b1e4c59ef23abb7a6",
+        "evidence-records-4.json": "1cf5b4cde47f3d052674eec9b6c925717f4d6f7661fb26df7a7c10d47a944f7a",
+        "evidence-records-5.json": "9b711351bbeed5a390519ce33baa3b7a7fd2d85285120d242b50ee1cca5080d7",
+        "evidence-records-6.json": "6a5a84a37091394b5f6f2e7424e9c6c053e49ae355105031c6de17049722b850",
+        "evidence-records.json": "5a3d5b7f65a0327ab076d5cafb530fe2e073466e1af423e7f409e85756ced5ac"
+      },
+      "observation": "payment_http_503",
+      "order_error_logs": 6,
+      "payment": [
+        503,
+        503,
+        503,
+        503,
+        503,
+        503
+      ],
+      "server_duration_ns": [
+        1698493,
+        1462173,
+        894847,
+        1493241,
+        793097,
+        890889
+      ],
+      "server_minus_client_end_ns": [
+        -10255901,
+        -3316578,
+        -3912596,
+        -3015851,
+        -2570337,
+        -1706749
+      ]
+    },
+    "baseline": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "missing_independent_payment_evidence",
+        "report_sha256": "d84c542983faff533e572fef711b25f82a2dbdde9ee271f5d6730ba45748ed79"
+      },
+      "gateway": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "hashes": {
+        "audit.jsonl": "d6b75580961ca0f84cb8aee09e7b215971fb81d70772c4942720b9013c497761",
+        "evidence-records-1.json": "6d032c943321e2ae7ebc06dd2b4c1890394d22ecd1a7916cd108db990cfcf36a",
+        "evidence-records-2.json": "dc92e864de7be97f569844f26575be4a3516c82b9b229c0399222e94072144e3",
+        "evidence-records-3.json": "01a8a93b7d772e5ce00025ef8f90916249f28b6f9b2abaa0849d60122d98fb2a",
+        "evidence-records-4.json": "2cf9ba8e7b960bfca1041ff57633b04de2dcb5099cd32e93bc150bd9281aa74b",
+        "evidence-records-5.json": "d6730e37122a53ed50fae93e4efc6be3829f8d979f3bf9574db4a8a70c293a87",
+        "evidence-records-6.json": "9bfbb075f3941da92fade8c5912d2ae47b78a2ee0cef62bf232ec4f553760643",
+        "evidence-records.json": "77450be7095b43e0041aed38c9ce7b37ca2686963132e853676b1d77422c92c3"
+      },
+      "observation": "all_http_200",
+      "order_error_logs": 0,
+      "payment": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "server_duration_ns": [
+        1536341,
+        1957044,
+        1224200,
+        1000884,
+        845374,
+        1515107
+      ],
+      "server_minus_client_end_ns": [
+        -2015644,
+        -2187474,
+        -1632470,
+        -1591984,
+        -1929253,
+        -2514077
+      ]
+    },
+    "downstream-latency": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "missing_independent_payment_evidence",
+        "report_sha256": "90a465b7662fd045bbd96ff5a3fe3a0b20092de93b4250be3463177b485e1e49"
+      },
+      "gateway": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "hashes": {
+        "audit.jsonl": "887558f00ce3df5d7a6f176dbda41dc27a5866b39e5e8e3af7dc6405c87e3210",
+        "evidence-records-1.json": "6f381da42b686f7d24b52923eb0a7250e50e85e962fb1a08c1457298538a7a9d",
+        "evidence-records-2.json": "32dcf414c71b4631cba4628c9a2385df77cb7637a3415c72e46e3412240bfa69",
+        "evidence-records-3.json": "f2d16ceda2aafb43c9fd2485be81e3e7119a2be85425d70ecf8b210641d3a6af",
+        "evidence-records-4.json": "624420e1d29a7b2d95fba1e9be6d01338adcd2ba40ab92a284e2a157a5b5ac3d",
+        "evidence-records-5.json": "02b853aaaa44ed49b5e9320fb2e32e39faaf9a10fdc3b20f7e350006c4f0dcb0",
+        "evidence-records-6.json": "d5440e4987e426f63df5b716801810d9b0a0bb16db7785c6c0e8277a4288e00e",
+        "evidence-records.json": "ebf321c1996ab44a292f541e9dba32f702b8ce187abca5cad9aebb760e8f2f69"
+      },
+      "observation": "payment_completed_after_client_error",
+      "order_error_logs": 6,
+      "payment": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "server_duration_ns": [
+        3002697578,
+        3001884212,
+        3002093120,
+        3002554329,
+        3002061009,
+        3001770278
+      ],
+      "server_minus_client_end_ns": [
+        991639644,
+        997926045,
+        998964991,
+        999857887,
+        998068476,
+        999508344
+      ]
+    }
+  }
+}

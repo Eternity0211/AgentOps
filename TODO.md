@@ -698,6 +698,9 @@ measurement shows no need; closing it does not mean implementing it.
         cleanup. Reject incomplete traces and retain the deployment evidence gap.
       - [x] FC4h-aw Verify [seven-read routing](docs/FC4H_READ_GROUPS.md#seven-read-routing)
         across early and downstream failures and four control windows.
+      - [x] FC4h-ax Verify [payment observations](docs/FC4H_READ_GROUPS.md#payment-observations)
+        across baseline, payment 503 and late payment completion with
+        matched order logs and no unsupported causal claim.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

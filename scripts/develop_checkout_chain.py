@@ -49,7 +49,13 @@ def identifier(raw: str, size: int) -> bytes:
 
 
 def chain(
-    detail: Row, trace_id: str, start: int, end: int, *, allow_transport: bool = False
+    detail: Row,
+    trace_id: str,
+    start: int,
+    end: int,
+    *,
+    allow_transport: bool = False,
+    allow_late_payment: bool = False,
 ) -> dict[str, int]:
     """Require a single unambiguous synchronous HTTP path per checkout."""
     spans = {}
@@ -81,7 +87,10 @@ def chain(
                 transport = (
                     allow_transport
                     and client
-                    and target in ("order", "inventory")
+                    and (
+                        target in ("order", "inventory")
+                        or (allow_late_payment and target == "payment")
+                    )
                     and "http.response.status_code" not in fields
                     and fields.get("error.type") == {"stringValue": "transport"}
                     and span.get("status", {}).get("code") == "STATUS_CODE_ERROR"
@@ -124,7 +133,13 @@ def chain(
         if not client or not child or child[4] is None:
             raise ValueError("missing checkout edge")
         if client[4] is None:
-            if servers[source][4] != 502 or child[4] < 500:
+            late = (
+                allow_late_payment
+                and target == "payment"
+                and child[4] == 200
+                and child[3] > client[3]
+            )
+            if servers[source][4] != 502 or (not late if target == "payment" else child[4] < 500):
                 raise ValueError("inconsistent transport failure")
         elif client[4] != child[4]:
             raise ValueError("missing or contradictory dependency")

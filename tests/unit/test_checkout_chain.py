@@ -324,3 +324,51 @@ async def test_early_private() -> None:
     if not base.exists():
         pytest.skip("private checkout archive unavailable")
     assert await replay_early(base) == json.loads(OUTPUT.read_bytes())
+
+
+def test_late_payment_requires_explicit_transport_failure() -> None:
+    raw = detail(status=502)
+    end = nanos(END)
+    for i, service in ((4, "order"), (5, "payment")):
+        fields = {"http.route": dict(stringValue="/v1/authorizations")}
+        if i == 4:
+            fields.update(
+                {
+                    "server.address": dict(stringValue="payment"),
+                    "error.type": dict(stringValue="transport"),
+                }
+            )
+        else:
+            fields["http.response.status_code"] = dict(intValue="200")
+        span: dict[str, Any] = dict(
+            traceId=encoded(1, 16),
+            spanId=encoded(i),
+            parentSpanId=encoded(i - 1),
+            name="POST payment" if i == 4 else "POST /v1/authorizations",
+            kind="SPAN_KIND_CLIENT" if i == 4 else "SPAN_KIND_SERVER",
+            attributes=[dict(key=k, value=v) for k, v in fields.items()],
+            startTimeUnixNano=str(nanos(START) + i),
+            endTimeUnixNano=str(end - 8 if i == 4 else end - 1),
+        )
+        if i == 4:
+            span["status"] = dict(code="STATUS_CODE_ERROR")
+        raw["batches"].append(
+            dict(
+                resource=dict(
+                    attributes=[
+                        dict(
+                            key="service.name",
+                            value=dict(stringValue="agentops-simulator-" + service),
+                        )
+                    ]
+                ),
+                scopeSpans=[dict(spans=[span])],
+            )
+        )
+    args = (raw, f"{1:032x}", nanos(START), end)
+    with pytest.raises(ValueError):
+        chain(*args, allow_transport=True)
+    assert chain(*args, allow_transport=True, allow_late_payment=True)["payment"] == 200
+    span["endTimeUnixNano"] = str(end - 8)
+    with pytest.raises(ValueError, match="inconsistent transport"):
+        chain(*args, allow_transport=True, allow_late_payment=True)

@@ -47,6 +47,8 @@ def order_consistent(
     left: int,
     right: int,
     metric_end: int,
+    *,
+    payment: bool = False,
 ) -> bool:
     if len(traces) != 6 or len({t["trace_id"] for t in traces}) != 6:
         return False
@@ -56,7 +58,12 @@ def order_consistent(
             return False
         if t["http"] == dict(gateway=200, order=200, inventory=200, payment=200):
             continue
-        if t["http"] not in (
+        if payment:
+            if t["http"] not in [
+                dict(gateway=502, order=502, inventory=200, payment=status) for status in (503, 200)
+            ]:
+                return False
+        elif t["http"] not in (
             dict(gateway=502, order=502, inventory=503),
             dict(gateway=502, order=502, inventory=409),
         ):

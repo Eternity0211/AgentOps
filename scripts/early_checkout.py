@@ -18,7 +18,6 @@ from agentops_incident_commander.workflows.diagnosis import (
     DiagnosisReport,
     RootCauseCandidate,
 )
-from scripts.common_checkout import ExtendedTraceAdapter
 from scripts.common_checkout_gate import result
 from scripts.replay_checkout_gate import decide
 from scripts.verify_common_checkout import PLAN, PUBLIC, restore, verified_rows
@@ -28,7 +27,7 @@ EXTENDED = (
     *PLAN[:4],
     ("order", "metrics", "linked-http-errors/1.0.0"),
     ("order", "logs", "linked-http-errors/1.0.0"),
-    ("gateway", "traces", ExtendedTraceAdapter.policy),
+    ("gateway", "traces", "checkout-attributes/2.0.0"),
 )
 Row = dict[str, Any]
 
@@ -61,8 +60,10 @@ def linked(
     return True
 
 
-async def evaluate(store: ExperimentEvidence) -> Row:
-    before, after, dependencies, operations, metrics, logs, traces = verified_rows(store, EXTENDED)
+async def evaluate(
+    store: ExperimentEvidence, *, plan: tuple[tuple[str, str, str], ...] = EXTENDED
+) -> Row:
+    before, after, dependencies, operations, metrics, logs, traces = verified_rows(store, plan)
     first, last, dependency, operation, metric, log, trace = store.records.values()
     start, end = trace.observed_from, trace.observed_to
     if not (

@@ -1043,3 +1043,30 @@ fault on local Docker Desktop, set `AGENTOPS_INTERVAL_FAULT=local-order-errors`
 for `python -m pytest --no-cov -s tests/unit/test_http_intervals.py -k local_common_checkout`.
 Run `python -m pytest --no-cov tests/unit/test_checkout_chain.py tests/unit/test_http_intervals.py`
 for linkage and refusal tests with opt-in mutation disabled.
+
+## Seven-read routing
+
+[Development replay](../evaluation/recall_development/seven-read-routing.json)
+covers seven fresh windows of six checkouts each. Every window uses two
+order process snapshots, inventory and order HTTP metrics and error logs,
+and checkout traces. Trace projection 2.1 records the order span and start
+time on downstream paths. Each order failure must match a log by trace,
+span, route, status and time, with matching metric coverage. Archived
+early failures retain the 2.0 replay contract.
+
+The router receives evidence only. The Gate returned candidates for
+Redis timeout (inventory 503, order 502), continuous retention (HTTP 200)
+and order HTTP 500 before inventory. Both healthy windows, inventory
+conflict (six 409s) and mixed inventory outcomes (three 409s and three
+200s) went to human handoff. Gateway 502 alone cannot distinguish these
+failure paths. These are repeated simulator observations for development.
+They provide no independent recall estimate or recovery authorization.
+
+The local interval tests used AGENTOPS_INTERVAL_FAULT values
+`local-downstream` for the common and inventory control captures and
+`local-order-errors` for the second baseline and early failure. With those
+private captures, verify the published bytes from the repository root.
+
+```text
+python -m scripts.seven_read_routing artifacts/common-checkout/cd440602d4714e958d618024ff74b4c8 artifacts/checkout-controls/69a5654eb8fa4788b6267d0b44e2ab75 artifacts/common-checkout/517660a0bf734894a2c37fa7b8bfc078
+```

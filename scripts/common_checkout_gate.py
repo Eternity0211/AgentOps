@@ -28,7 +28,7 @@ Row = dict[str, Any]
 
 
 def support(store: ExperimentEvidence, mechanism: str) -> tuple[str, ...]:
-    before, after, metric, log, trace = (key.value for key in store.records)
+    before, after, metric, log, *_, trace = (key.value for key in store.records)
     if mechanism == REDIS.mechanism:
         return metric, log, trace
     if mechanism == MEMORY.mechanism:
@@ -108,7 +108,7 @@ async def review(store: ExperimentEvidence, raw: bytes, at: datetime) -> Row:
     mechanism = proposed.hypothesis.mechanism
     if report.incident_id != store.incident.value:
         return result(store, "foreign_incident", report)
-    if len(store.records) != 5 or any(e.collected_at > at for e in store.records.values()):
+    if len(store.records) not in (5, 7) or any(e.collected_at > at for e in store.records.values()):
         return result(store, "incomplete_capture", report)
     if proposed.report_gaps or proposed.missing_evidence or proposed.counter_evidence_ids:
         return result(store, "unresolved_evidence", report)

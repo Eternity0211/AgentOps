@@ -1,0 +1,352 @@
+{
+  "schema_version": "seven-read-routing/1.0.0",
+  "windows": {
+    "baseline": {
+      "choice": "handoff",
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_supported_hypothesis",
+        "report_sha256": "88869ebb8960e30fbea4f490d1205d43e20d42a2f6d1971aac203e1729da8920"
+      },
+      "gateway": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "hashes": {
+        "audit.jsonl": "4718a93a9422f8c095286261a48118d7142087832f95146d47802dd6773b6850",
+        "evidence-records-1.json": "d9552a3c84f3a99e2459685d29af2dacfdcb2ec50a338e5772674f6618c84a53",
+        "evidence-records-2.json": "a946233cefb805ba53c778786466c3f2bfa29db838af78bd4a2c7b0a2cd256d5",
+        "evidence-records-3.json": "0be74195eed91586a500cdbdb3871b548eea8ecd73fcf5abb163dafb7615d090",
+        "evidence-records-4.json": "63aef86dfb3978bb53a43297e52c00d4ffa2a30d6c129f34dd5e699967de93bb",
+        "evidence-records-5.json": "7c666cb09fb32a16a70f18bf6445bdf50f25b775f57e6644ce95d61fd5fa8e4c",
+        "evidence-records-6.json": "cc5578cc7c3c5bd7821ff6f489423541166a3bec737686f26273e7d7185af5d7",
+        "evidence-records.json": "ac31d9b75ec2470ed4a267caec7ebac334433f88195cf3aa8023c05f5ccf7d5f"
+      },
+      "inventory": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "memory_samples": 0,
+      "order": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "order_error_logs": 0,
+      "timeout_spans": 0
+    },
+    "conflict": {
+      "choice": "handoff",
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_supported_hypothesis",
+        "report_sha256": "0327e0742a305a0ddc7f9827e0f11ada05f8f802b5f1c7b0e670d164797ca644"
+      },
+      "gateway": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "hashes": {
+        "audit.jsonl": "892f070af3c7bb98fdb54b4cdb410af43cedc788dff40e7bc53d5d0cab596d54",
+        "evidence-records-1.json": "3f4311a80a9fc2371ef83adbb44714195aefa589e083e73b6148a344846939fd",
+        "evidence-records-2.json": "7dcf164dc6bdfbdcede966ab6a343ba7675e873c06ae52c34bd8589f739a2654",
+        "evidence-records-3.json": "b46eab5be80e79e7f257187520c1ef9239f38d0fa96ed3320e82e6a69cb3e9cc",
+        "evidence-records-4.json": "5114bcc18f819df1d36930d1b9ba58b7ebb1164d1acc57bfd05c0d643ecb1a46",
+        "evidence-records-5.json": "1e332caeec567b05b59de5caa39515945710eca5ff2827cfdefb02a6b5322cf9",
+        "evidence-records-6.json": "d03588bec9424b3ec03c35c8669f3d9e3cb329c58e8db086600512be66856931",
+        "evidence-records.json": "6a4cb00c271c0733a078f7e86523c59b6c8872288faf93841a23894d9bf76b49"
+      },
+      "inventory": [
+        409,
+        409,
+        409,
+        409,
+        409,
+        409
+      ],
+      "memory_samples": 0,
+      "order": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "order_error_logs": 6,
+      "timeout_spans": 0
+    },
+    "early": {
+      "choice": "order-http-500",
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-31T06:49:44.947436+00:00",
+          "decision_sha256": "465b7adf69af913212d8b4ebec0d5982358ced18a1b8968f9067adc2b35d51e3",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "48c7dfb97aa4dca565ffc510cc6a3f1606f66209849c3fe993725c8920e97b86",
+        "reason": "",
+        "report_sha256": "48c7dfb97aa4dca565ffc510cc6a3f1606f66209849c3fe993725c8920e97b86"
+      },
+      "gateway": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "hashes": {
+        "audit.jsonl": "6c8bed4708822137981503e6647c19dac818c7fba46d8f74513ecb3c7ad4d126",
+        "evidence-records-1.json": "991de073575f36e72f9413a4d8f1a3b62e3dfdb4df6f9e7f2451abc1aa33fcab",
+        "evidence-records-2.json": "28f1c8a72d6c7802ca6ba7a1b9961e0aaf869401d2cdc5c6a029485ab1c57ed7",
+        "evidence-records-3.json": "3a86a928e23cc7a56579d177586384478205cb8d19d3ea96c912b2c178902a1b",
+        "evidence-records-4.json": "9a9744c476d8ca861abda7eb8a83b000a9e968f374c86fc8fa15882bc850c65a",
+        "evidence-records-5.json": "82ac6e90e195e3f9895c289bf8268fccb1c53db256cde0a99063f388cee189bd",
+        "evidence-records-6.json": "f9626e270ce408ec159afb32e0ea169a4c53bf4845bf477b40b098aa15a7b3c9",
+        "evidence-records.json": "df86bd506040dd7e2a8a2aebb07f0b9b425f131b38ca6cf829cb970d85b3ab82"
+      },
+      "inventory": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "memory_samples": 0,
+      "order": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "order_error_logs": 6,
+      "timeout_spans": 0
+    },
+    "memory": {
+      "choice": "continuous-retention",
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-31T06:45:37.937879+00:00",
+          "decision_sha256": "2574053c0b349c212cdbd88e3e076b73149cf2a05009ddfdc506d73283a94583",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "c2c896cdc3cf8910d19f1f79e8acebfd367aa1e9f05e487a7f3840d24a9cfb5e",
+        "reason": "",
+        "report_sha256": "c2c896cdc3cf8910d19f1f79e8acebfd367aa1e9f05e487a7f3840d24a9cfb5e"
+      },
+      "gateway": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "hashes": {
+        "audit.jsonl": "7f6a9d6ddfada97b2092912ac6be1c919a498dc2a596106813adc929ceea48d9",
+        "evidence-records-1.json": "d03b45a5f56a21ef263fbe19a7a83c7e1e033e3f4e41fed8c6c89451e90c4409",
+        "evidence-records-2.json": "259392edc58c49a5f1d1c62260aff6673e8233cc17c9bfe72603b5bf99e3acca",
+        "evidence-records-3.json": "8da5997b9eb10f74476759ab5e20e1dc63f6d92d00002928a904db552c4c1fbb",
+        "evidence-records-4.json": "481119c2936473cd375763359163ed5e77012c5557088d88d977400b6dba6ede",
+        "evidence-records-5.json": "a9602eb6950e97f0533bea9a06f97c1759fef8833e3cc013ec844e43c333191c",
+        "evidence-records-6.json": "d242875beb94ec46bc222406ae7e47164be03dc9b0ab89e594e71989ec8b8530",
+        "evidence-records.json": "5a4c5b42688d9ff6496d83a14251d497abcea00650d0356a324f27b7e7049283"
+      },
+      "inventory": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "memory_samples": 6,
+      "order": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "order_error_logs": 0,
+      "timeout_spans": 0
+    },
+    "mixed": {
+      "choice": "handoff",
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_supported_hypothesis",
+        "report_sha256": "bc276ab22a42abe3b42fe77e79dfb1403d3a606ab1ba658f635900a8eca01046"
+      },
+      "gateway": [
+        200,
+        502,
+        200,
+        502,
+        200,
+        502
+      ],
+      "hashes": {
+        "audit.jsonl": "ea400a1d394f8cdc6a248ea53bd06f03555b9e5e9d8386d248b7e8d3910e5c94",
+        "evidence-records-1.json": "b6f087b75f6c7117547a57375e11350a721187bb62265faf40a4e59a06082cf3",
+        "evidence-records-2.json": "525322d973f7c7962c8bbba87d0c5538b0021b7926f4fc1d42f1fc061251d352",
+        "evidence-records-3.json": "097158325a92ea76ee09e91e4d90b09e1c32347670aeff4e776324e017cb1210",
+        "evidence-records-4.json": "f16163d17d6597de548b3255738cc599aac1d219a1b89caf28a3984b2a9f66af",
+        "evidence-records-5.json": "5ba79b1ce16ab21418e5ad4c684279ca4daf89cea6adddbd1bc8486cc21c4b63",
+        "evidence-records-6.json": "e84f218b21f6f1e071b860a2c6c344b89d6e03ecae9a108584a79d028e612dea",
+        "evidence-records.json": "99fc952b0e390fcfc4079499697cdf8a88d740c9418a1dc97735c127389b2707"
+      },
+      "inventory": [
+        200,
+        409,
+        200,
+        409,
+        200,
+        409
+      ],
+      "memory_samples": 0,
+      "order": [
+        200,
+        502,
+        200,
+        502,
+        200,
+        502
+      ],
+      "order_error_logs": 3,
+      "timeout_spans": 0
+    },
+    "redis": {
+      "choice": "redis-timeout",
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-31T06:44:29.846960+00:00",
+          "decision_sha256": "d20bf6b37004217bd6768bd8f95764888920a6816684cbcc5a7359dfa6ed9de1",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "e48e426925b6495e23b64fb7ea298b6ade8cd79715668c39aca4f2d04179d011",
+        "reason": "",
+        "report_sha256": "e48e426925b6495e23b64fb7ea298b6ade8cd79715668c39aca4f2d04179d011"
+      },
+      "gateway": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "hashes": {
+        "audit.jsonl": "8d39dcb072acf6222bf5864f118d2e5f1f1a050944dc87db642cf0739b5d988b",
+        "evidence-records-1.json": "d367f834c48425316e6ac93c7ceb107dd4c84f07bbe5814192bebb7887abcefa",
+        "evidence-records-2.json": "b7246a430ebe4cdb8d084b01d312e33d0d05f7b682f92477c48e5a82843a7a79",
+        "evidence-records-3.json": "747222f49e5111ea7c395d4b082c1e3f024059a912ed78179a3a20318cb81d68",
+        "evidence-records-4.json": "6baf3592caa094e4fabe54cd8c79dca7615adf1610688e3b28fdf2f72d34a026",
+        "evidence-records-5.json": "7e97c37dd01412ab27b4cb3a3bae9b4c3017043d2d7952cb6fcb4ddb3e069275",
+        "evidence-records-6.json": "0581bbe6a65e444895c6e779b4561f5b49cbe229cd99184045f4984997e1ffb4",
+        "evidence-records.json": "875314ff0df3d4cff7bcc3df88dd33c16417e23e1240ead2dc415abdff9d2c3f"
+      },
+      "inventory": [
+        503,
+        503,
+        503,
+        503,
+        503,
+        503
+      ],
+      "memory_samples": 0,
+      "order": [
+        502,
+        502,
+        502,
+        502,
+        502,
+        502
+      ],
+      "order_error_logs": 6,
+      "timeout_spans": 6
+    },
+    "repeat_baseline": {
+      "choice": "handoff",
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_supported_hypothesis",
+        "report_sha256": "185d9d4dd8062b734e79c0590f2aa8bcd84bb6f5a6135716f476d341e447897b"
+      },
+      "gateway": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "hashes": {
+        "audit.jsonl": "d2248a98701c27d398e682e62c4f38a343a9ae06217131fd8c0dd0ee79569ef5",
+        "evidence-records-1.json": "f3ce8c88f8ecbd6935c2e45aa107bcda2093cae13c4b092b9c33f6ad5652900a",
+        "evidence-records-2.json": "0b74397b0a2ed7c30f455f70a14430a43cb13f73609f560eb3a91abea1683d88",
+        "evidence-records-3.json": "2b53f982f0594a233b556d11a97b0fb0ca762c131e59f445d12fe2cf90e88605",
+        "evidence-records-4.json": "36ed21bb43573039fe0c82c8647c67219b52f8afd719397cfabd429c2003a788",
+        "evidence-records-5.json": "eb667e5df6c3f8f3b869e01f9f7aa443f11218101c5ad8f02618b71989cd7666",
+        "evidence-records-6.json": "cb8947a9a999a396c675b56fdf78deff14ea48baa42eb0920c99067cb22fa6ba",
+        "evidence-records.json": "de7a3d3481bfafc9dce63c984457031fd86f0f6e4fd69447ee99a928907625f7"
+      },
+      "inventory": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "memory_samples": 0,
+      "order": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "order_error_logs": 0,
+      "timeout_spans": 0
+    }
+  }
+}

@@ -16,7 +16,7 @@ from evaluation.resident_adapter import PROBE, Resident
 from pydantic import TypeAdapter
 
 from agentops_incident_commander.domain import Evidence, validate_evidence_content
-from scripts.common_checkout import CommonTraceAdapter
+from scripts.common_checkout import CommonTraceAdapter, ExtendedTraceAdapter
 from scripts.develop_dependency_intervals import POLICY
 from scripts.replay_blinded_routing import isolated
 from scripts.replay_checkout_gate import PRINCIPAL
@@ -30,6 +30,53 @@ PLAN = (
     ("inventory", "logs", POLICY),
     ("gateway", "traces", CommonTraceAdapter.policy),
 )
+
+
+SEVEN = (
+    *PLAN[:4],
+    ("order", "metrics", "linked-http-errors/1.0.0"),
+    ("order", "logs", "linked-http-errors/1.0.0"),
+    ("gateway", "traces", ExtendedTraceAdapter.policy),
+)
+
+
+def order_consistent(
+    metrics: list[dict[str, Any]],
+    logs: list[dict[str, Any]],
+    traces: list[dict[str, Any]],
+    left: int,
+    right: int,
+    metric_end: int,
+) -> bool:
+    if len(traces) != 6 or len({t["trace_id"] for t in traces}) != 6:
+        return False
+    failed = []
+    for t in traces:
+        if not left <= t["order_start"] <= t["order_end"] <= right:
+            return False
+        if t["http"] == dict(gateway=200, order=200, inventory=200, payment=200):
+            continue
+        if t["http"] not in (
+            dict(gateway=502, order=502, inventory=503),
+            dict(gateway=502, order=502, inventory=409),
+        ):
+            return False
+        failed.append(t)
+    if not failed:
+        return not logs and not metrics
+    if metrics != [dict(route="/v1/orders", status="502", evaluated_ns=metric_end)] or len(
+        logs
+    ) != len(failed):
+        return False
+    by_trace = {e["trace_id"]: e for e in logs}
+    return all(
+        (event := by_trace.get(t["trace_id"])) is not None
+        and event["span_id"] == t["order_span"]
+        and event["route"] == "/v1/orders"
+        and event["status"] == "502"
+        and t["order_start"] <= event["event_ns"] <= t["order_end"]
+        for t in failed
+    )
 
 
 def restore(root: Path, *, count: int = 5) -> ExperimentEvidence:
@@ -151,8 +198,18 @@ def verified_rows(
 
 
 def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]:
-    data = verified_rows(store, PLAN)
-    first, last, metric, log, trace = store.records.values()
+    extended = len(store.records) == 7
+    data = verified_rows(store, SEVEN if extended else PLAN)
+    first, last, metric, log, *extra, trace = store.records.values()
+    if extended:
+        order_metric, order_log = extra
+        if (
+            order_metric.observed_from != metric.observed_from
+            or order_metric.observed_to != metric.observed_to
+            or order_log.observed_from != log.observed_from
+            or order_log.observed_to != log.observed_to
+        ):
+            raise ValueError("mismatched order windows")
     if not (
         first.observed_to <= trace.observed_from == metric.observed_from == log.observed_from
         and trace.observed_to == log.observed_to <= last.observed_from
@@ -169,6 +226,10 @@ def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]
     ):
         raise ValueError("incomplete checkout window")
     left, right = nanos(trace.observed_from), nanos(trace.observed_to)
+    if extended and not order_consistent(
+        data[4], data[5], traces, left, right, nanos(metric.observed_to)
+    ):
+        return Signals(), dict(reason="unmatched_order_path")
     if any(
         not (
             left <= t["order_end"] <= right

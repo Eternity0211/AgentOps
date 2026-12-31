@@ -137,11 +137,17 @@ class LinkedHTTP(IntervalAdapter):
 
 def checkout_path(detail: Row, key: str, start: int, end: int) -> Row:
     path = chain(detail, key, start, end, allow_transport=True)
-    if "inventory" in path:
-        return project(detail, key, start, end)
     spans = [
         s for batch in detail["batches"] for scope in batch["scopeSpans"] for s in scope["spans"]
     ]
+    if "inventory" in path:
+        row = project(detail, key, start, end)
+        order = next(s for s in spans if s["name"] == "POST /v1/orders")
+        return dict(
+            **row,
+            order_span=identifier(order["spanId"], 8).hex(),
+            order_start=int(order["startTimeUnixNano"]),
+        )
     if path != {"gateway": 502, "order": 500} or len(spans) != 3:
         raise ValueError("unsupported early checkout path")
     # Both client and server must explicitly report 500.
@@ -159,7 +165,7 @@ def checkout_path(detail: Row, key: str, start: int, end: int) -> Row:
 
 
 class ExtendedTraceAdapter(CheckoutAdapter):
-    policy = "checkout-attributes/2.0.0"
+    policy = "checkout-attributes/2.1.0"
 
     def observation(self, detail: Row, key: str) -> Row:
         return checkout_path(detail, key, nanos(self.start), nanos(self.end))

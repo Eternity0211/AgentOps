@@ -462,7 +462,7 @@ async def test_local_reservation() -> None:
 @pytest.mark.anyio
 @pytest.mark.skipif(
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    not in ("local-common-checkout", "local-order-errors"),
+    not in ("local-common-checkout", "local-order-errors", "local-downstream"),
     reason="opt-in Compose simulator mutation",
 )
 async def test_local_common_checkout() -> None:
@@ -476,13 +476,14 @@ async def test_local_common_checkout() -> None:
     base = ROOT / "artifacts/common-checkout" / uuid4().hex
     env = dict(os.environ)
     print(base, flush=True)
-    extended = os.environ.get("AGENTOPS_INTERVAL_FAULT") == "local-order-errors"
+    mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
+    extended = mode in ("local-order-errors", "local-downstream")
     assert await capture(base / "baseline", extended=extended) == [200] * 6
     scenarios: tuple[tuple[faults.ScenarioName, str, int], ...] = (
         ("redis-timeout", "inventory", 502),
         ("memory-leak", "order", 200),
     )
-    if extended:
+    if mode == "local-order-errors":
         scenarios = (("http-500", "order", 502),)
     for scenario, service, status in scenarios:
         assert not state.exists() and baseline_container(service) == labels[service]
@@ -519,7 +520,8 @@ async def test_local_common_checkout() -> None:
 
 @pytest.mark.anyio
 @pytest.mark.skipif(
-    os.environ.get("AGENTOPS_INTERVAL_FAULT") != "local-inventory-controls",
+    os.environ.get("AGENTOPS_INTERVAL_FAULT")
+    not in ("local-inventory-controls", "local-downstream"),
     reason="opt-in simulator orders",
 )
 async def test_local_inventory_controls() -> None:
@@ -532,6 +534,7 @@ async def test_local_inventory_controls() -> None:
     labels = {s: baseline_container(s) for s in ("order", "inventory")}
     base = ROOT / "artifacts/checkout-controls" / uuid4().hex
     print(base, flush=True)
+    extended = os.environ.get("AGENTOPS_INTERVAL_FAULT") == "local-downstream"
     depleted, fresh = ("interval-" + uuid4().hex[:12] for _ in range(2))
     with httpx.Client(timeout=10, trust_env=False) as client:
 
@@ -548,9 +551,14 @@ async def test_local_inventory_controls() -> None:
 
         assert send(depleted, 100) == 200
         await asyncio.sleep(2)
-        assert await capture(base / "conflict", skus=(depleted,) * 6) == [502] * 6
+        assert (
+            await capture(base / "conflict", extended=extended, skus=(depleted,) * 6) == [502] * 6
+        )
         assert not state.exists()
-        assert await capture(base / "mixed", skus=(fresh, depleted) * 3) == [200, 502] * 3
+        assert (
+            await capture(base / "mixed", extended=extended, skus=(fresh, depleted) * 3)
+            == [200, 502] * 3
+        )
         assert not state.exists() and all(
             baseline_container(s) == label for s, label in labels.items()
         )

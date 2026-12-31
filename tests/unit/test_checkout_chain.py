@@ -202,6 +202,9 @@ def test_reservation_link_requires_unique_nested_timeout() -> None:
         )
     assert reservation(window, log, raw) == "redis_timeout"
     args = (raw, str(log["trace_id"]), nanos(START), nanos(END))
+    extended = checkout_path(*args)
+    assert extended["order_span"] == f"{3:016x}"
+    assert extended["order_start"] <= extended["order_end"]
     projected = common_project(*args)
     assert projected["redis_error"] == "timeout" and projected["inventory_span"] == log["span_id"]
     assert "correlation" not in json.dumps(projected)

@@ -463,6 +463,7 @@ async def test_local_reservation() -> None:
 @pytest.mark.skipif(
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
     not in (
+        "local-payment-controls",
         "local-payment-linked",
         "local-payment",
         "local-common-checkout",
@@ -483,7 +484,7 @@ async def test_local_common_checkout() -> None:
     env = dict(os.environ)
     print(base, flush=True)
     mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    corroborate = mode == "local-payment-linked"
+    corroborate = mode in ("local-payment-linked", "local-payment-controls")
     payment = corroborate or mode == "local-payment"
     extended = payment or mode in ("local-order-errors", "local-downstream")
     assert (
@@ -498,6 +499,8 @@ async def test_local_common_checkout() -> None:
     )
     if payment:
         scenarios = (("bad-configuration", "payment", 502), ("downstream-latency", "payment", 502))
+    if mode == "local-payment-controls":
+        scenarios = (*scenarios, ("redis-timeout", "inventory", 502))
     if mode == "local-order-errors":
         scenarios = (("http-500", "order", 502),)
     for scenario, service, status in scenarios:

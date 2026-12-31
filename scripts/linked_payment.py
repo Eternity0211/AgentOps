@@ -17,18 +17,12 @@ from agentops_incident_commander.workflows.diagnosis import (
     DiagnosisReport,
     RootCauseCandidate,
 )
-from scripts.common_checkout import LinkedPaymentTrace
 from scripts.common_checkout_gate import result
-from scripts.payment_observations import PLAN, checkout_observations
+from scripts.payment_observations import checkout_observations
 from scripts.replay_checkout_gate import decide
+from scripts.verify_common_checkout import NINE as READS
 from scripts.verify_common_checkout import PUBLIC, restore, verified_rows
 
-READS = (
-    *PLAN[:-1],
-    ("payment", "metrics", "payment-http/1.0.0"),
-    ("payment", "logs", "payment-http/1.0.0"),
-    ("gateway", "traces", LinkedPaymentTrace.policy),
-)
 OUTPUT = PUBLIC.with_name("linked-payment.json")
 Row = dict[str, Any]
 ROUTE = "/v1/authorizations"

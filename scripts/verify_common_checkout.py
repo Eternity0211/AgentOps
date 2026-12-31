@@ -16,7 +16,7 @@ from evaluation.resident_adapter import PROBE, Resident
 from pydantic import TypeAdapter
 
 from agentops_incident_commander.domain import Evidence, validate_evidence_content
-from scripts.common_checkout import CommonTraceAdapter, ExtendedTraceAdapter
+from scripts.common_checkout import CommonTraceAdapter, ExtendedTraceAdapter, LinkedPaymentTrace
 from scripts.develop_dependency_intervals import POLICY
 from scripts.replay_blinded_routing import isolated
 from scripts.replay_checkout_gate import PRINCIPAL
@@ -37,6 +37,14 @@ SEVEN = (
     ("order", "metrics", "linked-http-errors/1.0.0"),
     ("order", "logs", "linked-http-errors/1.0.0"),
     ("gateway", "traces", ExtendedTraceAdapter.policy),
+)
+
+
+NINE = (
+    *SEVEN[:-1],
+    ("payment", "metrics", "payment-http/1.0.0"),
+    ("payment", "logs", "payment-http/1.0.0"),
+    ("gateway", "traces", LinkedPaymentTrace.policy),
 )
 
 
@@ -205,11 +213,22 @@ def verified_rows(
 
 
 def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]:
-    extended = len(store.records) == 7
-    data = verified_rows(store, SEVEN if extended else PLAN)
+    extended = len(store.records) in (7, 9)
+    data = verified_rows(store, NINE if len(store.records) == 9 else SEVEN if extended else PLAN)
     first, last, metric, log, *extra, trace = store.records.values()
     if extended:
-        order_metric, order_log = extra
+        order_metric, order_log, *payment = extra
+        if payment:
+            pm, pl = payment
+            if (pm.observed_from, pm.observed_to, pl.observed_from, pl.observed_to) != (
+                metric.observed_from,
+                metric.observed_to,
+                log.observed_from,
+                log.observed_to,
+            ):
+                raise ValueError("mismatched payment windows")
+            if data[6] or data[7] or any("payment" in t["http"] for t in data[-1]):
+                return Signals(), dict(reason="competing_payment_path")
         if (
             order_metric.observed_from != metric.observed_from
             or order_metric.observed_to != metric.observed_to

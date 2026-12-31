@@ -704,6 +704,8 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-ay Verify [linked payment evidence](docs/FC4H_READ_GROUPS.md#linked-payment-evidence)
         for payment 503, late completion and a healthy control, including
         mismatched logs, missing metrics and timing contradictions.
+      - [x] FC4h-az Recheck [payment timing and inventory controls](docs/FC4H_READ_GROUPS.md#payment-controls)
+        on four fresh nine-read windows with replay isolation and refusal checks.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

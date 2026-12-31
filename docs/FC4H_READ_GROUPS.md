@@ -1137,3 +1137,32 @@ and a new checkout returned 200. Replay with retained local records.
 ```text
 python -m scripts.linked_payment artifacts/common-checkout/179ab26c136f45908403123861c88699
 ```
+
+## Payment controls
+
+[Fresh development replay](../evaluation/recall_development/payment-controls.json)
+checks the timing rule from 447a8f70 without changing its bounds. The
+previous three windows must reproduce their archived report before the
+new four are scored. The verifier rejects reused incident, workflow,
+evidence or trace IDs across those seven windows. The simulator and
+fault definitions are shared, so this cannot establish held-out recall.
+
+Each new window contains six checkouts and the same nine reads. Only
+verified observations reach the selector. The baseline matched six
+payment logs and produced a handoff. Payment HTTP 503 and late completion
+each passed with three resolved references. Inventory 503 with no payment
+path, metric increase or access log went through inventory checks. The
+Redis timeout candidate passed with three references. Removing the trace,
+padding citations, proposing a competing mechanism, aging evidence or
+expiring it each resulted in handoff. Mixed payment and inventory paths
+and conflicting payment signals are covered by unit tests. This routing
+covers only these paths and has no recovery authority.
+
+The opt-in common checkout test used
+`AGENTOPS_INTERVAL_FAULT=local-payment-controls`. Each injection was
+cleaned up and a new checkout returned 200 after each restoration.
+Replay both retained private archives in order.
+
+```text
+python -m scripts.payment_controls artifacts/common-checkout/179ab26c136f45908403123861c88699 artifacts/common-checkout/33580e57008a4cacafe9c05bce0fd747
+```

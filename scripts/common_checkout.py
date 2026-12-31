@@ -216,8 +216,11 @@ async def capture(
     extended: bool = False,
     payment: bool = False,
     corroborate: bool = False,
+    aligned: bool = False,
     skus: tuple[str, ...] | None = None,
 ) -> list[int]:
+    if aligned and not corroborate:
+        raise ValueError("aligned sampling requires full checkout evidence")
     if corroborate and not payment:
         raise ValueError("payment timing required")
     if payment and not extended:
@@ -301,6 +304,8 @@ async def capture(
                 ),
             )
             statuses.append(response.status_code)
+            if aligned:
+                await read("order", ResidentAdapter())
     if payment:
         await asyncio.sleep(2)
     end = datetime.now(UTC).replace(microsecond=0) + timedelta(seconds=1)

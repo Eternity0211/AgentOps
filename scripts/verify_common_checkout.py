@@ -96,7 +96,7 @@ def order_consistent(
 
 
 def restore(root: Path, *, count: int = 5) -> ExperimentEvidence:
-    if count not in (5, 7, 9):
+    if count not in (5, 7, 9, 15):
         raise ValueError("unknown plan length")
     audit = [json.loads(line) for line in (root / "audit.jsonl").read_bytes().splitlines()]
     adapter = TypeAdapter(Evidence)
@@ -125,7 +125,6 @@ def restore(root: Path, *, count: int = 5) -> ExperimentEvidence:
 def signals(
     traces: list[dict[str, Any]], rss: int, linked: int, logs: int, metric: bool, reference: str
 ) -> Signals:
-    rows = []
     errors = 0
     for span in sorted(traces, key=lambda r: r["order_end"]):
         if span["redis_status"]:
@@ -134,6 +133,18 @@ def signals(
             errors += 1
         elif span["redis_error"] is not None or span["http"].get("inventory") != 200:
             return Signals()
+    if errors != logs or linked != errors or metric != bool(errors):
+        return Signals()
+    if not any(t["memory"] for t in traces):
+        return Signals(timeout_count=errors)
+    if errors:
+        return Signals()
+    return retention_signals(traces, rss, reference)
+
+
+def retention_signals(traces: list[dict[str, Any]], rss: int, reference: str) -> Signals:
+    rows = []
+    for span in sorted(traces, key=lambda r: r["order_end"]):
         m = span["memory"]
         if m:
             rows.append(
@@ -148,11 +159,7 @@ def signals(
                     GcPhase(m["gc.phase"]) if "gc.phase" in m else None,
                 )
             )
-    if errors != logs or linked != errors or metric != bool(errors):
-        return Signals()
-    if not rows:
-        return Signals(timeout_count=errors)
-    if len(rows) != 6 or errors or len({r.retention_limit_bytes for r in rows}) != 1:
+    if len(traces) != 6 or len(rows) != 6 or len({r.retention_limit_bytes for r in rows}) != 1:
         return Signals()
     end = rows[-1].observed_at_unix_nano
     return Signals(

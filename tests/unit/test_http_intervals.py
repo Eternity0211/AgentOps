@@ -463,6 +463,7 @@ async def test_local_reservation() -> None:
 @pytest.mark.skipif(
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
     not in (
+        "local-aligned-memory",
         "local-order-controls",
         "local-payment-controls",
         "local-payment-linked",
@@ -485,12 +486,21 @@ async def test_local_common_checkout() -> None:
     env = dict(os.environ)
     print(base, flush=True)
     mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    corroborate = mode in ("local-order-controls", "local-payment-linked", "local-payment-controls")
+    aligned = mode == "local-aligned-memory"
+    corroborate = aligned or mode in (
+        "local-order-controls",
+        "local-payment-linked",
+        "local-payment-controls",
+    )
     payment = corroborate or mode == "local-payment"
     extended = payment or mode in ("local-order-errors", "local-downstream")
     assert (
         await capture(
-            base / "baseline", extended=extended, payment=payment, corroborate=corroborate
+            base / "baseline",
+            extended=extended,
+            payment=payment,
+            aligned=aligned,
+            corroborate=corroborate,
         )
         == [200] * 6
     )
@@ -504,6 +514,8 @@ async def test_local_common_checkout() -> None:
         scenarios = (*scenarios, ("redis-timeout", "inventory", 502))
     if mode == "local-order-controls":
         scenarios = (("memory-leak", "order", 200), ("http-500", "order", 502))
+    if aligned:
+        scenarios = (("memory-leak", "order", 200),)
     if mode == "local-order-errors":
         scenarios = (("http-500", "order", 502),)
     for scenario, service, status in scenarios:
@@ -516,6 +528,7 @@ async def test_local_common_checkout() -> None:
                 base / (scenario if payment else service),
                 extended=extended,
                 payment=payment,
+                aligned=aligned,
                 corroborate=corroborate,
             )
             print(service, statuses, flush=True)

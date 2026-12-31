@@ -59,8 +59,11 @@ off the baseline. [Fresh controls](FC4H_READ_GROUPS.md#payment-controls)
 reproduced both payment observations and distinguished inventory timeout.
 [Order controls](FC4H_READ_GROUPS.md#order-controls) passed early HTTP 500
 but missed continuous retention when process growth fell short of retained
-growth. Next, align anonymous memory samples with retention timestamps
-and compare matched release controls without weakening the Gate. Keep all
+growth. [Aligned samples](FC4H_READ_GROUPS.md#aligned-memory-observations)
+and outer probes agreed in a fresh pair. The earlier miss remains unexplained.
+Next, predefine repeated paired windows and a matched release schedule
+before comparing sampling strategies. Retain all misses and measure probe
+overhead. Keep all
 development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

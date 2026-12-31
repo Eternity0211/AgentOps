@@ -1197,3 +1197,37 @@ the private captures in chronological order.
 ```text
 python -m scripts.order_controls artifacts/common-checkout/179ab26c136f45908403123861c88699 artifacts/common-checkout/33580e57008a4cacafe9c05bce0fd747 artifacts/common-checkout/c42d8a56641b46dcb3a34dda1549febd
 ```
+
+## Aligned memory observations
+
+[Development replay](../evaluation/recall_development/aligned-memory.json)
+uses the nine checkout reads plus six anonymous RSS probes. Each extra
+probe starts after its order span and ends before the next order starts
+or the window closes. All eight probes must identify the same process.
+The adapter records a sampling interval, so exact simultaneity is unknown.
+
+| Fresh checkout window | Outer RSS delta (bytes) | First to last post-request RSS delta (bytes) | Retained growth (bytes) | Both selector outputs |
+| --- | ---: | ---: | ---: | --- |
+| Baseline | 3,227,648 | 2,297,856 | No retention attributes | Handoff |
+| Injected retention | 5,726,208 | 5,382,144 | 5,242,880 | Continuous retention |
+
+Both comparisons use the same instrumented traffic. Neither reproduces
+the earlier miss. Extra probes can affect timing. These selector results
+give no evidence of improved recall and do not constitute Gate decisions.
+
+Three disposable, network-disabled simulator containers exercised the
+same bounded allocator with real process samples. A release after four
+allocations and a release followed by catch-up allocation both led to
+handoff. The latter reached the same final byte count as uninterrupted
+growth. Tests separately substitute favorable RSS growth to isolate
+the release check. These controls do not exercise the HTTP path.
+
+The local common checkout test used `AGENTOPS_INTERVAL_FAULT=local-aligned-memory`.
+Fault cleanup and the restoration checkout succeeded. The command below
+replays the private windows and archived allocator series. Initial report
+creation runs one container per control. Existing reports are verified
+without rerunning the controls.
+
+```text
+python -m scripts.aligned_memory artifacts/common-checkout/f7f9309b25f34a7bb8f0f6d1734b2480
+```

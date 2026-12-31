@@ -1,0 +1,399 @@
+{
+  "archive": {
+    "cases": {
+      "growth": [
+        {
+          "anonymous_bytes": 21716992,
+          "end": 1798724520257400638,
+          "memory": {
+            "retained_bytes": 1048576,
+            "retention_allocations": 1,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724520257631097,
+          "sample_start": 1798724520257447586,
+          "start": 1798724520256465887
+        },
+        {
+          "anonymous_bytes": 22769664,
+          "end": 1798724520309678875,
+          "memory": {
+            "retained_bytes": 2097152,
+            "retention_allocations": 2,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724520309990866,
+          "sample_start": 1798724520309752773,
+          "start": 1798724520308119832
+        },
+        {
+          "anonymous_bytes": 23822336,
+          "end": 1798724520361754176,
+          "memory": {
+            "gc.cycle": 1,
+            "gc.phase": "BEFORE",
+            "retained_bytes": 3145728,
+            "retention_allocations": 3,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724520362042824,
+          "sample_start": 1798724520361798398,
+          "start": 1798724520360414030
+        },
+        {
+          "anonymous_bytes": 24875008,
+          "end": 1798724520428300304,
+          "memory": {
+            "gc.cycle": 1,
+            "gc.phase": "AFTER",
+            "retained_bytes": 4194304,
+            "retention_allocations": 4,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724520428516887,
+          "sample_start": 1798724520428333596,
+          "start": 1798724520412501810
+        },
+        {
+          "anonymous_bytes": 25927680,
+          "end": 1798724520481000646,
+          "memory": {
+            "retained_bytes": 5242880,
+            "retention_allocations": 5,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724520481415578,
+          "sample_start": 1798724520481091745,
+          "start": 1798724520479019767
+        },
+        {
+          "anonymous_bytes": 26980352,
+          "end": 1798724520532873227,
+          "memory": {
+            "retained_bytes": 6291456,
+            "retention_allocations": 6,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724520533032724,
+          "sample_start": 1798724520532902883,
+          "start": 1798724520531694352
+        }
+      ],
+      "rebound": [
+        {
+          "anonymous_bytes": 21741568,
+          "end": 1798724523080862007,
+          "memory": {
+            "retained_bytes": 1048576,
+            "retention_allocations": 1,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724523081296321,
+          "sample_start": 1798724523080937557,
+          "start": 1798724523079549583
+        },
+        {
+          "anonymous_bytes": 22794240,
+          "end": 1798724523133296014,
+          "memory": {
+            "retained_bytes": 2097152,
+            "retention_allocations": 2,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724523133560036,
+          "sample_start": 1798724523133360234,
+          "start": 1798724523131770433
+        },
+        {
+          "anonymous_bytes": 23846912,
+          "end": 1798724523185509189,
+          "memory": {
+            "gc.cycle": 1,
+            "gc.phase": "BEFORE",
+            "retained_bytes": 3145728,
+            "retention_allocations": 3,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724523185781756,
+          "sample_start": 1798724523185555224,
+          "start": 1798724523183985381
+        },
+        {
+          "anonymous_bytes": 24899584,
+          "end": 1798724523243962435,
+          "memory": {
+            "gc.cycle": 1,
+            "gc.phase": "AFTER",
+            "retained_bytes": 4194304,
+            "retention_allocations": 4,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724523244121963,
+          "sample_start": 1798724523243995277,
+          "start": 1798724523236182871
+        },
+        {
+          "anonymous_bytes": 25694208,
+          "end": 1798724523297910801,
+          "memory": {
+            "retained_bytes": 5242880,
+            "retention_allocations": 6,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 1
+          },
+          "sample_end": 1798724523298352183,
+          "sample_start": 1798724523298064757,
+          "start": 1798724523294623529
+        },
+        {
+          "anonymous_bytes": 26742784,
+          "end": 1798724523349698214,
+          "memory": {
+            "retained_bytes": 6291456,
+            "retention_allocations": 7,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 1
+          },
+          "sample_end": 1798724523349894620,
+          "sample_start": 1798724523349731726,
+          "start": 1798724523348643610
+        }
+      ],
+      "release": [
+        {
+          "anonymous_bytes": 21737472,
+          "end": 1798724521621862299,
+          "memory": {
+            "retained_bytes": 1048576,
+            "retention_allocations": 1,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724521622245167,
+          "sample_start": 1798724521621905900,
+          "start": 1798724521620773946
+        },
+        {
+          "anonymous_bytes": 22790144,
+          "end": 1798724521674157062,
+          "memory": {
+            "retained_bytes": 2097152,
+            "retention_allocations": 2,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724521674431103,
+          "sample_start": 1798724521674215271,
+          "start": 1798724521672714266
+        },
+        {
+          "anonymous_bytes": 23842816,
+          "end": 1798724521726180135,
+          "memory": {
+            "gc.cycle": 1,
+            "gc.phase": "BEFORE",
+            "retained_bytes": 3145728,
+            "retention_allocations": 3,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724521726474503,
+          "sample_start": 1798724521726224688,
+          "start": 1798724521724844167
+        },
+        {
+          "anonymous_bytes": 24895488,
+          "end": 1798724521793663576,
+          "memory": {
+            "gc.cycle": 1,
+            "gc.phase": "AFTER",
+            "retained_bytes": 4194304,
+            "retention_allocations": 4,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 0
+          },
+          "sample_end": 1798724521793820478,
+          "sample_start": 1798724521793689594,
+          "start": 1798724521776747614
+        },
+        {
+          "anonymous_bytes": 21483520,
+          "end": 1798724521846104711,
+          "memory": {
+            "retained_bytes": 1048576,
+            "retention_allocations": 5,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 4
+          },
+          "sample_end": 1798724521846357833,
+          "sample_start": 1798724521846153172,
+          "start": 1798724521844200635
+        },
+        {
+          "anonymous_bytes": 22532096,
+          "end": 1798724521898250068,
+          "memory": {
+            "retained_bytes": 2097152,
+            "retention_allocations": 6,
+            "retention_limit_bytes": 33554432,
+            "retention_releases": 4
+          },
+          "sample_end": 1798724521898694345,
+          "sample_start": 1798724521898328233,
+          "start": 1798724521896841174
+        }
+      ]
+    },
+    "image": "sha256:b56bef3ac46f5ec56789a0c8247d6066c302d3bb278c63194ebbaa252c02d347"
+  },
+  "controls": {
+    "growth": {
+      "choice": "continuous-retention",
+      "continuous": true,
+      "process_delta": 5263360,
+      "retained_growth": 5242880
+    },
+    "rebound": {
+      "choice": "handoff",
+      "continuous": false,
+      "process_delta": 5001216,
+      "retained_growth": 5242880
+    },
+    "release": {
+      "choice": "handoff",
+      "continuous": false,
+      "process_delta": 794624,
+      "retained_growth": 1048576
+    }
+  },
+  "probe_sha256": "5fb04f59bd4b7262e5c3a10f10ed85f71dbbf1bea6bc619d2ba36eeb0a7f35a5",
+  "schema_version": "aligned-memory/1.0.0",
+  "windows": {
+    "baseline": {
+      "choice": "handoff",
+      "continuous": false,
+      "hashes": {
+        "audit.jsonl": "9e5809484b2ecc8bc6a488e42788baabcc01f24fef83a76e43607d37fd39d43e",
+        "evidence-records-1.json": "05feca0889e3b1f5be945086852d83b49b95b0cbdaaa6a5c0326801717fdc640",
+        "evidence-records-10.json": "e1b516734fd9f8a9c72e521b80c8832c2371e1837cdc050cd830c72890a581cb",
+        "evidence-records-11.json": "a6214106ca65190f46efedc1b4a12e1b341563200536070a16d4735e832567f4",
+        "evidence-records-12.json": "f28901a4aaab97b28d3e6c4824f427ba87ee68c2d6fa1e1aec2df4a7afc04d50",
+        "evidence-records-13.json": "40d25b2fa52c822e26d26ad2682395b99927c216fde5ae83469c2e455b846ef7",
+        "evidence-records-14.json": "dc803bed24e368cbf8ec87eb83ba06e76373e88d87d7df0a6dfd23d956b4702b",
+        "evidence-records-2.json": "e7ba87d0ba24ca61206cd67a9fe4b290b4972723cd175eae9097dc4ec2b7f9d2",
+        "evidence-records-3.json": "32a20faa71c73731d36260cecc450f8c0debc0fcd709b1e40925a13c7dccd63d",
+        "evidence-records-4.json": "3a577bc57a289be319379e2dd57783e73a0e3ad228f78f5ae4531df5854f5e45",
+        "evidence-records-5.json": "233461e37774c204aee62ce29f79d1324546ce4aa3f88bded0b15c2dae0f59ca",
+        "evidence-records-6.json": "690ad0569fe88b270a0732ac81e464f79868a648fcefee820e6dfe7589eed433",
+        "evidence-records-7.json": "c00bfeff52baaaf88d80f27c09eb58635e370c3a89a5d3845c9b14789adf3088",
+        "evidence-records-8.json": "6ff4b75508154af91d6e2973e26cf5265caea12c30a7ea46a98a9032184884c4",
+        "evidence-records-9.json": "ead564c622cc4bbedf78fa00cea930e0887a00255e936cb45eef8a6e6d3f350f",
+        "evidence-records.json": "5900e521c647e34db54c9f966c56d73f3fd5f84318379cb8a3d8b94025681973"
+      },
+      "outer_choice": "handoff",
+      "outer_delta": 3227648,
+      "probe_end_lag_ns": [
+        517877943,
+        459596293,
+        450694818,
+        722258099,
+        541868475,
+        555848479
+      ],
+      "probe_start_lag_ns": [
+        5368943,
+        4966293,
+        3420818,
+        5018099,
+        5448475,
+        4485479
+      ],
+      "process_delta": 2297856,
+      "retained": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "retained_growth": 0,
+      "rss": [
+        58187776,
+        59555840,
+        60256256,
+        60260352,
+        60477440,
+        60485632
+      ]
+    },
+    "memory-leak": {
+      "choice": "continuous-retention",
+      "continuous": true,
+      "hashes": {
+        "audit.jsonl": "5a5037adec2d2efe4330288a0446bfcd2a24c44f8fa4f1aae8699c2700eb96b6",
+        "evidence-records-1.json": "b0b330a98e4768bf275ab8b09dfd1a2bbebf8999c812b07cea8db32af74623a8",
+        "evidence-records-10.json": "f6b7b60d8f8872515b7a0c334d0e2e5776aeec646f89041032e2d89899fab33c",
+        "evidence-records-11.json": "e2d14bc60118109ce96a10df93d992c055969794fc1900f39f14739d4317cfc5",
+        "evidence-records-12.json": "029ea2eb4c0380e7874d8de90e04f8931f5c1773524cf543097e64fb8a9895f1",
+        "evidence-records-13.json": "6cc9c9d512a0e60b5ff1c2bf1ff2e2b3b186a08f6d6c5bd01b97f55e5f1d0d13",
+        "evidence-records-14.json": "2000438ee05f0a3139c56bbf67ac20b9b0c76c3fef3bd103ee0d9377918153a8",
+        "evidence-records-2.json": "5c5f5a4d9f7362e878c4937753f139f59ef2aeaa5dc39d80182244351acccbbc",
+        "evidence-records-3.json": "a1644278428435e4e98ad92761628a0144b01bfd260031d5047f51a474ee4770",
+        "evidence-records-4.json": "b0f216bf8dd02b7a187b71175bed167b28fa3c82ae0b7662036e5223e1a660c9",
+        "evidence-records-5.json": "9320928c2d096b7762a16c5ecd1df89f85a0d96f54e4fbc7ee71d690221a03b9",
+        "evidence-records-6.json": "c5a876a7635afaef4f4f8d2e0bfc93425ad3660b1f149779befef3f1d801e4a9",
+        "evidence-records-7.json": "26f439e0e15a118ad7a3530fd7592c334ce70fed3e142d5d1e0388a95a715b94",
+        "evidence-records-8.json": "c55c1fc70ed6ff11be09da8cb0fbb11efc2ae31aad53a110de2fb35fafa9ba59",
+        "evidence-records-9.json": "a6bc0754b16e14e14a5579b0c4f788ccb26396726ecd389d4285e125796e023c",
+        "evidence-records.json": "8b18e49c8993c98c77c90f938653a67d0d8c374b0a56ce8c58a6ff00522cfb30"
+      },
+      "outer_choice": "continuous-retention",
+      "outer_delta": 5726208,
+      "probe_end_lag_ns": [
+        538509164,
+        554721395,
+        977461134,
+        634741193,
+        577747899,
+        574379131
+      ],
+      "probe_start_lag_ns": [
+        5741164,
+        5633395,
+        9973134,
+        6973193,
+        5759899,
+        5116131
+      ],
+      "process_delta": 5382144,
+      "retained": [
+        1048576,
+        2097152,
+        3145728,
+        4194304,
+        5242880,
+        6291456
+      ],
+      "retained_growth": 5242880,
+      "rss": [
+        61718528,
+        62869504,
+        63938560,
+        64991232,
+        66043904,
+        67100672
+      ]
+    }
+  }
+}

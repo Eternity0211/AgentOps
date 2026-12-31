@@ -135,7 +135,19 @@ class LinkedHTTP(IntervalAdapter):
     linked = True
 
 
-def checkout_path(detail: Row, key: str, start: int, end: int, *, payment: bool = False) -> Row:
+class PaymentHTTP(LinkedHTTP):
+    payment = True
+
+
+def checkout_path(
+    detail: Row,
+    key: str,
+    start: int,
+    end: int,
+    *,
+    payment: bool = False,
+    linked_payment: bool = False,
+) -> Row:
     path = chain(detail, key, start, end, allow_transport=True, allow_late_payment=payment)
     spans = [
         s for batch in detail["batches"] for scope in batch["scopeSpans"] for s in scope["spans"]
@@ -145,6 +157,8 @@ def checkout_path(detail: Row, key: str, start: int, end: int, *, payment: bool 
         if payment and "payment" in path:
             client = next(s for s in spans if s["name"] == "POST payment")
             server = next(s for s in spans if s["name"] == "POST /v1/authorizations")
+            if linked_payment:
+                row["payment_span"] = identifier(server["spanId"], 8).hex()
             row.update(
                 payment_start=int(server["startTimeUnixNano"]),
                 payment_end=int(server["endTimeUnixNano"]),
@@ -187,13 +201,25 @@ class PaymentTraceAdapter(CheckoutAdapter):
         return checkout_path(detail, key, nanos(self.start), nanos(self.end), payment=True)
 
 
+class LinkedPaymentTrace(CheckoutAdapter):
+    policy = "checkout-attributes/2.3.0"
+
+    def observation(self, detail: Row, key: str) -> Row:
+        return checkout_path(
+            detail, key, nanos(self.start), nanos(self.end), payment=True, linked_payment=True
+        )
+
+
 async def capture(
     root: Path,
     *,
     extended: bool = False,
     payment: bool = False,
+    corroborate: bool = False,
     skus: tuple[str, ...] | None = None,
 ) -> list[int]:
+    if corroborate and not payment:
+        raise ValueError("payment timing required")
     if payment and not extended:
         raise ValueError("payment requires seven reads")
     if skus is None:
@@ -286,7 +312,16 @@ async def capture(
     if extended:
         await read("order", LinkedHTTP("query_metrics", start, end + timedelta(seconds=20)))
         await read("order", LinkedHTTP("query_logs", start, end))
-        adapter = PaymentTraceAdapter if payment else ExtendedTraceAdapter
+        if corroborate:
+            await read("payment", PaymentHTTP("query_metrics", start, end + timedelta(seconds=20)))
+            await read("payment", PaymentHTTP("query_logs", start, end))
+        adapter = (
+            LinkedPaymentTrace
+            if corroborate
+            else PaymentTraceAdapter
+            if payment
+            else ExtendedTraceAdapter
+        )
         await read("gateway", adapter("query_traces", start, end))
     else:
         await read("gateway", CommonTraceAdapter("query_traces", start, end))

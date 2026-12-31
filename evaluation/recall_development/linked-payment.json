@@ -1,0 +1,125 @@
+{
+  "schema_version": "linked-payment/1.0.0",
+  "windows": {
+    "bad-configuration": {
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-31T07:33:44.560262+00:00",
+          "decision_sha256": "c051be805b6fa7932b82e41415fa6216d83fb5c8b208a69ee6583295e4c899b1",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "1da65d055f3a4a1644fed6e3425fbf64ba53903b0e690a8c84332578933b71f0",
+        "reason": "",
+        "report_sha256": "1da65d055f3a4a1644fed6e3425fbf64ba53903b0e690a8c84332578933b71f0"
+      },
+      "duration_ms": [
+        0.8234339998125506,
+        0.9723600001052546,
+        1.0168130002057296,
+        1.0658549999789102,
+        1.4998229999036994,
+        1.7579229997863877
+      ],
+      "hashes": {
+        "audit.jsonl": "7f36dfbc6169ba165d993b2e3f173edff3f45cd87468eb07008b7553a1fa68bb",
+        "evidence-records-1.json": "9b509eaf5c634aee02d6e828b899cb685511e3797d12c8e3567c11e4abd3973b",
+        "evidence-records-2.json": "82fd83117ba5697aee3d78fd2a76ed839286d2474417dfda02b0378a3f3c447e",
+        "evidence-records-3.json": "72afaa0936d8066e5259d940c305fbbdd6b211dd60aef55d4b2dc3751aa145f5",
+        "evidence-records-4.json": "93bdd1be29d86cb5202a5de37830bbd32fe03a77ddaf3036d92101fbe8ea52d4",
+        "evidence-records-5.json": "e46165baf9b988e7d78ff4b3988df19d3bb6f3c453f63df98f666b63aeb87388",
+        "evidence-records-6.json": "8d2c4cfb52d67ae99cb6abaecbc008bc04abbe6fab18105ef35ee071ccc742bb",
+        "evidence-records-7.json": "e1a79b5859e6088d5978e3ebc79151d27d5562a289ac940f8908f1f73de45d3a",
+        "evidence-records-8.json": "3afdbfe0d546fc074935e3c819d9d1d03dd4bafca86fce5debe04900de11c1e0",
+        "evidence-records.json": "54f1c3f6a198531921ecd36e4f9db889067c30fcf090ff0fe79fbec0cdaee9e2"
+      },
+      "matched": true,
+      "observation": "payment_http_503",
+      "order_error_logs": 6,
+      "payment_logs": 6,
+      "statuses": [
+        "503"
+      ]
+    },
+    "baseline": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_corroborated_payment_failure",
+        "report_sha256": "94fd8d847cbcf7c5fa90f8b42fc19ef3f5cb011b2822e0452a5d0c9131681e02"
+      },
+      "duration_ms": [
+        0.7854529999349324,
+        0.9271860003536858,
+        0.971098000263737,
+        0.9753959998306527,
+        1.0450360000504588,
+        1.52079200006483
+      ],
+      "hashes": {
+        "audit.jsonl": "c998ba4cef84662b7758edf9d6feb0774c0657ff2b58828adb7617a9b1fa7e15",
+        "evidence-records-1.json": "0ebd3da216da31268686f788953d644b062c8b4042f177699e25480ada402a35",
+        "evidence-records-2.json": "746a2e7469c18f2e9d809561869c8482eef15b5cde36e12abebda62fb7013de2",
+        "evidence-records-3.json": "abf6e25c7baa3cf44db2c6660898d5ed47f1dc45f9cfd136bfac384972d231d6",
+        "evidence-records-4.json": "7734b3840a7ac8a65f040c2f95998011752ca7a3bde475bea6386b14a6c58f45",
+        "evidence-records-5.json": "4ba2515caa5df735c5d70bfac0fa5b03bbae9a6889e7e2feaadeceee9cdc1dcb",
+        "evidence-records-6.json": "2c14f4a52582d431d0a5fe9b4bb2e653b85becba19f0cc5c9edac2a20cf49eb2",
+        "evidence-records-7.json": "4b63dad0758e26793d3a08013c3d560eb746783e2a3dc4c5ed3ffab41d4d90d1",
+        "evidence-records-8.json": "aa6ff8aa733d160bcc6c4ad0fd6fbc260309982818ef8df661561bac82e322e6",
+        "evidence-records.json": "a1d6f563f10a71b9106989601e8cd18002c56a2aaa8b522e0201898878989429"
+      },
+      "matched": true,
+      "observation": "all_http_200",
+      "order_error_logs": 0,
+      "payment_logs": 6,
+      "statuses": [
+        "200"
+      ]
+    },
+    "downstream-latency": {
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2026-12-31T07:35:00.229419+00:00",
+          "decision_sha256": "c7cdec4920a7d18471346fe4a134a4acce5292ca025ede58d99ad7c463c17370",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "37e77d6943ba2e31a7e6bd550a4aca0ef91e8b447f0e69b8e47128a31e63918d",
+        "reason": "",
+        "report_sha256": "37e77d6943ba2e31a7e6bd550a4aca0ef91e8b447f0e69b8e47128a31e63918d"
+      },
+      "duration_ms": [
+        3001.4170919998833,
+        3002.064639999844,
+        3002.467173000241,
+        3002.695238999877,
+        3002.7257090000603,
+        3003.4935059998134
+      ],
+      "hashes": {
+        "audit.jsonl": "581fa20a679bcc0558ea723d006f4287300aad772a65e1b1921692d27d27cb49",
+        "evidence-records-1.json": "3fb8435dde92ebd407dbfa96f5e50df095da37e5e2105acbf22b0c3473207de3",
+        "evidence-records-2.json": "f2c1e5d423016c54d832f8c47b5016266a11fce76b783a33d841d6c08e914172",
+        "evidence-records-3.json": "b8be51d4a05811fc049f2c612d5ce60d0504dafa1c3956d765864824e6a474d7",
+        "evidence-records-4.json": "c16d662fae5e9019a487c06d20c166c4265b9f6e1ea9c71607fa16963f37afed",
+        "evidence-records-5.json": "553ec3bf01a35bec28a4bb099093250bb354caf1a7827693ef1c69df86c6b95e",
+        "evidence-records-6.json": "e7b020a0112dda316bdcca747fa4af1626ee25fed244a6c400ebe8d91d4239ea",
+        "evidence-records-7.json": "b09735ef825fb02d88602d37fc3e2eb52e79520dab64585b72df92fae47920d3",
+        "evidence-records-8.json": "0f93ad60af8849f7f9bcc4c031f87fe251faf6348f65578e48aeba719b57902c",
+        "evidence-records.json": "a4b36085aa8ff2594c1a310707d9c2adea17818cd39eec5308b69ca28d1f154a"
+      },
+      "matched": true,
+      "observation": "payment_completed_after_client_error",
+      "order_error_logs": 6,
+      "payment_logs": 6,
+      "statuses": [
+        "200"
+      ]
+    }
+  }
+}

@@ -1102,3 +1102,38 @@ Replay the retained private records with the following command.
 ```text
 python -m scripts.payment_observations artifacts/common-checkout/d6db5a34292e402785849a14ade60151
 ```
+
+## Linked payment evidence
+
+[Development replay](../evaluation/recall_development/linked-payment.json)
+adds payment HTTP metrics and authorization logs to the seven reads.
+Projection 2.3 also binds the payment server span ID. The same nine reads
+were captured for each new window of six checkouts. The metric signals
+an increase for a route and status over the wider scrape window. Only the
+logs and traces link individual requests. Each log must match exactly one
+trace, span, route, status and event interval. A late completion requires
+both a log after client termination and duration exceeding the interval
+from payment span start to client termination.
+
+The baseline matched six successful requests and produced a handoff.
+The two failure windows each resolved three references and passed the
+Evidence Gate for a limited observation, payment HTTP 503 or completion
+after a client transport error. Neither identifies configuration, settles
+transaction state or authorizes retry. The replay receives no fault labels.
+
+The first development check rejected the 503 window because one logged
+duration exceeded its span by about 27 microseconds. Simulator middleware
+starts timing before entering the server span. After inspecting these data,
+we bounded duration by elapsed time from order start to the payment event,
+retaining the in-span event check. This adjustment requires fresh validation.
+No window counts as independent confirmation.
+
+Capture used the local common checkout test with
+`AGENTOPS_INTERVAL_FAULT=local-payment-linked`. The test process exited
+during a session interruption. All 27 records and their audit pairs were
+verified separately. Payment was healthy, no active fault state remained
+and a new checkout returned 200. Replay with retained local records.
+
+```text
+python -m scripts.linked_payment artifacts/common-checkout/179ab26c136f45908403123861c88699
+```

@@ -57,9 +57,19 @@ def inventory_clear(metrics: list[Row], logs: list[Row]) -> bool:
     )
 
 
-def review(store: ExperimentEvidence) -> Row:
-    data = verified_rows(store, PLAN)
-    first, last, metric, log, om, ol, trace = store.records.values()
+def checkout_observations(
+    store: ExperimentEvidence, data: list[list[Row]]
+) -> tuple[str, list[Row]]:
+    first, last, metric, log, om, ol, *extra, trace = store.records.values()
+    if extra:
+        pm, pl = extra
+        if (pm.observed_from, pm.observed_to, pl.observed_from, pl.observed_to) != (
+            om.observed_from,
+            om.observed_to,
+            ol.observed_from,
+            ol.observed_to,
+        ):
+            raise ValueError("unbound payment reads")
     if not (
         first.observed_to
         <= trace.observed_from
@@ -86,6 +96,12 @@ def review(store: ExperimentEvidence) -> Row:
         if len(observations) == 1 and inventory_clear(data[2], data[3])
         else "unresolved"
     )
+    return label, rows
+
+
+def review(store: ExperimentEvidence) -> Row:
+    data = verified_rows(store, PLAN)
+    label, rows = checkout_observations(store, data)
     return dict(
         observation=label,
         decision=result(store, "missing_independent_payment_evidence"),

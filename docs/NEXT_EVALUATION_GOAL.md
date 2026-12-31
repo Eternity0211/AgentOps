@@ -53,8 +53,10 @@ verified order HTTP 500 on a seven-read plan. The [seven-read replay](FC4H_READ_
 now separates three candidate mechanisms and hands off four controls.
 The [payment replay](FC4H_READ_GROUPS.md#payment-observations) separates
 payment 503 from late payment completion but lacks independent payment
-corroboration. Next, test payment metrics and trace-linked logs on matched
-controls before extending candidate selection. Keep all
+corroboration. The [nine-read replay](FC4H_READ_GROUPS.md#linked-payment-evidence)
+resolved three references per supported payment observation and handed
+off the baseline. Next, validate the revised timing bound on fresh controls
+and test competing paths before using these reads across fault families. Keep all
 development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

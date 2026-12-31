@@ -72,9 +72,20 @@ def signal(route: Any, status: Any) -> tuple[str, str]:
     return route, status
 
 
+def selected(route: str, status: str, payment: bool) -> bool:
+    return route == "/v1/authorizations" if payment else status.startswith("5")
+
+
 def project(
-    window: Window, source: str, body: dict[str, Any], *, linked: bool = False
+    window: Window,
+    source: str,
+    body: dict[str, Any],
+    *,
+    linked: bool = False,
+    payment: bool = False,
 ) -> tuple[list[dict[str, Any]], int]:
+    if payment and (window.service != "payment" or not linked):
+        raise ValueError("expected linked payment observations")
     _, params = window.request(source)
     data = body["data"]
     if (
@@ -104,7 +115,7 @@ def project(
             ):
                 raise ValueError("invalid metric series")
             seen.add((route, status))
-            if status.startswith("5") and float(raw) >= 1:
+            if selected(route, status, payment) and float(raw) >= 1:
                 rows.append(dict(route=route, status=status, evaluated_ns=nanos(window.end)))
         else:
             stream = result["stream"]
@@ -131,7 +142,7 @@ def project(
                         raise ValueError("ambiguous log attribute")
                     fields[name] = values[0]
                 route, status = signal(fields["http_route"], fields["http_response_status_code"])
-                if status.startswith("5"):
+                if selected(route, status, payment):
                     row = dict(route=route, status=status, event_ns=event)
                     if linked:
                         for name, width in (("trace_id", 32), ("span_id", 16)):
@@ -145,6 +156,22 @@ def project(
                             ):
                                 raise ValueError("invalid HTTP identity")
                             row[name] = ids[0]
+                    if payment:
+                        for field, expected in (
+                            ("http_request_method", "POST"),
+                            ("duration_ms", None),
+                        ):
+                            values = [r[field] for r in (stream, metadata) if field in r]
+                            if len(values) != 1 or not isinstance(values[0], str):
+                                raise ValueError("missing payment field")
+                            if expected is not None:
+                                if values[0] != expected:
+                                    raise ValueError("wrong payment method")
+                            else:
+                                duration = float(values[0])
+                                if not math.isfinite(duration) or duration < 0:
+                                    raise ValueError("invalid payment duration")
+                                row["duration_ms"] = duration
                     rows.append(row)
     if scanned >= 40:
         raise ValueError("bounded projection limit")
@@ -153,6 +180,7 @@ def project(
 
 class IntervalAdapter(LocalReadAdapter):
     linked = False
+    payment = False
 
     async def invoke(
         self, context: ToolAdapterContext, arguments: Mapping[str, Any]
@@ -166,10 +194,12 @@ class IntervalAdapter(LocalReadAdapter):
             timeout=10, trust_env=False, follow_redirects=False, transport=self.transport
         ) as client:
             body = await self._get(client, endpoint, params)
-        rows, scanned = project(window, source, body, linked=self.linked)
+        rows, scanned = project(window, source, body, linked=self.linked, payment=self.payment)
         summary = json.dumps(rows, sort_keys=True)
         spec = window.provenance(source, summary, scanned)
-        if self.linked:
+        if self.payment:
+            spec["summary_policy"] = "payment-http/1.0.0"
+        elif self.linked:
             spec["summary_policy"] = "linked-http-errors/1.0.0"
         return dict(
             source=source,

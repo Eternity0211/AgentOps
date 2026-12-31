@@ -462,7 +462,13 @@ async def test_local_reservation() -> None:
 @pytest.mark.anyio
 @pytest.mark.skipif(
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    not in ("local-payment", "local-common-checkout", "local-order-errors", "local-downstream"),
+    not in (
+        "local-payment-linked",
+        "local-payment",
+        "local-common-checkout",
+        "local-order-errors",
+        "local-downstream",
+    ),
     reason="opt-in Compose simulator mutation",
 )
 async def test_local_common_checkout() -> None:
@@ -477,9 +483,15 @@ async def test_local_common_checkout() -> None:
     env = dict(os.environ)
     print(base, flush=True)
     mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
-    payment = mode == "local-payment"
+    corroborate = mode == "local-payment-linked"
+    payment = corroborate or mode == "local-payment"
     extended = payment or mode in ("local-order-errors", "local-downstream")
-    assert await capture(base / "baseline", extended=extended, payment=payment) == [200] * 6
+    assert (
+        await capture(
+            base / "baseline", extended=extended, payment=payment, corroborate=corroborate
+        )
+        == [200] * 6
+    )
     scenarios: tuple[tuple[faults.ScenarioName, str, int], ...] = (
         ("redis-timeout", "inventory", 502),
         ("memory-leak", "order", 200),
@@ -495,7 +507,10 @@ async def test_local_common_checkout() -> None:
             assert faults.inject(scenario, root=ROOT, environment=env, run_id=run_id) == 0
             wait_target(service, env)
             statuses = await capture(
-                base / (scenario if payment else service), extended=extended, payment=payment
+                base / (scenario if payment else service),
+                extended=extended,
+                payment=payment,
+                corroborate=corroborate,
             )
             print(service, statuses, flush=True)
             assert statuses == [status] * 6

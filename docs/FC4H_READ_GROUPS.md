@@ -1166,3 +1166,34 @@ Replay both retained private archives in order.
 ```text
 python -m scripts.payment_controls artifacts/common-checkout/179ab26c136f45908403123861c88699 artifacts/common-checkout/33580e57008a4cacafe9c05bce0fd747
 ```
+
+## Order controls
+
+[Order replay](../evaluation/recall_development/order-controls.json)
+extends the nine-read selector to early order errors and memory retention.
+It checks the previous payment and inventory reports and rejects repeated
+incident, workflow, evidence or trace IDs across ten development windows.
+Each new window used six fresh checkouts. The selector receives evidence
+without scenario names. These windows share simulator definitions.
+
+The baseline went to handoff. The early failure window contained six
+order HTTP 500 logs with matching traces, no inventory reservation or
+payment activity, and a matching order metric. Three references resolved
+and the Gate passed the observed error claim. Deployment attribution
+remains unknown.
+
+The injected memory leak was missed. All six checkouts succeeded, with
+linked payment logs and six continuous retention samples. Retained bytes
+rose by 5,242,880 while process anonymous bytes rose by 4,423,680. The
+existing selector requires process growth at least as large as retained
+growth. It handed off before the Gate. Keep this miss in the record.
+The two process snapshots alone do not explain the difference. Compare
+time-aligned samples and release controls before changing any rule.
+
+The local common checkout test used `AGENTOPS_INTERVAL_FAULT=local-order-controls`.
+Both faults were cleaned up and restoration checkouts succeeded. Replay
+the private captures in chronological order.
+
+```text
+python -m scripts.order_controls artifacts/common-checkout/179ab26c136f45908403123861c88699 artifacts/common-checkout/33580e57008a4cacafe9c05bce0fd747 artifacts/common-checkout/c42d8a56641b46dcb3a34dda1549febd
+```

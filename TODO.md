@@ -706,6 +706,8 @@ measurement shows no need; closing it does not mean implementing it.
         mismatched logs, missing metrics and timing contradictions.
       - [x] FC4h-az Recheck [payment timing and inventory controls](docs/FC4H_READ_GROUPS.md#payment-controls)
         on four fresh nine-read windows with replay isolation and refusal checks.
+      - [x] FC4h-ba Replay [order controls](docs/FC4H_READ_GROUPS.md#order-controls)
+        under nine reads, reject competing paths and retain the memory miss.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

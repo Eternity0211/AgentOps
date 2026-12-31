@@ -18,6 +18,8 @@ from agentops_incident_commander.workflows.diagnosis import (
     RootCauseCandidate,
 )
 from scripts.common_checkout_gate import result
+from scripts.payment_links import ROUTE as ROUTE
+from scripts.payment_links import linked as linked
 from scripts.payment_observations import checkout_observations
 from scripts.replay_checkout_gate import decide
 from scripts.verify_common_checkout import NINE as READS
@@ -25,42 +27,8 @@ from scripts.verify_common_checkout import PUBLIC, restore, verified_rows
 
 OUTPUT = PUBLIC.with_name("linked-payment.json")
 Row = dict[str, Any]
-ROUTE = "/v1/authorizations"
 LATE = "payment_completed_after_client_error"
 FAIL = "payment_http_503"
-
-
-def linked(rows: list[Row], metrics: list[Row], logs: list[Row], end: int) -> bool:
-    if len(rows) != 6 or len(logs) != 6 or len({r["trace_id"] for r in rows}) != 6:
-        return False
-    status = str(rows[0]["http"]["payment"])
-    if metrics != [dict(route=ROUTE, status=status, evaluated_ns=end)]:
-        return False
-    events = {e["trace_id"]: e for e in logs}
-    for t in rows:
-        e = events.get(t["trace_id"])
-        if (
-            not e
-            or e["span_id"] != t["payment_span"]
-            or e["route"] != ROUTE
-            or e["status"] != status
-            or str(t["http"]["payment"]) != status
-        ):
-            return False
-        start, finish = t["payment_start"], t["payment_end"]
-        duration = e["duration_ms"] * 1_000_000
-        # Middleware starts its monotonic timer before entering the payment span.
-        # The enclosing order starts before either timer, including on late replies.
-        if not (
-            t["order_start"] <= start <= e["event_ns"] <= finish
-            and 0 < duration <= e["event_ns"] - t["order_start"]
-        ):
-            return False
-        if t["transport"] and (
-            e["event_ns"] <= t["client_end"] or duration <= t["client_end"] - start
-        ):
-            return False
-    return True
 
 
 async def review(store: ExperimentEvidence) -> Row:

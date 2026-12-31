@@ -63,8 +63,21 @@ def linked(
 async def evaluate(
     store: ExperimentEvidence, *, plan: tuple[tuple[str, str, str], ...] = EXTENDED
 ) -> Row:
-    before, after, dependencies, operations, metrics, logs, traces = verified_rows(store, plan)
-    first, last, dependency, operation, metric, log, trace = store.records.values()
+    before, after, dependencies, operations, metrics, logs, *payment, traces = verified_rows(
+        store, plan
+    )
+    first, last, dependency, operation, metric, log, *extra, trace = store.records.values()
+    if extra:
+        pm, pl = extra
+        if (pm.observed_from, pm.observed_to, pl.observed_from, pl.observed_to) != (
+            metric.observed_from,
+            metric.observed_to,
+            log.observed_from,
+            log.observed_to,
+        ):
+            raise ValueError("unbound payment window")
+        if any(payment):
+            return result(store, "competing_payment_path")
     start, end = trace.observed_from, trace.observed_to
     if not (
         first.observed_to <= start < end <= last.observed_from

@@ -18,6 +18,7 @@ from pydantic import TypeAdapter
 from agentops_incident_commander.domain import Evidence, validate_evidence_content
 from scripts.common_checkout import CommonTraceAdapter, ExtendedTraceAdapter, LinkedPaymentTrace
 from scripts.develop_dependency_intervals import POLICY
+from scripts.payment_links import clean_memory_path
 from scripts.replay_blinded_routing import isolated
 from scripts.replay_checkout_gate import PRINCIPAL
 from scripts.select_observations import Signals
@@ -227,7 +228,9 @@ def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]
                 log.observed_to,
             ):
                 raise ValueError("mismatched payment windows")
-            if data[6] or data[7] or any("payment" in t["http"] for t in data[-1]):
+            if (
+                data[6] or data[7] or any("payment" in t["http"] for t in data[-1])
+            ) and not clean_memory_path(data[-1], data[6], data[7], nanos(pm.observed_to)):
                 return Signals(), dict(reason="competing_payment_path")
         if (
             order_metric.observed_from != metric.observed_from

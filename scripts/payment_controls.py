@@ -9,7 +9,7 @@ from typing import Any
 
 from evaluation.live_evidence import ExperimentEvidence
 
-from scripts import linked_payment
+from scripts import early_checkout, linked_payment
 from scripts.common_checkout_gate import evaluate, result
 from scripts.verify_common_checkout import NINE, PUBLIC, restore, verified_rows
 
@@ -21,6 +21,16 @@ PAYMENT = ("baseline", "bad-configuration", "downstream-latency")
 def path(traces: list[Row], metrics: list[Row], logs: list[Row]) -> str:
     if len(traces) != 6 or len({t["trace_id"] for t in traces}) != 6:
         return "handoff"
+    if any(t.get("memory") for t in traces):
+        if all(
+            t.get("memory")
+            and t["http"] == dict(gateway=200, order=200, inventory=200, payment=200)
+            for t in traces
+        ):
+            return "memory"
+        return "handoff"
+    if not metrics and not logs and all(t["http"] == dict(gateway=502, order=500) for t in traces):
+        return "early"
     if all("payment" in t["http"] for t in traces):
         return "payment"
     if (
@@ -37,7 +47,9 @@ async def route(store: ExperimentEvidence) -> Row:
     branch = path(data[-1], data[6], data[7])
     if branch == "payment":
         return dict(branch=branch, **await linked_payment.review(store))
-    if branch == "inventory":
+    if branch == "early":
+        return dict(branch=branch, decision=await early_checkout.evaluate(store, plan=NINE))
+    if branch in ("inventory", "memory"):
         checked = await evaluate(store)
         return dict(
             branch=branch,

@@ -57,8 +57,10 @@ corroboration. The [nine-read replay](FC4H_READ_GROUPS.md#linked-payment-evidenc
 resolved three references per supported payment observation and handed
 off the baseline. [Fresh controls](FC4H_READ_GROUPS.md#payment-controls)
 reproduced both payment observations and distinguished inventory timeout.
-Next, check order memory retention and early order errors under the same
-nine reads, including negative controls for competing signals. Keep all
+[Order controls](FC4H_READ_GROUPS.md#order-controls) passed early HTTP 500
+but missed continuous retention when process growth fell short of retained
+growth. Next, align anonymous memory samples with retention timestamps
+and compare matched release controls without weakening the Gate. Keep all
 development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

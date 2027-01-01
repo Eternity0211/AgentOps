@@ -710,6 +710,8 @@ measurement shows no need; closing it does not mean implementing it.
         under nine reads, reject competing paths and retain the memory miss.
       - [x] FC4h-bb Compare [aligned memory observations](docs/FC4H_READ_GROUPS.md#aligned-memory-observations)
         with outer samples and allocator release controls. Retain the prior miss.
+      - [x] FC4h-bc Record [three paired memory rounds](docs/FC4H_READ_GROUPS.md#repeated-memory-comparison)
+        with release and rebound controls, extra read time and the aligned miss.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -1,0 +1,463 @@
+{
+  "plan_sha256": "2dd4273582b333e45128e583506f5b9c41e16545b80ec53f5106387e6dc66ebf",
+  "rounds": [
+    {
+      "capture_sha256": "8b21f0c2b448830b9f56d279c89e583155eee19f679a88c9d6392d5ff3b13a40",
+      "controls": {
+        "growth": {
+          "choice": "continuous-retention",
+          "continuous": true,
+          "process_delta": 5263360,
+          "retained_growth": 5242880
+        },
+        "rebound": {
+          "choice": "handoff",
+          "continuous": false,
+          "process_delta": 5001216,
+          "retained_growth": 5242880
+        },
+        "release": {
+          "choice": "handoff",
+          "continuous": false,
+          "process_delta": 794624,
+          "retained_growth": 1048576
+        }
+      },
+      "controls_sha256": "ee1be618d54651d4330e46f5469a7de2fa6d591f559f00828c27863871ffed1d",
+      "round": 1,
+      "windows": {
+        "baseline": {
+          "choice": "handoff",
+          "continuous": false,
+          "hashes": {
+            "audit.jsonl": "95867baf7103c76de3a4f5dcca5a0f7af6d3a3e72f5aff3a6bdac8236e444640",
+            "evidence-records-1.json": "9c850d8a6d2a667004f2facdaed823e3631d4b01f9986003f9a1cac0a149c129",
+            "evidence-records-10.json": "fcb4ab4ce070b4e5bb5298e62bb68721c4f8dc371b4f67f443342143f3aad722",
+            "evidence-records-11.json": "2993cabfc4688c14bf65c118b20225b9a66a1fbdecd9c1ce86760dfc27c58117",
+            "evidence-records-12.json": "a8686018363560b8092e8585b5a814ee882e82c6c1991c8052dac90bd0d140dd",
+            "evidence-records-13.json": "e826ee31a9714ce9bf3533e4f137287d8da5d41157d0db13f46633a1a914c47f",
+            "evidence-records-14.json": "246014ee98997e58bfc1b18175138ff3d1b6f8b97f73c12050e79b3f960b5316",
+            "evidence-records-2.json": "e2f0b7a9227edbf81b4d6728f7fed87578a856b62dfc3e26a4333cf5ac560ef9",
+            "evidence-records-3.json": "d5483e26a00db21b42a075c4fb7196b46ef94fd86c77db2a83cd4fca14128db8",
+            "evidence-records-4.json": "9c16e1663721395c537fc363033fd4bf4dbc19ae46f9cce77fefeff466fdb2e6",
+            "evidence-records-5.json": "50190fed957c98a59398c3e736d79baa74c4ca49a8756cd4e921c6d69ee7a29e",
+            "evidence-records-6.json": "2eb948042b36be6b504ef265151e63cd3bb3199c1c2a6c300a04b7c08942046a",
+            "evidence-records-7.json": "183ef12654cd5401ba9a9279773dd19bdf27a84cee164cbc299b361e3469a0a6",
+            "evidence-records-8.json": "7045793b6ff982416c8bbb965449c643b8215cd31bd353138e4521e314df10db",
+            "evidence-records-9.json": "8e2f5b1c1739b7a7e75c86e23fb404b6a471fb950a38c62d4d1b1a664d052d99",
+            "evidence-records.json": "2c6b6fba5e264b089d6d31f16ed615d8051376e43ca6a1764c4aec3273396292"
+          },
+          "outer_choice": "handoff",
+          "outer_delta": 1630208,
+          "probe_end_lag_ns": [
+            635402941,
+            411313091,
+            430408849,
+            1048917501,
+            789602776,
+            412943085
+          ],
+          "probe_start_lag_ns": [
+            6359941,
+            4791091,
+            5146849,
+            5995501,
+            5414776,
+            5734085
+          ],
+          "process_delta": 2113536,
+          "retained": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "retained_growth": 0,
+          "rss": [
+            58122240,
+            58806272,
+            59510784,
+            60211200,
+            60219392,
+            60235776
+          ]
+        },
+        "memory-leak": {
+          "choice": "handoff",
+          "continuous": true,
+          "hashes": {
+            "audit.jsonl": "5e7f7e1b57aa260022b78abbd1952e9c226b571a451f3453e8ae22edbe574633",
+            "evidence-records-1.json": "ff85a65370e3bc8f0a215a9bd8c4dd4ecd3e94d0ded60fb1b6236ef83ca7c367",
+            "evidence-records-10.json": "a6b172da19cfae70035fd1c71bc43c4d338e10d49e67836cb6f74f59dbea9dd6",
+            "evidence-records-11.json": "580e7f0b71a5c13da13bac60352e156cff4c19a5cd3064c2fd2361ef5b69c320",
+            "evidence-records-12.json": "28ec84529dd3703818997889c103a0493be17f80443240615e800583c0d20bf8",
+            "evidence-records-13.json": "8d4028a104f15085d3fa4c46b79893f0efbd8e64969d2fbbb0eb1180279575b5",
+            "evidence-records-14.json": "7b221081d9d1fb36231c39bc69c716ade5844852be1f555548e75715f5ebeeb4",
+            "evidence-records-2.json": "5c21c5bf306cd6fb76582ee7203a53a1138330b27ef2614fb1b9f6e8bef7a2e8",
+            "evidence-records-3.json": "4b509ba28691521641409212eb95ee1c23fef56b9ee7fa7fa154bc287a23e0ec",
+            "evidence-records-4.json": "8a985c45a327c3f26310db1cbe1a55537b2bfaadba48b2b6e2b582cb24338567",
+            "evidence-records-5.json": "743cc716573cee8bcc23426c17de3992838dabf43e76a16fc45d61ebd9d62fbf",
+            "evidence-records-6.json": "5fbed9cb98a900456014edfff6021e613094bb1cc9b7020b10df77858ff4e01d",
+            "evidence-records-7.json": "3f0d5d02d1f954f88ae81624ceac5bfc06fedc470b5af57698cdd577f8b82669",
+            "evidence-records-8.json": "45b3dd91864655b5d7e719d2cb51d231686daf73a943218cd1f701e7254408b6",
+            "evidence-records-9.json": "02d0d1d97722baacf140d9682495ca0505ce37c5efb48935fd79b613a61557f2",
+            "evidence-records.json": "3b633cce3ff7ec31d157b3dbb4aaf0aa3e05c414af22c429f19691946c2b3547"
+          },
+          "outer_choice": "continuous-retention",
+          "outer_delta": 5349376,
+          "probe_end_lag_ns": [
+            407378409,
+            866973872,
+            560640513,
+            600650265,
+            462192981,
+            457732722
+          ],
+          "probe_start_lag_ns": [
+            6406409,
+            4514872,
+            5985513,
+            5833265,
+            5373981,
+            5389722
+          ],
+          "process_delta": 5025792,
+          "retained": [
+            1048576,
+            2097152,
+            3145728,
+            4194304,
+            5242880,
+            6291456
+          ],
+          "retained_growth": 5242880,
+          "rss": [
+            61739008,
+            61865984,
+            63582208,
+            64643072,
+            65699840,
+            66764800
+          ]
+        }
+      }
+    },
+    {
+      "capture_sha256": "650f3cf7e06e5a9b63566edba3538503da95279cf44b48e826e29543bc6199b4",
+      "controls": {
+        "growth": {
+          "choice": "continuous-retention",
+          "continuous": true,
+          "process_delta": 5263360,
+          "retained_growth": 5242880
+        },
+        "rebound": {
+          "choice": "handoff",
+          "continuous": false,
+          "process_delta": 5001216,
+          "retained_growth": 5242880
+        },
+        "release": {
+          "choice": "handoff",
+          "continuous": false,
+          "process_delta": 794624,
+          "retained_growth": 1048576
+        }
+      },
+      "controls_sha256": "789b198d9f7773587f954530e4b38f9d4ed76c18c45a6504b3c43cef3f71e43f",
+      "round": 2,
+      "windows": {
+        "baseline": {
+          "choice": "handoff",
+          "continuous": false,
+          "hashes": {
+            "audit.jsonl": "9f57e9f1a83e94b6bd17519cea11fadc5ba670f90b70e16bb689a8335f826d1a",
+            "evidence-records-1.json": "f4709291f6c0ad7e015c2047593e5875943c735f962e15f0ee45d0b8d4e8cfa5",
+            "evidence-records-10.json": "b180197c7569053347997280274912575a27c070c566730d1a5820e4fd20f030",
+            "evidence-records-11.json": "d3f164312e90c7187d7e7fe8e525bcc06cfc7c4110b998da35b2aee74f655920",
+            "evidence-records-12.json": "fc84368e622a3f6fb743079963f6680a35765fa967cff1ed478262512d8b1558",
+            "evidence-records-13.json": "e06432fa4d315f7fb13ebe5d318f688df94ef97423875e3080718d9033b68dad",
+            "evidence-records-14.json": "f0ddc0864f05f84d799f4db257bdf9f31525ab830e6de3e2d23fd07a7f21e0d4",
+            "evidence-records-2.json": "0ce5097bbba7abda302b891a6bfc13015463db23100ff88e01d80e01cefa7047",
+            "evidence-records-3.json": "23f2d35f47bef1fda2545d41a5731ff3f26a7a43ee8da10bca7320a01a1ce25d",
+            "evidence-records-4.json": "2764790b04c6c70fe4dfb7c9f8b7d7b8c91011a44521ba5c250cf281fae404af",
+            "evidence-records-5.json": "9cc55e1aa704afe65151aa25fac37913af5fa32ea7006330f778b0d5f909818a",
+            "evidence-records-6.json": "c75fe639cd507ad3307767651e979e9a14c46fb671faa038f289f2b1712c3bb8",
+            "evidence-records-7.json": "325136a288159b52b6e31181f37048baeb5f62a7e2f53fb45b48d8fb82facb68",
+            "evidence-records-8.json": "8a3332fe490171a769cfb76c0fe18abafb8d76ef01a3e6558560748af08ecb71",
+            "evidence-records-9.json": "06952953f5fb0d9692d07643dd08babdae6aa8b657ae08f2c752e48963f5fc38",
+            "evidence-records.json": "8414fac031a8b17ea094349dd6d53eb7aad78025ff2b20837d98b59e03e81fc4"
+          },
+          "outer_choice": "handoff",
+          "outer_delta": 49152,
+          "probe_end_lag_ns": [
+            397110921,
+            470207906,
+            424488485,
+            579610647,
+            460936585,
+            477176898
+          ],
+          "probe_start_lag_ns": [
+            5349921,
+            4336906,
+            4378485,
+            4330647,
+            4176585,
+            4503898
+          ],
+          "process_delta": 40960,
+          "retained": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "retained_growth": 0,
+          "rss": [
+            61865984,
+            61886464,
+            61886464,
+            61886464,
+            61902848,
+            61906944
+          ]
+        },
+        "memory-leak": {
+          "choice": "continuous-retention",
+          "continuous": true,
+          "hashes": {
+            "audit.jsonl": "61c21a028387a16acfd4d990e34a09e8b72024bf8d9ba8ff86d6ad8b65490cec",
+            "evidence-records-1.json": "f8917a623e10d774c42dd29df9e96d527c0378d7488eae936c2aa9bab9b6148b",
+            "evidence-records-10.json": "44c72884f038254b8a979dd8d1dac37e48f16801b2ccca5598d9d25300f5b7bb",
+            "evidence-records-11.json": "c01c1ebeafaacfb62687739a84fbf6e1b6ac8794d7877316905677dc3b7bfe15",
+            "evidence-records-12.json": "db1682b6f74986923ed4e64a6ad36c11aa287ea1e184bf7936b4e80fe39784e2",
+            "evidence-records-13.json": "c128864f805acd705be362161bce371fef0c5107726ae988252977b8d06f3586",
+            "evidence-records-14.json": "66abd56d1d852e4d742f8f60d00b618e54da7d75238b41b8f1befb17bbb39e27",
+            "evidence-records-2.json": "700e22b08f2c49d34fd55984f135652584283a0da46e44b0675f3864b350b3d8",
+            "evidence-records-3.json": "facfa626b29cfcfec5aa18377df928742be5f27e4eb55e0ec78aa8fe6d3b4ee7",
+            "evidence-records-4.json": "a3af0681d9f34be5db220f4d36879d474117a23443f701c8bd7f7ace077895bb",
+            "evidence-records-5.json": "00ecae5245d9ac338a9edd9bf372bc1e56535359f45d6c7eb8234d8e26effbe6",
+            "evidence-records-6.json": "6dc6774f832158385cf58b596563f12281ae07ea88ed26bcf886f9a0ce27e3b4",
+            "evidence-records-7.json": "f9949b26450f50857d71e9b2aca4ff32096b47d8fb919692544ee55196b6d167",
+            "evidence-records-8.json": "bf1147901ce5ca2dfc60e6973650428c58adf45cf4faf16fb446acf636245bbb",
+            "evidence-records-9.json": "482e45ae462b98623e05bdd196a5c07e86b2d5f03b4600493aede26acc2ec8f4",
+            "evidence-records.json": "99fbee916df4d3922c839b74c381a52a343884f9283750f85dd706fd93a9a778"
+          },
+          "outer_choice": "continuous-retention",
+          "outer_delta": 5464064,
+          "probe_end_lag_ns": [
+            432754177,
+            402111022,
+            464538048,
+            525600413,
+            472924619,
+            480157331
+          ],
+          "probe_start_lag_ns": [
+            7191177,
+            4296022,
+            4258048,
+            5918413,
+            5487619,
+            4719331
+          ],
+          "process_delta": 5398528,
+          "retained": [
+            1048576,
+            2097152,
+            3145728,
+            4194304,
+            5242880,
+            6291456
+          ],
+          "retained_growth": 5242880,
+          "rss": [
+            61440000,
+            62607360,
+            63676416,
+            64729088,
+            65785856,
+            66838528
+          ]
+        }
+      }
+    },
+    {
+      "capture_sha256": "d62e4e51183aef75a93446681b80b28bf4612e2dd9ef3bde504dd1dc2e697a85",
+      "controls": {
+        "growth": {
+          "choice": "continuous-retention",
+          "continuous": true,
+          "process_delta": 5263360,
+          "retained_growth": 5242880
+        },
+        "rebound": {
+          "choice": "handoff",
+          "continuous": false,
+          "process_delta": 5001216,
+          "retained_growth": 5242880
+        },
+        "release": {
+          "choice": "handoff",
+          "continuous": false,
+          "process_delta": 794624,
+          "retained_growth": 1048576
+        }
+      },
+      "controls_sha256": "c8349ede9bc6b84f07b995f44d7cfef19af0611fa49c56553ff2cb4502a4a1fd",
+      "round": 3,
+      "windows": {
+        "baseline": {
+          "choice": "handoff",
+          "continuous": false,
+          "hashes": {
+            "audit.jsonl": "3d8f524f4c58d28028abdda15dd11609df68e1bfd89d426995edb081b6a928f3",
+            "evidence-records-1.json": "6f7edf5a25f786cdb8c7642689641dcb154cb8853cef2efe996d3fb3a589b85f",
+            "evidence-records-10.json": "7639cfa87f1eb50d17a721953843d4f8ed9c11c5b04a44c937792327187a216b",
+            "evidence-records-11.json": "ed101d8630115c071117a7d3eb6226b1084c41089145f20f8b28c7acd9684490",
+            "evidence-records-12.json": "1c0418d0e2ec1fc0f497ce76a964e6cfb543209f8d123f9ff0a45bae267acb22",
+            "evidence-records-13.json": "d1830cf6e88b7e9f5b9c525d6ca8bdcc5c4e6157d1eb3bb27d60bee04dfe7ee1",
+            "evidence-records-14.json": "4c0c21499ac19b5eb112493134ada14cbe1efbb866411f25eea8b87e76d8787c",
+            "evidence-records-2.json": "ef47be0945ea2b28405ec67016fdaf5d8b838540de407ea81367d45bd07e90ce",
+            "evidence-records-3.json": "2466cc3f033c46886c414c843fc9dabfc0e83c910753dd03c37b75526a135935",
+            "evidence-records-4.json": "efc7716e944fcf6c115796516229dd07065b649b30295fecfb6ef9ccb3909143",
+            "evidence-records-5.json": "5ebad342b94993a649952c29b9e4bad940c91f15cdb08030fa19a348e6bf0843",
+            "evidence-records-6.json": "4d1021d5ab9a508e9d11ab200682aa028ec102232eed8501d15fb11d2231a2c7",
+            "evidence-records-7.json": "3fc88048ed3ec505dbf8cbf796406ecf00637255c16243f91a315bb42ab38dca",
+            "evidence-records-8.json": "d29f3a09fe1449f78f08ec2e91d10f51ffabf26044d72cdcd9648f3ebc0f34d9",
+            "evidence-records-9.json": "ecdf611a1f8feb4b309d151633ad982c4344d7d442b55adf23eea76f24bf6719",
+            "evidence-records.json": "de54c7df046e5fc17ebc61d4c192d222dce738d6046a04ce1244d6b2645a43cc"
+          },
+          "outer_choice": "handoff",
+          "outer_delta": 0,
+          "probe_end_lag_ns": [
+            649102260,
+            581578023,
+            609123936,
+            960581310,
+            560122107,
+            675965484
+          ],
+          "probe_start_lag_ns": [
+            6850260,
+            6388023,
+            7215936,
+            8002310,
+            6031107,
+            6195484
+          ],
+          "process_delta": 0,
+          "retained": [
+            null,
+            null,
+            null,
+            null,
+            null,
+            null
+          ],
+          "retained_growth": 0,
+          "rss": [
+            61603840,
+            61603840,
+            61603840,
+            61603840,
+            61603840,
+            61603840
+          ]
+        },
+        "memory-leak": {
+          "choice": "continuous-retention",
+          "continuous": true,
+          "hashes": {
+            "audit.jsonl": "c638467a2688c7cb95ebb09620763a9237277d99399232eb9319f34d36d27e7b",
+            "evidence-records-1.json": "dcd551b24f3fab364480cd3a053e34eef24a0c466eb15255d82cff95441f0747",
+            "evidence-records-10.json": "2a128c23b088903bdc9f2c95f370579b944d6f3c40d30e152b8cc87a6d330346",
+            "evidence-records-11.json": "c81134288791146161311e9ec34df64ead29aa987f5c5780d61d4612cf6714d5",
+            "evidence-records-12.json": "18e431c66728a04c963fe116864cf68e2f8353cebb54ee5934ef42b54017fde4",
+            "evidence-records-13.json": "3d65182d4d73fcf9f248e4419711064f0cb242f58224fe534c69ddfa0a398302",
+            "evidence-records-14.json": "41f466b3062a3324077949b9ff3fc43bdde7bf03c0491e407658395630a9dfbd",
+            "evidence-records-2.json": "52eb0e9f60d041cc57858e29d2d1ed34faeb8adb22c46b6bffe8f009745845a5",
+            "evidence-records-3.json": "33a09024df36b18c50672b0a3b4fbbb2cefb6824dd531b39c5880c1dd2e396e2",
+            "evidence-records-4.json": "c70848fed4b4dfb64a3bc75a3fa4fb22989593c7842333e1c8f791e495c48c16",
+            "evidence-records-5.json": "845e5b7005b46d495054599dd5773deb34fa8dd42afa3a457ba4130ee25acf64",
+            "evidence-records-6.json": "bed607efe40c57ff558b5b603bd68e1e9eb9eca578f490eb7ed7e599c43f12c0",
+            "evidence-records-7.json": "06444b573c99ef186d4037d2b7491bb08107f3faadd54b0f2612711a026ccdba",
+            "evidence-records-8.json": "2f3527e27d99d5a32e6fe0b93af0b1b53686b2537dc568d9858bffbb7dc124cf",
+            "evidence-records-9.json": "407712580c9283a75fc6721010f3740358e8675046003ca691c6bae7ba0e092d",
+            "evidence-records.json": "337b8c872c75b3eb261072aa467fd51c7635afcf251794c3e8fadad01aaad234"
+          },
+          "outer_choice": "continuous-retention",
+          "outer_delta": 5730304,
+          "probe_end_lag_ns": [
+            424275229,
+            468431496,
+            477427245,
+            429420199,
+            531889251,
+            393101136
+          ],
+          "probe_start_lag_ns": [
+            6662229,
+            5018496,
+            4663245,
+            6299199,
+            4201251,
+            4847136
+          ],
+          "process_delta": 5419008,
+          "retained": [
+            1048576,
+            2097152,
+            3145728,
+            4194304,
+            5242880,
+            6291456
+          ],
+          "retained_growth": 5242880,
+          "rss": [
+            61685760,
+            62869504,
+            63942656,
+            64995328,
+            66048000,
+            67104768
+          ]
+        }
+      }
+    }
+  ],
+  "schema_version": "memory-repeats/1.0.0",
+  "summary": {
+    "allocator_retention": {
+      "growth": 3,
+      "rebound": 0,
+      "release": 0
+    },
+    "extra_reads": 36,
+    "paired_retention": {
+      "baseline": {
+        "aligned_only": 0,
+        "both": 0,
+        "neither": 3,
+        "outer_only": 0
+      },
+      "memory-leak": {
+        "aligned_only": 0,
+        "both": 2,
+        "neither": 0,
+        "outer_only": 1
+      }
+    },
+    "probe_ns": {
+      "max": 3995790000,
+      "median": 3052260000.0,
+      "min": 2692853000,
+      "total": 19234524000
+    }
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "version": "memory-repeats/1.0.0",
+  "source": "2759a437db2b47e72e75a14d938542840b1a9b17",
+  "rounds": 3,
+  "windows": ["baseline", "memory-leak"],
+  "requests_per_window": 6,
+  "controls": ["growth", "release", "rebound"],
+  "paired": ["outer_choice", "choice"],
+  "cost": "sum(probe_end_lag_ns - probe_start_lag_ns) per window",
+  "failure": "Keep all misses and failures. No replacement runs. Stop on capture or cleanup failure.",
+  "scope": "Development selector comparison only. No Gate or provider invocation."
+}

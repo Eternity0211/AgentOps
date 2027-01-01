@@ -61,10 +61,11 @@ reproduced both payment observations and distinguished inventory timeout.
 but missed continuous retention when process growth fell short of retained
 growth. [Aligned samples](FC4H_READ_GROUPS.md#aligned-memory-observations)
 and outer probes agreed in a fresh pair. The earlier miss remains unexplained.
-Next, predefine repeated paired windows and a matched release schedule
-before comparing sampling strategies. Retain all misses and measure probe
-overhead. Keep all
-development windows out of independent confirmation.
+[Three paired rounds](FC4H_READ_GROUPS.md#repeated-memory-comparison)
+found one additional miss with aligned sampling. Keep outer probes and
+retain both historical misses. Next, cover order database failures on
+the common checkout path and distinguish failed saves from evidence of
+pool exhaustion. Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

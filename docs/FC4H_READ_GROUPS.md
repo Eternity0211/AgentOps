@@ -1231,3 +1231,40 @@ without rerunning the controls.
 ```text
 python -m scripts.aligned_memory artifacts/common-checkout/f7f9309b25f34a7bb8f0f6d1734b2480
 ```
+
+## Repeated memory comparison
+
+The [local schedule](../evaluation/recall_development/memory-repeat-plan.json)
+was hashed before capture and is committed with the [results](../evaluation/recall_development/memory-repeats.json).
+It used measurement code from 2759a437. Each of three rounds included six
+normal and six injected checkouts followed by growth, release and rebound
+in separate allocator containers. The prior pilot stays outside the counts.
+Replay checks all three attempts, restoration, the pilot archive and
+disjoint incident, workflow, evidence and trace IDs. No run was replaced.
+
+| Injected window | Outer RSS increase (bytes) | Aligned RSS increase (bytes) | Selector outcome |
+| --- | ---: | ---: | --- |
+| 1 | 5,349,376 | 5,025,792 | Outer only |
+| 2 | 5,464,064 | 5,398,528 | Both |
+| 3 | 5,730,304 | 5,419,008 | Both |
+
+Each retained increase was 5,242,880 bytes. In round one the aligned
+reading fell short by 217,088 bytes. Neither method flagged any normal
+window. All three allocator growth controls were detected. All three
+releases and all three rebounds went to handoff.
+
+The extra 36 RSS reads took 19.235 seconds in total. The sum of six
+adapter read intervals per window ranged from 2.693 to 3.996 seconds
+with median 3.052 seconds. Both selectors used the same instrumented
+traffic, so this does not measure added checkout latency. About 2 hours
+48 minutes elapsed between round two's last evidence and round three's
+first sample. All six sampling windows met the 30 second bound.
+
+Keep the outer selector. This small development comparison provides no
+basis to promote the extra probes or claim improved recall. It did not
+invoke the Gate or any model. The previous outer miss remains recorded.
+
+Use `python -m scripts.replay_memory_repeats` with the private archives.
+The one-shot capture command `python -m scripts.capture_memory_repeats --local-simulator`
+requires a clean capture destination and modifies the local simulator.
+New runs need separate archives and cannot replace the published observations.

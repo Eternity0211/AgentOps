@@ -63,9 +63,11 @@ growth. [Aligned samples](FC4H_READ_GROUPS.md#aligned-memory-observations)
 and outer probes agreed in a fresh pair. The earlier miss remains unexplained.
 [Three paired rounds](FC4H_READ_GROUPS.md#repeated-memory-comparison)
 found one additional miss with aligned sampling. Keep outer probes and
-retain both historical misses. Next, cover order database failures on
-the common checkout path and distinguish failed saves from evidence of
-pool exhaustion. Keep all development windows out of independent confirmation.
+retain both historical misses. [Database checkout evidence](FC4H_READ_GROUPS.md#database-checkout-evidence)
+supports failed saves with no idle connections at entry. Next, distinguish
+acquisition from execution timeouts and verify the telemetry export path
+with matched negative controls before attributing pool exhaustion.
+Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 
 ## Closed development follow-up

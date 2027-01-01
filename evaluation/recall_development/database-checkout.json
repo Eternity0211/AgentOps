@@ -1,0 +1,115 @@
+{
+  "schema_version": "database-checkout/1.0.0",
+  "windows": {
+    "baseline": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "insufficient_save_error_evidence",
+        "report_sha256": "052aafcfeee9a8a44433a3bcb558c133c71215187637409e6431bba203329e41"
+      },
+      "failed": 0,
+      "hashes": {
+        "audit.jsonl": "6e2c3688b023083bbebe81df1981142e3cdefa1db23e89dcb842a87d29563b45",
+        "evidence-records-1.json": "fb49c38b5a58796b29baf883daab5e9d7c5271703aade372e3dc39a61618d057",
+        "evidence-records-10.json": "f9b8e323ef4c9a78b8a439ce1e506b5613198b360ebb9bef68a1030823a0f443",
+        "evidence-records-2.json": "5b0b335fca4854808558cedd76aafb6286ebecdddb8e8c2c89600042dc154ba9",
+        "evidence-records-3.json": "cab6f322847b500d7aaa4b51a964109ee2ebc0d1589c07534859cce572e02e17",
+        "evidence-records-4.json": "b501893174808d54a65eaf428f8ac493f67605e3d279bc38487d09fca960af5f",
+        "evidence-records-5.json": "d1b0499ff426e0e50726eec7c27d65448e284eb4eb2a8d31ae6459fd72aab272",
+        "evidence-records-6.json": "c764d168687c56efbeddb2a02066b4d14051c42d90e583529a47a8672bfe74ce",
+        "evidence-records-7.json": "0df44774b1ef0ed077d13d71fa5d9e8be0f8ac60fb23a80fd2f47c63390d55a9",
+        "evidence-records-8.json": "5bc36a1c8e28fdae10ab0df608df90653e00f949dd25f7828b3c654b73fa6682",
+        "evidence-records-9.json": "68e11db64a1885c282f246e1bae51151ad76a7851c3a07e7e7cdba237453cdec",
+        "evidence-records.json": "e1905004f197ac25bf4db8e5bef8ecbc69e0f236e00c2c1201c2fc793558cfec"
+      },
+      "idle": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "order": [
+        200,
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "order_error_logs": 0,
+      "readiness_error_logs": 0,
+      "save_error_logs": 0,
+      "sizes": [
+        1,
+        1,
+        1,
+        1,
+        1,
+        1
+      ],
+      "timeout_logs": 0
+    },
+    "db-pool-exhaustion": {
+      "decision": {
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-01T08:59:01.244577+00:00",
+          "decision_sha256": "4ccba73ef1555c78ef6de025ee72859f475a919918181df6c5fa17a641447166",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "01570176b1c30e361eddbfe2ec24e2a4bf5655e7f576983668ea9abd3fd9cde1",
+        "reason": "",
+        "report_sha256": "01570176b1c30e361eddbfe2ec24e2a4bf5655e7f576983668ea9abd3fd9cde1"
+      },
+      "failed": 6,
+      "hashes": {
+        "audit.jsonl": "c9155adfc2fa838562702411e96e172a354e9bdbb21134ad7cf68971762093b6",
+        "evidence-records-1.json": "4329dffd4e2251740e6c9dc262a694bcb5e526ec33ca9a878b5cb9c8d8032b6b",
+        "evidence-records-10.json": "9fa7b447d3389d2a428e2c4fe3c238b703702fd3f5b1247b26f26c363164b2ae",
+        "evidence-records-2.json": "5d66cc167a250a54f666338cd251c845c998362277ff3727038b222733a59520",
+        "evidence-records-3.json": "04814a8aac6933c8cb06916a82d945b1ce6fea4d4b06129a4b7c84a65fd76a9e",
+        "evidence-records-4.json": "cc5ba5598294d525aec55cc841e43a7ec897f689721e27dccd531578a1aeb4cf",
+        "evidence-records-5.json": "48bcb88120e9e176d121e5df5798861863b75bee3c67647bc0685b8322f373f2",
+        "evidence-records-6.json": "fb92750cd0cdaaed44876ad6ac7233780b336280521c799154865255238111dc",
+        "evidence-records-7.json": "1ed12f6880fedfc0ff2a95c8722924e8de441333e76472e54fae9d58cafb1a43",
+        "evidence-records-8.json": "6497bb93e739f677b5fde8f9ddd5725e4a02dc176152f2f7e7b498caf11199ab",
+        "evidence-records-9.json": "4aa1742ff0ad4390f37e0bc8759397de51048c4d2ee55ef7e88617a89b30ea9e",
+        "evidence-records.json": "ace3392ee9f387be163ea8c9b68a51ac9d6c65632207ef7bdcc097a96cc6501b"
+      },
+      "idle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "order": [
+        503,
+        503,
+        503,
+        503,
+        503,
+        503
+      ],
+      "order_error_logs": 6,
+      "readiness_error_logs": 4,
+      "save_error_logs": 6,
+      "sizes": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "timeout_logs": 0
+    }
+  }
+}

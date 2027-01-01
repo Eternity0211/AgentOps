@@ -463,6 +463,7 @@ async def test_local_reservation() -> None:
 @pytest.mark.skipif(
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
     not in (
+        "local-database",
         "local-aligned-memory",
         "local-order-controls",
         "local-payment-controls",
@@ -487,10 +488,16 @@ async def test_local_common_checkout() -> None:
     print(base, flush=True)
     mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
     aligned = mode == "local-aligned-memory"
-    corroborate = aligned or mode in (
-        "local-order-controls",
-        "local-payment-linked",
-        "local-payment-controls",
+    database = mode == "local-database"
+    corroborate = (
+        database
+        or aligned
+        or mode
+        in (
+            "local-order-controls",
+            "local-payment-linked",
+            "local-payment-controls",
+        )
     )
     payment = corroborate or mode == "local-payment"
     extended = payment or mode in ("local-order-errors", "local-downstream")
@@ -499,6 +506,7 @@ async def test_local_common_checkout() -> None:
             base / "baseline",
             extended=extended,
             payment=payment,
+            database=database,
             aligned=aligned,
             corroborate=corroborate,
         )
@@ -514,6 +522,8 @@ async def test_local_common_checkout() -> None:
         scenarios = (*scenarios, ("redis-timeout", "inventory", 502))
     if mode == "local-order-controls":
         scenarios = (("memory-leak", "order", 200), ("http-500", "order", 502))
+    if database:
+        scenarios = (("db-pool-exhaustion", "order", 502),)
     if aligned:
         scenarios = (("memory-leak", "order", 200),)
     if mode == "local-order-errors":
@@ -528,6 +538,7 @@ async def test_local_common_checkout() -> None:
                 base / (scenario if payment else service),
                 extended=extended,
                 payment=payment,
+                database=database,
                 aligned=aligned,
                 corroborate=corroborate,
             )

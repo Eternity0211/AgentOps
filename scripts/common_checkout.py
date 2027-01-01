@@ -27,6 +27,7 @@ from agentops_incident_commander.domain import (
 from scripts.develop_checkout_chain import CheckoutAdapter, chain, identifier
 from scripts.develop_dependency_intervals import DependencyAdapter
 from scripts.develop_http_intervals import IntervalAdapter
+from scripts.postgres_events import PostgresLogs
 from scripts.replay_checkout_gate import PRINCIPAL
 
 Row = dict[str, Any]
@@ -210,6 +211,55 @@ class LinkedPaymentTrace(CheckoutAdapter):
         )
 
 
+class DatabaseTrace(LinkedPaymentTrace):
+    policy = "checkout-attributes/2.4.0"
+
+    def observation(self, detail: Row, key: str) -> Row:
+        row = super().observation(detail, key)
+        saves = [
+            (batch, span)
+            for batch in detail["batches"]
+            for scope in batch["scopeSpans"]
+            for span in scope["spans"]
+            if span["name"] == "postgres.save_order"
+        ]
+        if not saves:
+            return row
+        ((batch, span),) = saves
+        attrs = attributes(span)
+        if (
+            [
+                a["value"]["stringValue"]
+                for a in batch["resource"]["attributes"]
+                if a["key"] == "service.name"
+            ]
+            != ["agentops-simulator-order"]
+            or span["kind"] != "SPAN_KIND_CLIENT"
+            or identifier(span["parentSpanId"], 8).hex() != row["order_span"]
+            or attrs["db.system.name"] != {"stringValue": "postgres"}
+            or attrs["db.operation.name"] != {"stringValue": "save_order"}
+            or not row["client_end"]
+            <= int(span["startTimeUnixNano"])
+            <= int(span["endTimeUnixNano"])
+            <= row["order_end"]
+        ):
+            raise ValueError("unbound database save")
+        pool = {}
+        for name in ("size", "idle"):
+            value = attrs["db.client.connection.pool." + name]["intValue"]
+            if not re.fullmatch("[0-9]{1,5}", value):
+                raise ValueError("invalid pool measurement")
+            pool[name] = int(value)
+        row["save"] = dict(
+            span=identifier(span["spanId"], 8).hex(),
+            start=int(span["startTimeUnixNano"]),
+            end=int(span["endTimeUnixNano"]),
+            error=span.get("status", {}).get("code") == "STATUS_CODE_ERROR",
+            **pool,
+        )
+        return row
+
+
 async def capture(
     root: Path,
     *,
@@ -217,8 +267,11 @@ async def capture(
     payment: bool = False,
     corroborate: bool = False,
     aligned: bool = False,
+    database: bool = False,
     skus: tuple[str, ...] | None = None,
 ) -> list[int]:
+    if database and (not corroborate or aligned):
+        raise ValueError("database requires base checkout plan")
     if aligned and not corroborate:
         raise ValueError("aligned sampling requires full checkout evidence")
     if corroborate and not payment:
@@ -327,6 +380,12 @@ async def capture(
             if payment
             else ExtendedTraceAdapter
         )
+        if database:
+            await read(
+                "order", DependencyAdapter("query_metrics", start, end + timedelta(seconds=20))
+            )
+            await read("order", PostgresLogs("query_logs", start, end))
+            adapter = DatabaseTrace
         await read("gateway", adapter("query_traces", start, end))
     else:
         await read("gateway", CommonTraceAdapter("query_traces", start, end))

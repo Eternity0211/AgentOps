@@ -58,6 +58,7 @@ def order_consistent(
     metric_end: int,
     *,
     payment: bool = False,
+    database: bool = False,
 ) -> bool:
     if len(traces) != 6 or len({t["trace_id"] for t in traces}) != 6:
         return False
@@ -67,7 +68,10 @@ def order_consistent(
             return False
         if t["http"] == dict(gateway=200, order=200, inventory=200, payment=200):
             continue
-        if payment:
+        if database:
+            if t["http"] != dict(gateway=502, order=503, inventory=200, payment=200):
+                return False
+        elif payment:
             if t["http"] not in [
                 dict(gateway=502, order=502, inventory=200, payment=status) for status in (503, 200)
             ]:
@@ -80,7 +84,8 @@ def order_consistent(
         failed.append(t)
     if not failed:
         return not logs and not metrics
-    if metrics != [dict(route="/v1/orders", status="502", evaluated_ns=metric_end)] or len(
+    expected = "503" if database else "502"
+    if metrics != [dict(route="/v1/orders", status=expected, evaluated_ns=metric_end)] or len(
         logs
     ) != len(failed):
         return False
@@ -89,14 +94,14 @@ def order_consistent(
         (event := by_trace.get(t["trace_id"])) is not None
         and event["span_id"] == t["order_span"]
         and event["route"] == "/v1/orders"
-        and event["status"] == "502"
+        and event["status"] == expected
         and t["order_start"] <= event["event_ns"] <= t["order_end"]
         for t in failed
     )
 
 
 def restore(root: Path, *, count: int = 5) -> ExperimentEvidence:
-    if count not in (5, 7, 9, 15):
+    if count not in (5, 7, 9, 11, 15):
         raise ValueError("unknown plan length")
     audit = [json.loads(line) for line in (root / "audit.jsonl").read_bytes().splitlines()]
     adapter = TypeAdapter(Evidence)

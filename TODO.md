@@ -712,6 +712,8 @@ measurement shows no need; closing it does not mean implementing it.
         with outer samples and allocator release controls. Retain the prior miss.
       - [x] FC4h-bc Record [three paired memory rounds](docs/FC4H_READ_GROUPS.md#repeated-memory-comparison)
         with release and rebound controls, extra read time and the aligned miss.
+      - [x] FC4h-bd Verify [PostgreSQL save failures](docs/FC4H_READ_GROUPS.md#database-checkout-evidence)
+        with matched checkout evidence. Retain the unresolved pool timeout gap.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

@@ -1268,3 +1268,35 @@ Use `python -m scripts.replay_memory_repeats` with the private archives.
 The one-shot capture command `python -m scripts.capture_memory_repeats --local-simulator`
 requires a clean capture destination and modifies the local simulator.
 New runs need separate archives and cannot replace the published observations.
+
+## Database checkout evidence
+
+[Development replay](../evaluation/recall_development/database-checkout.json)
+adds two order service reads to the nine checkout reads. PostgreSQL
+operation metrics and linked database events accompany projection 2.4,
+which binds each save span to its parent order after payment. The metric
+indicates an increase over a wider scrape interval. The six individual
+requests are identified by their traces and logs.
+
+The baseline produced six successful saves and a handoff. In the injected
+window all six requests reached successful inventory and payment calls,
+then failed saving the order. Each returned order 503 and gateway 502.
+Pool snapshots at entry showed five connections and zero idle. The four
+readiness failures are excluded from the six order failures.
+
+The intended timeout claim lacked evidence. Loki returned zero linked
+pool timeout events. The simulator wraps both connection acquisition
+and the operation in the same timeout in `dependencies.py`. Even that
+timer alone cannot identify which phase timed out. After inspecting the
+development data we limited the candidate to failed saves with no idle
+connections observed at entry. The Gate resolved the error metric,
+operation logs and checkout traces for this narrower observation.
+Pool exhaustion remains unconfirmed. No recovery or retry is authorized.
+
+The opt-in local common checkout test used `AGENTOPS_INTERVAL_FAULT=local-database`.
+Cleanup restored the order configuration and a fresh checkout succeeded.
+Verify the retained private evidence with the following command.
+
+```text
+python -m scripts.database_checkout artifacts/common-checkout/010baa1ac6b24888a9ccda8e9e7cbc5c
+```

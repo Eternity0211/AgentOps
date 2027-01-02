@@ -1435,3 +1435,32 @@ Run `python -m scripts.six_checkout <archive>` on the original private
 directory to compare bytes. For fresh captures use a separate checkout
 without the previous summary. Timestamps and hashes change. Set
 `AGENTOPS_SIX_ARCHIVE` to the original directory for the private replay test.
+
+## Six checkout refusal controls
+
+The [offline matrix](../evaluation/recall_development/six-checkout-controls.json)
+uses the seven existing windows in the preceding replay. Array positions
+follow the eleven reads listed in the file. Removing each record separately
+produced 77 handoffs for incomplete plans. Changing one projection per read
+produced 77 more handoffs. All stopped before the generic Gate. The original
+seven decisions still reproduce byte for byte.
+
+The controls change process identity, reservation outcomes, HTTP status,
+save activity, readiness ownership or one trace status. The first database
+HTTP metric was a readiness probe. Changing its status alone left the
+decision unchanged. The conflict test targets the order route explicitly.
+
+The common replay now requires matching inventory activity even on payment
+and database paths. Successful inventory events lack trace IDs in this
+projection. Each must fall between the Redis and inventory span ends of
+exactly one request, with six distinct matches and a positive operation
+metric. Errors also require matching trace and span IDs. This temporal
+association is weaker than an explicit link. Early order failures require
+no reservation activity.
+
+Run `python -m scripts.six_checkout_controls <archive>` in a standalone
+process. It checks the original archive, substitutes rows in memory after
+verification and checks the originals again. Missing records are removed
+from a copy of the restored record map. Broken archives still fail replay.
+These are synthetic challenges to content checks on reused development
+data. They do not measure provider performance or artifact tamper detection.

@@ -720,6 +720,7 @@ measurement shows no need; closing it does not mean implementing it.
         to the save span, verify rollback and retain unresolved fixture failures.
       - [x] FC4h-bg Verify [pool wait corroboration](docs/FC4H_READ_GROUPS.md#pool-wait-evidence-gate) and refusal controls on four local checkouts.
       - [x] FC4h-bh Verify [six checkout families](docs/FC4H_READ_GROUPS.md#six-checkout-families) and baseline with eleven identical reads per window.
+      - [x] FC4h-bi Verify [missing and conflicting checkout reads](docs/FC4H_READ_GROUPS.md#six-checkout-refusal-controls) across all seven development windows.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

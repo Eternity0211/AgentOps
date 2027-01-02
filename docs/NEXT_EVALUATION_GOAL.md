@@ -73,8 +73,11 @@ The [pool wait gate](FC4H_READ_GROUPS.md#pool-wait-evidence-gate)
 admitted only acquisition timeout across four local checkouts.
 The [eleven-read replay](FC4H_READ_GROUPS.md#six-checkout-families)
 supported six bounded observations and handed off the healthy baseline.
-Next, test missing and contradictory inputs on each branch of this
-shared plan before any new model comparison.
+The [refusal matrix](FC4H_READ_GROUPS.md#six-checkout-refusal-controls)
+withheld all 154 synthetic challenges and preserved the original decisions.
+Next, check whether the model-facing diagnosis contract can represent the
+six observations without upgrading symptoms to unsupported root causes.
+Verify exact evidence references and refusal behavior before paid work.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

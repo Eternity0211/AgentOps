@@ -1,0 +1,259 @@
+{
+  "plan": [
+    [
+      "order",
+      "metrics",
+      "order-rss-anon/1.0.0"
+    ],
+    [
+      "order",
+      "metrics",
+      "order-rss-anon/1.0.0"
+    ],
+    [
+      "inventory",
+      "metrics",
+      "dependency-interval/1.1.0"
+    ],
+    [
+      "inventory",
+      "logs",
+      "dependency-interval/1.1.0"
+    ],
+    [
+      "order",
+      "metrics",
+      "linked-http-errors/1.0.0"
+    ],
+    [
+      "order",
+      "logs",
+      "linked-http-errors/1.0.0"
+    ],
+    [
+      "payment",
+      "metrics",
+      "payment-http/1.0.0"
+    ],
+    [
+      "payment",
+      "logs",
+      "payment-http/1.0.0"
+    ],
+    [
+      "order",
+      "metrics",
+      "dependency-interval/1.1.0"
+    ],
+    [
+      "order",
+      "logs",
+      "postgres-events/1.0.0"
+    ],
+    [
+      "gateway",
+      "traces",
+      "checkout-attributes/2.4.0"
+    ]
+  ],
+  "schema_version": "six-checkout-controls/1.0.0",
+  "source_sha256": "76cd2fd196fa13258000da8897d2722f51313129d3fca7fc076a8604979fd9b1",
+  "windows": {
+    "bad-configuration": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "no_corroborated_payment_failure",
+        "no_corroborated_payment_failure",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save",
+        "invalid_or_unbound_evidence"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    },
+    "baseline": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "no_corroborated_payment_failure",
+        "no_corroborated_payment_failure",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    },
+    "db-pool-exhaustion": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "insufficient_save_error_evidence",
+        "insufficient_save_error_evidence",
+        "insufficient_save_error_evidence",
+        "insufficient_save_error_evidence",
+        "insufficient_save_error_evidence",
+        "competing_or_unresolved_save",
+        "insufficient_save_error_evidence"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    },
+    "downstream-latency": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "no_corroborated_payment_failure",
+        "no_corroborated_payment_failure",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save",
+        "invalid_or_unbound_evidence"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    },
+    "http-500": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "unsupported_order_failure",
+        "unsupported_order_failure",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save",
+        "insufficient_or_competing_signals"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    },
+    "memory-leak": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    },
+    "redis-timeout": {
+      "contradictory": [
+        "invalid_or_unbound_evidence",
+        "invalid_or_unbound_evidence",
+        "inconsistent_reservations",
+        "inconsistent_reservations",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "insufficient_or_competing_signals",
+        "competing_or_unresolved_save",
+        "competing_or_unresolved_save",
+        "insufficient_or_competing_signals"
+      ],
+      "missing": [
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan",
+        "incomplete_read_plan"
+      ]
+    }
+  }
+}

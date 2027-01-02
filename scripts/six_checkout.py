@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import hashlib
 import json
+import math
 import subprocess
 from copy import copy
 from datetime import timedelta
@@ -70,7 +71,51 @@ def save_path(rows: list[Row], metrics: list[Row], events: list[Row]) -> str:
     return "completed"
 
 
+def reservations(rows: list[Row], metrics: list[Row], logs: list[Row]) -> bool:
+    """Successful reservation events have timestamps but no trace identifiers."""
+    if len(rows) != 6 or len({t["trace_id"] for t in rows}) != 6:
+        return False
+    statuses = {t["http"].get("inventory") for t in rows}
+    active = [m for m in metrics if m["operation"] == "reserve_inventory" and m["increase"] != 0]
+    events = [e for e in logs if e["operation"] == "reserve_inventory"]
+    if statuses == {None}:
+        return not active and not events
+    if statuses not in ({200}, {503}) or len(active) != 1 or len(events) != 6:
+        return False
+    outcome = "ok" if statuses == {200} else "error"
+    metric = active[0]
+    if not (
+        metric["dependency"] == "redis"
+        and metric["result"] == outcome
+        and math.isfinite(metric["increase"])
+        and metric["increase"] >= 1
+    ):
+        return False
+    matched = set()
+    for event in events:
+        matches = [t for t in rows if t["redis_end"] <= event["event_ns"] <= t["inventory_end"]]
+        if len(matches) != 1 or event["dependency"] != "redis" or event["result"] != outcome:
+            return False
+        trace = matches[0]
+        if outcome == "error" and (
+            event.get("trace_id") != trace["trace_id"]
+            or event.get("span_id") != trace["inventory_span"]
+        ):
+            return False
+        matched.add(trace["trace_id"])
+    return len(matched) == 6
+
+
 async def review(store: ExperimentEvidence) -> Row:
+    if len(store.records) != len(PLAN):
+        return result(store, "incomplete_read_plan")
+    try:
+        return await _review(store)
+    except (ValueError, KeyError, IndexError, TypeError):
+        return result(store, "invalid_or_unbound_evidence")
+
+
+async def _review(store: ExperimentEvidence) -> Row:
     data = verified_rows(store, PLAN)
     records = list(store.records.values())
     trace = records[-1]
@@ -84,6 +129,8 @@ async def review(store: ExperimentEvidence) -> Row:
         ):
             return result(store, "unbound_read")
     rows = data[-1]
+    if not reservations(rows, data[2], data[3]):
+        return result(store, "inconsistent_reservations")
     save = save_path(rows, data[8], data[9])
     if save == "failed":
         return dict(branch="database", **await database_checkout.review(store))

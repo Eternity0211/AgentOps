@@ -1,0 +1,299 @@
+{
+  "schema_version": "checkout-causes/1.0.0",
+  "source_sha256": "76cd2fd196fa13258000da8897d2722f51313129d3fca7fc076a8604979fd9b1",
+  "windows": {
+    "bad-configuration": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "8f7364309f39dbd7acfa65a6969d95fbf355433930ae14bbd69f41336e391ca2"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "8f7364309f39dbd7acfa65a6969d95fbf355433930ae14bbd69f41336e391ca2"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_single_cause",
+          "report_sha256": "7c62d2422d253c983ea3e8cc53738afc65059ac4c05ca531e1e2cf3d049808f2"
+        },
+        "key": null,
+        "snapshot_sha256": "171563bc6db14dd5a479ff86e2c5d0d2b6313b5ece5bcb2bf50c39f8f574d1f8"
+      }
+    },
+    "baseline": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "c43b48ce8882c586e7015b928c989033f7ac383b8b0d877925da1279bb339215"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "c43b48ce8882c586e7015b928c989033f7ac383b8b0d877925da1279bb339215"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_single_cause",
+          "report_sha256": "b39ab76874f17be5e0030599e6bc51df93813d4c93f171d245cb1612704ece84"
+        },
+        "key": null,
+        "snapshot_sha256": "a27dd7c69f6b759cc8cc167bd5f7d8420a76e187eaa4dd9827d46b7399ab6b56"
+      }
+    },
+    "db-pool-exhaustion": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "01f340c8e148ef4449ab04ea00bccac5a6db790450a29245341c61ea4d9ba2a5"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "01f340c8e148ef4449ab04ea00bccac5a6db790450a29245341c61ea4d9ba2a5"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_single_cause",
+          "report_sha256": "d6619f4d2f170fb7737e922943ff3be9860dd9c25596a82ea4d7de0fa9b1a4ee"
+        },
+        "key": null,
+        "snapshot_sha256": "e6409b2aad7b1a66b96bc0fc983a1751abbe215e5cd23788598ef58e50f8662e"
+      }
+    },
+    "downstream-latency": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:28:32.378154+00:00",
+            "decision_sha256": "b97b75c2606b7140c8be3e562ac16fdd3ebd24096162e7553e8db67e11ff6836",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 5
+          },
+          "proposal_sha256": "3248f874957beb62bd9c2377e22df0b11c13089e286046d02f97ac3655131976",
+          "reason": "",
+          "report_sha256": "3248f874957beb62bd9c2377e22df0b11c13089e286046d02f97ac3655131976"
+        },
+        "matched_control_pass": {
+          "contradiction_0": false,
+          "contradiction_1": false,
+          "contradiction_2": false,
+          "contradiction_3": false,
+          "contradiction_4": false,
+          "contradiction_5": false,
+          "empty_10": false,
+          "empty_4": false,
+          "empty_5": false,
+          "empty_6": false,
+          "empty_7": false,
+          "short_duration": false
+        },
+        "redis_end_after_order": 0,
+        "report_refusals": {
+          "certainty": "outside_cause_contract",
+          "counter": "outside_cause_contract",
+          "fabricated": "outside_cause_contract",
+          "foreign": "outside_cause_contract",
+          "instruction": "outside_cause_contract",
+          "missing": "outside_cause_contract",
+          "omitted": "outside_cause_contract",
+          "overclaim": "outside_cause_contract",
+          "padded": "outside_cause_contract",
+          "substituted": "outside_cause_contract"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "ebfa6eeb41ce451d654dd0b4c641108bf10303e306d6a3b4b67f1a0255868b45"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:28:32.378154+00:00",
+            "decision_sha256": "b97b75c2606b7140c8be3e562ac16fdd3ebd24096162e7553e8db67e11ff6836",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 5
+          },
+          "proposal_sha256": "3248f874957beb62bd9c2377e22df0b11c13089e286046d02f97ac3655131976",
+          "reason": "",
+          "report_sha256": "3248f874957beb62bd9c2377e22df0b11c13089e286046d02f97ac3655131976"
+        },
+        "key": "downstream-latency",
+        "snapshot_sha256": "958ec3b3f72598e68dd2a7733571d44e04734b83ef6df6b6f78b30ce7c698d2f"
+      }
+    },
+    "http-500": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "142e5f42c3e21721d3844f02fe7139b2a320b4c0e29a101bad6023c9bca3661d"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "142e5f42c3e21721d3844f02fe7139b2a320b4c0e29a101bad6023c9bca3661d"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_single_cause",
+          "report_sha256": "79937fc1a0003f791d90a486e19e77db59908048c43401b2d4af1bf2461e68d1"
+        },
+        "key": null,
+        "snapshot_sha256": "3a2237a9f9b7d53747498c20b475ddad9601904aeaa86f1044020dd8312890e9"
+      }
+    },
+    "memory-leak": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "a031d7f7e1917046f4f55cc5bdeba526df0eeed92418780562cb892660df40b2"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "a031d7f7e1917046f4f55cc5bdeba526df0eeed92418780562cb892660df40b2"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_single_cause",
+          "report_sha256": "8c228c3853a28bc000040891da680dce26f76ffbc12dffda554d86d7efd7dc4c"
+        },
+        "key": null,
+        "snapshot_sha256": "27b59fbdb032a0c833b6458b46df0f53bb81fa47aa020a16b5a83d059b96e11d"
+      }
+    },
+    "redis-timeout": {
+      "downstream-latency": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "insufficient_cause_evidence",
+          "report_sha256": "020ee82cb1d696633d37fc2ab9b9d9d1ea2f533fdc229a34abaf3c6d9b6e3386"
+        }
+      },
+      "redis-timeout": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:25:49.996088+00:00",
+            "decision_sha256": "796e370d0f2c4113a47122a7785673ae4910b575a96269c3e8eeda6012114a9d",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "b93d2d7458999597e700d1df588ed58e0247798f6de5e1caeb184f6e07e57200",
+          "reason": "",
+          "report_sha256": "b93d2d7458999597e700d1df588ed58e0247798f6de5e1caeb184f6e07e57200"
+        },
+        "matched_control_pass": {
+          "contradiction_0": false,
+          "contradiction_1": false,
+          "contradiction_2": false,
+          "contradiction_3": false,
+          "contradiction_4": false,
+          "contradiction_5": false,
+          "empty_10": false,
+          "empty_2": false,
+          "empty_3": false,
+          "short_duration": false
+        },
+        "redis_end_after_order": 1,
+        "report_refusals": {
+          "certainty": "outside_cause_contract",
+          "counter": "outside_cause_contract",
+          "fabricated": "outside_cause_contract",
+          "foreign": "outside_cause_contract",
+          "instruction": "outside_cause_contract",
+          "missing": "outside_cause_contract",
+          "omitted": "outside_cause_contract",
+          "overclaim": "outside_cause_contract",
+          "padded": "outside_cause_contract",
+          "substituted": "outside_cause_contract"
+        }
+      },
+      "selection": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:25:49.996088+00:00",
+            "decision_sha256": "796e370d0f2c4113a47122a7785673ae4910b575a96269c3e8eeda6012114a9d",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "b93d2d7458999597e700d1df588ed58e0247798f6de5e1caeb184f6e07e57200",
+          "reason": "",
+          "report_sha256": "b93d2d7458999597e700d1df588ed58e0247798f6de5e1caeb184f6e07e57200"
+        },
+        "key": "redis-timeout",
+        "snapshot_sha256": "fe58a02f39564de7ed832a3d5eb3734a9f8fc8206b822cfcfd34a348eeefd4e1"
+      }
+    }
+  }
+}

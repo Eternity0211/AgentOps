@@ -1576,3 +1576,40 @@ this mismatch without writing outcomes. Keep observation support and
 cause-level scoring separate. A new protocol must define the permitted
 claims, evidence requirements, matched controls and refusal rules before
 collecting independent data. Never relabel the earlier reports for credit.
+
+## Dependency cause contracts
+
+The [development replay](../evaluation/recall_development/checkout-causes.json)
+creates new scoped proposals directly from the eleven-read snapshot.
+It preserves the previous observation reports. The deterministic selector
+receives no scenario name. It requires exactly one supported dependency
+path, otherwise it emits a handoff. Each proposal must match the closed
+DiagnosisReport template and exact references. The reviewer rechecks the
+original eleven reads, the corresponding observation and the submitted
+claim through the Gate at capture time. The two-second thresholds apply
+only to the simulator defaults in app.py and dependencies.py.
+
+* Redis requires all six reservations to show an explicit Redis timeout,
+  error status, at least two seconds of Redis operation time, inventory
+  503, linked failure events and an error metric. Three references resolved.
+  One Redis operation ended 81,963 ns after its order span ended. The claim
+  concerns inventory reservation timeouts. It cannot establish that every
+  order client received an inventory failure before returning.
+* Payment requires six authorizations over two seconds in both linked
+  access logs and server spans, successful payment HTTP status, server
+  completion after the order client failed and corroborating order errors.
+  Five references resolved. Transport failure does not identify the
+  exception type, payment settlement or retry safety.
+
+Two of fourteen report and window combinations passed. Automatic selection
+matched both and handed off the baseline and four other faults. The
+selector rejected 22 edited projections across the two positive windows.
+These empty one cited read at a time, contradict one of six traces or
+shorten durations. The report reviewer withheld 20 separate edits including
+invented citations, gaps and stronger causal assertions. Only the original
+windows have archived telemetry. These synthetic controls test predicates.
+
+Run `python -m scripts.checkout_causes <archive>` on the private development
+archive. The result is deterministic development evidence only. Reused
+windows and post-inspection rules cannot count toward confirmation or
+a four-arm quality comparison. No provider or recovery call is made.

@@ -724,6 +724,7 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-bj Verify [diagnosis report scope](docs/FC4H_READ_GROUPS.md#checkout-report-scope) for six observations, exact citations and adversarial edits.
       - [x] FC4h-bk Verify [bounded checkout context](docs/FC4H_READ_GROUPS.md#checkout-context-on-the-wire) with the mock structured adapter, chronological reads and refusal controls.
       - [x] FC4h-bl Audit [four-group input and scoring compatibility](docs/FC4H_READ_GROUPS.md#four-group-input-and-scoring-audit) and preserve all eleven reads without awarding cause credit.
+      - [x] FC4h-bm Verify [dependency cause contracts](docs/FC4H_READ_GROUPS.md#dependency-cause-contracts) for Redis timeout and downstream latency with matched refusal controls.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

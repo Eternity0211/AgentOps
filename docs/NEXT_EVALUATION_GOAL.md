@@ -83,9 +83,12 @@ references. It used scripted outputs only. The [input and scoring audit](FC4H_RE
 found seven legacy keys for eleven reads. The development snapshot
 preserves all reads. Only reservation timeout and late payment directly
 show the relevant mechanism. No observation ID earns cause credit.
-Next, verify a separate cause-level contract with matched negative controls
-for those two mechanisms. Keep unsupported attribution at handoff and
-retain the confirmed-history prerequisite for the fourth arm.
+The [dependency cause replay](FC4H_READ_GROUPS.md#dependency-cause-contracts)
+supported two new scoped reports on reused inputs and withheld the other
+five windows. Next, verify whether a twelfth read can bind order deployment
+evidence to the HTTP and retention windows without exposing fault labels.
+Require a stable predecessor and onset evidence before attributing a regression.
+Keep the confirmed-history prerequisite for the fourth arm.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

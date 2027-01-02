@@ -714,6 +714,8 @@ measurement shows no need; closing it does not mean implementing it.
         with release and rebound controls, extra read time and the aligned miss.
       - [x] FC4h-bd Verify [PostgreSQL save failures](docs/FC4H_READ_GROUPS.md#database-checkout-evidence)
         with matched checkout evidence. Retain the unresolved pool timeout gap.
+      - [x] FC4h-be Verify [PostgreSQL phase controls](docs/FC4H_READ_GROUPS.md#postgresql-phase-controls)
+        through the local Collector and Tempo. Retain checkout attribution limits.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

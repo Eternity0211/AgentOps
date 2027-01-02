@@ -1300,3 +1300,40 @@ Verify the retained private evidence with the following command.
 ```text
 python -m scripts.database_checkout artifacts/common-checkout/010baa1ac6b24888a9ccda8e9e7cbc5c
 ```
+
+## PostgreSQL phase controls
+
+[Tempo replay](../evaluation/recall_development/postgres-phases.json)
+covers four read-only calls in an isolated process in the local order
+container. The probe verifies the simulator dependency source hash and
+uses a separate asyncpg pool per case. All five slots are held at entry.
+The occupied case keeps all five. The other cases return one holder
+immediately before acquisition. The existing store applies one shared
+deadline, set to 500 ms for this development probe.
+
+| Case | Acquired | Observed phase | Span duration (ms) |
+| --- | --- | --- | ---: |
+| Normal SELECT | Yes | Completed | 1.70 |
+| All connections held | No | Acquisition timeout | 501.14 |
+| Slow SELECT | Yes | Execution timeout | 505.86 |
+| Delayed context exit | Yes | Release timeout | 502.13 |
+
+The slow query uses PostgreSQL sleep. The release control inserts a
+delay before leaving the acquisition context and does not simulate a
+driver malfunction. Only an interrupted acquisition at full capacity
+with zero idle slots at both measurements and no successful acquisition
+qualifies as a pool wait timeout. The classifier consumes projected
+attributes without case names. Cancellation alone cannot establish a
+timeout. The outer store must also report a timeout cause.
+
+The probe sent spans under a separate development service through the
+local OpenTelemetry Collector. All four were read back from Tempo by
+trace ID. This verifies the probe export path. The earlier checkout
+archive still lacks phase evidence. The frozen simulator, runtime Gate,
+and recovery permissions are unchanged.
+
+Replay retained private traces with `python -m scripts.replay_pg_phases`.
+The opt-in `--capture-local` mode requires an unused archive directory.
+Use `--resume-export` to fetch missing traces after IDs have been saved.
+New measurements have different trace hashes and timings and cannot
+replace the published archive.

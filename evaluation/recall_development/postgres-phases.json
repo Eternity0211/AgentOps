@@ -1,0 +1,54 @@
+{
+  "probe": "6a0a0320505ab53d0001d1ee2dee47557c6381e51f1a4bcc8d068745bd1cf82b",
+  "results": {
+    "normal": {
+      "acquired": true,
+      "capacity": 5,
+      "classification": "completed",
+      "elapsed_ns": 1702629,
+      "idle": 0,
+      "outcome": "ok",
+      "phase": null,
+      "sha256": "a11da3d301c3a6adbf39c5abf90761aa0129c354e196c85243e6a09f4c88c595",
+      "size": 5
+    },
+    "occupied": {
+      "acquired": false,
+      "capacity": 5,
+      "classification": "pool_wait_timeout",
+      "elapsed_ns": 501141658,
+      "idle": 0,
+      "idle_after": 0,
+      "outcome": "timeout",
+      "phase": "acquire",
+      "sha256": "73e36b90bb6aee3636603a61a76e40c78a3c041defce1618d1073109b4aca562",
+      "size": 5
+    },
+    "slow-query": {
+      "acquired": true,
+      "capacity": 5,
+      "classification": "execute_timeout",
+      "elapsed_ns": 505860443,
+      "idle": 0,
+      "idle_after": 1,
+      "outcome": "timeout",
+      "phase": "execute",
+      "sha256": "eb03f3a71982d3b983189c7199bb7c4aeb88c0a0332a2aaf9a5aefc92f29be70",
+      "size": 5
+    },
+    "slow-release": {
+      "acquired": true,
+      "capacity": 5,
+      "classification": "release_timeout",
+      "elapsed_ns": 502134879,
+      "idle": 0,
+      "idle_after": 1,
+      "outcome": "timeout",
+      "phase": "release",
+      "sha256": "430a798a591e573dd011da8cd3526d91b5bec997f0e35fffc4b819a10064b13e",
+      "size": 5
+    }
+  },
+  "schema_version": "postgres-phases/1.0.0",
+  "source": "3f84e4d36eaf27fd62042d8f58b607bb61afd99ffdb85dcee8975102ed527faa"
+}

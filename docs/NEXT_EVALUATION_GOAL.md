@@ -66,9 +66,12 @@ found one additional miss with aligned sampling. Keep outer probes and
 retain both historical misses. [Database checkout evidence](FC4H_READ_GROUPS.md#database-checkout-evidence)
 supports failed saves with no idle connections at entry. The isolated
 [phase probe](FC4H_READ_GROUPS.md#postgresql-phase-controls) separates
-acquisition, execution and release timeouts through Tempo. Next, verify
-phase attribution on a development order save with linked checkout
-evidence and controls before claiming checkout pool exhaustion.
+acquisition, execution and release timeouts through Tempo. The
+[checkout controls](FC4H_READ_GROUPS.md#postgresql-checkout-phase-controls)
+now bind those phases to rollback-only order saves. Next, verify that
+the selector requires independent corroboration for pool attribution
+and hands off missing or contradictory phase evidence before any
+new model comparison.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

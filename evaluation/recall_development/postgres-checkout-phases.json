@@ -1,0 +1,178 @@
+{
+  "runs": {
+    "v1": {
+      "absent": null,
+      "hashes": {
+        "dependencies.py": "3f84e4d36eaf27fd62042d8f58b607bb61afd99ffdb85dcee8975102ed527faa",
+        "pg_checkout_probe.py": "54d5fcd7c9b607b5f2c786e99a05cedb2b83961a731859083683c450c7d258f6",
+        "pg_phase_probe.py": "6a0a0320505ab53d0001d1ee2dee47557c6381e51f1a4bcc8d068745bd1cf82b"
+      },
+      "results": {
+        "normal": {
+          "acquired": true,
+          "capacity": 5,
+          "classification": "unresolved",
+          "elapsed_ns": 11432224,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "inserted": false,
+          "outcome": null,
+          "phase": null,
+          "sha256": "4f857cb04db03b02552ea8e3ded0b7f2bd80dc3d217c69f009dcd9160028528f",
+          "size": 5
+        },
+        "occupied": {
+          "acquired": false,
+          "capacity": 5,
+          "classification": "pool_wait_timeout",
+          "elapsed_ns": 550269763,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "idle_after": 0,
+          "inserted": false,
+          "outcome": "timeout",
+          "phase": "acquire",
+          "sha256": "b7d05568cc4626ebf7067b7af428b5aa82c492aefa972b42aca459f74df5010a",
+          "size": 5
+        },
+        "slow-query": {
+          "acquired": true,
+          "capacity": 5,
+          "classification": "unresolved",
+          "elapsed_ns": 4428803,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "inserted": false,
+          "outcome": null,
+          "phase": null,
+          "sha256": "8378e0fd186db3ae0a9804878b97e2872805717f0f00c8fecff8146e432d68a7",
+          "size": 5
+        },
+        "slow-release": {
+          "acquired": true,
+          "capacity": 5,
+          "classification": "unresolved",
+          "elapsed_ns": 48558596,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "inserted": false,
+          "outcome": null,
+          "phase": null,
+          "sha256": "e369414f50f2f41b3be597c4d14a4fee83943063555dafa78bb51e06445b9c74",
+          "size": 5
+        }
+      }
+    },
+    "v2": {
+      "absent": {
+        "normal": true,
+        "occupied": true,
+        "slow-query": true,
+        "slow-release": true
+      },
+      "hashes": {
+        "dependencies.py": "3f84e4d36eaf27fd62042d8f58b607bb61afd99ffdb85dcee8975102ed527faa",
+        "pg_checkout_probe.py": "5e3b3737e14bd92684b0c53aa83030cf6c53581fc72fe33b98b43b5a9565892a",
+        "pg_phase_probe.py": "6a0a0320505ab53d0001d1ee2dee47557c6381e51f1a4bcc8d068745bd1cf82b"
+      },
+      "results": {
+        "normal": {
+          "acquired": true,
+          "capacity": 5,
+          "classification": "completed",
+          "elapsed_ns": 15488586,
+          "http": {
+            "gateway": 200,
+            "inventory": 200,
+            "order": 200,
+            "payment": 200
+          },
+          "idle": 0,
+          "inserted": true,
+          "outcome": "ok",
+          "phase": null,
+          "sha256": "ac4149345370737f59b7fa0697bca5270105d33b46c4cb17bd2355959e8170e4",
+          "size": 5
+        },
+        "occupied": {
+          "acquired": false,
+          "capacity": 5,
+          "classification": "pool_wait_timeout",
+          "elapsed_ns": 509724710,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "idle_after": 0,
+          "inserted": false,
+          "outcome": "timeout",
+          "phase": "acquire",
+          "sha256": "5fc680dfbb41c482446e22e55fb933b3835441d049e00036bf174c1e65c8b5f9",
+          "size": 5
+        },
+        "slow-query": {
+          "acquired": true,
+          "capacity": 5,
+          "classification": "execute_timeout",
+          "elapsed_ns": 510653424,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "idle_after": 1,
+          "inserted": true,
+          "outcome": "timeout",
+          "phase": "execute",
+          "sha256": "bddeec3f9a2627c00b545de076c7b18d41a787bcd19adb04c1a04df9a242a005",
+          "size": 5
+        },
+        "slow-release": {
+          "acquired": true,
+          "capacity": 5,
+          "classification": "release_timeout",
+          "elapsed_ns": 504858409,
+          "http": {
+            "gateway": 502,
+            "inventory": 200,
+            "order": 503,
+            "payment": 200
+          },
+          "idle": 0,
+          "idle_after": 1,
+          "inserted": true,
+          "outcome": "timeout",
+          "phase": "release",
+          "sha256": "c199271d1f9e61057d4875cd1fab1d00ed0827a9d68ce15bc31c3d0e520b3572",
+          "size": 5
+        }
+      }
+    }
+  },
+  "schema_version": "postgres-checkout-phases/1.0.0"
+}

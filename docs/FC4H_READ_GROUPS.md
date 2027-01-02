@@ -1337,3 +1337,41 @@ The opt-in `--capture-local` mode requires an unused archive directory.
 Use `--resume-export` to fetch missing traces after IDs have been saved.
 New measurements have different trace hashes and timings and cannot
 replace the published archive.
+
+## PostgreSQL checkout phase controls
+
+[Checkout replay](../evaluation/recall_development/postgres-checkout-phases.json)
+retains two attempts. In v1 the simulator role lacked TEMP privilege.
+Normal, execution and release cases failed before insertion and remain
+unresolved. The occupied case timed out waiting. No privileges changed.
+
+In v2 a disposable Compose process used the gateway and order ASGI
+handlers, local inventory and payment HTTP services, and the original
+PostgreSQL order insert in a rollback-only transaction. Inventory
+reservations used fresh simulator SKUs and are outside that transaction.
+A separate query confirmed each test order was absent after rollback.
+Even the normal 200 therefore describes handler behavior only.
+
+| Case | Gateway / order | Insert returned | Phase evidence |
+| --- | --- | --- | --- |
+| Normal | 200 / 200 | Yes | Completed |
+| All slots held | 502 / 503 | No | Acquisition timeout |
+| Slow SQL after insert | 502 / 503 | Yes | Execution timeout |
+| Delayed context exit | 502 / 503 | Yes | Release timeout |
+
+Each case started at five of five connections and zero idle. Controls
+returned one slot after the entry measurement. Slow SQL used PostgreSQL
+sleep after the insert and before rollback. The release delay followed
+rollback. A single 500 ms deadline covered all three phases. The replay
+binds phase attributes to the save span inside its order and checks the
+checkout path, downstream successes and observed gateway response.
+Repeated export batches must agree on resource attributes.
+
+These are development traces from instrumented handlers. They cannot
+repair missing evidence in historical captures, prove independent recall
+or authorize recovery. No runtime or frozen evaluation code changed.
+
+Run `python -m scripts.replay_pg_checkout` with both private archives.
+The v2 capture command `python -m scripts.capture_pg_checkout` requires
+a fresh local capture directory and runs simulator transactions. It
+cannot reproduce v1 or replace the archived trace hashes.

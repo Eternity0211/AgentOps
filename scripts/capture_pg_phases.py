@@ -35,7 +35,7 @@ def docker(*args: str, source: bytes | None = None) -> str:
     )
 
 
-def capture() -> None:
+def check_local() -> None:
     if (
         os.environ.get("DOCKER_HOST")
         or docker("context", "show") != "desktop-linux"
@@ -54,6 +54,12 @@ def capture() -> None:
     )
     if actual != digest(SOURCE):
         raise ValueError("simulator source drift")
+
+
+def capture() -> None:
+    check_local()
+    prefix = ("compose", "exec", "-T", "order", "python")
+    actual = digest(SOURCE)
     BASE.mkdir(parents=True)
     ids = json.loads(docker(*prefix, "-", source=PROBE.read_bytes()))
     if (
@@ -68,14 +74,14 @@ def capture() -> None:
     fetch()
 
 
-def fetch() -> None:
-    ids = json.loads((BASE / "index.json").read_bytes())["ids"]
+def fetch(base: Path = BASE) -> None:
+    ids = json.loads((base / "index.json").read_bytes())["ids"]
     with httpx.Client(timeout=5, trust_env=False) as client:
         for name in CASES:
             key = ids[name]
             if not re.fullmatch("[0-9a-f]{32}", key):
                 raise ValueError("invalid trace identity")
-            target = BASE / (name + ".json")
+            target = base / (name + ".json")
             if target.exists():
                 continue
             for _ in range(15):

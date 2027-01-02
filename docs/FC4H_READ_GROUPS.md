@@ -1501,3 +1501,37 @@ can be refused. This checks schema capacity and offline content rules
 only. No provider generated these answers, no recovery was attempted and
 the registered runtime adapter has not changed. Observations do not
 establish fault-family Top-1, remediation eligibility or model recall.
+
+## Checkout context on the wire
+
+The [mock transport replay](../evaluation/recall_development/checkout-context.json)
+uses the existing structured DIAGNOSE adapter with candidate profile 1.12.
+The in-process HTTP handler reads only the serialized context to choose
+a scripted observation. All windows receive the same six choices without
+their evidence positions. The order status choice uses a fixed alias to
+avoid copying a scenario slug. The reviewer converts it back before
+checking the existing report vocabulary. No selector decision, archive
+name or expected answer is included. The harness checks every serialized
+request against the seven window names and checks context equality.
+
+The eleven verified summaries retain their exact evidence IDs. Trace and
+span IDs become local numbers, process identity is checked locally and
+timestamps become nanoseconds relative to the trace window. Logs and
+checkouts are sorted in time order. All six retention points and the
+before and after collection markers survive. Only known telemetry fields
+and enumerated string values are accepted. Context sizes ranged from
+6,196 to 11,466 bytes against the adapter limit of 32,768 bytes. This
+bound excludes the system message and output schema.
+
+Six scripted observations reproduced the reviewed reports. The baseline
+went to handoff. All six explicit gap controls passed schema validation
+but were withheld by the report reviewer. Each of six unknown-reference
+controls exhausted one repair and produced a safe handoff. The 25 mock
+requests include those six repairs. The usage fields in mock responses
+are fixtures and provide no cost or token measurements.
+
+Run `python -m scripts.replay_checkout_context <archive>` with the original
+private eleven-read archive. Tests use `AGENTOPS_SIX_ARCHIVE`. The adapter
+does not contact a provider. This development exercise checks serialization
+and refusal routes. It provides no evidence of model selection quality,
+independent confirmation, fault-family scores or recovery eligibility.

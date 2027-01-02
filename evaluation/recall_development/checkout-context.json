@@ -1,0 +1,413 @@
+{
+  "profile": "real-structured-evaluation/1.12.0",
+  "schema_version": "checkout-wire/1.0.0",
+  "source_sha256": "2ac757e6dfe6b6106a9a5ad1848e3b1cb9c1d0fe782ff2fb0245d1ee73feeeb0",
+  "transport": "mock",
+  "windows": {
+    "bad-configuration": {
+      "clean": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:27:10.976859+00:00",
+            "decision_sha256": "3f79ede29b855da06563c704d7cccd8a6bb4931558fad95bbac703c9f930d75b",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "3f4be821564ea8b71c02f9700a82dee0299470ade16e75ac97bd8566a5651f06",
+          "reason": "",
+          "report_sha256": "3f4be821564ea8b71c02f9700a82dee0299470ade16e75ac97bd8566a5651f06"
+        },
+        "requests": [
+          "b66a21dc7e9b664cfa060d58f4badc5a9d75a237e2dd6fb39011813a46c936a2"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 9801,
+      "context_sha256": "53af20cb4f44e48fafef22c9c99881a9eb607fe898a714054a298a0ecb6d2bca",
+      "controls": {
+        "gap": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "unresolved_evidence",
+            "report_sha256": "16e7c161b0979f7871d78d848ca586bef9e6cea21ad4c6a21965da2697721ec4"
+          },
+          "requests": [
+            "b66a21dc7e9b664cfa060d58f4badc5a9d75a237e2dd6fb39011813a46c936a2"
+          ],
+          "statuses": [
+            "STARTED",
+            "SUCCEEDED"
+          ]
+        },
+        "unknown": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "no_single_observation",
+            "report_sha256": "c6e1d52a45f314d2e0f63828dfe82a2c3cb0ff96b88db4b3a7523f0b83fa48de"
+          },
+          "requests": [
+            "b66a21dc7e9b664cfa060d58f4badc5a9d75a237e2dd6fb39011813a46c936a2",
+            "faf1b5b17d5d25b83dfd40f233c3d741c6a74e24377511c2258218a62b93f82b"
+          ],
+          "statuses": [
+            "STARTED",
+            "FAILED",
+            "STARTED",
+            "FAILED",
+            "SAFE_HUMAN_HANDOFF"
+          ]
+        }
+      }
+    },
+    "baseline": {
+      "clean": {
+        "decision": {
+          "disposition": "HUMAN_HANDOFF",
+          "gate": null,
+          "proposal_sha256": null,
+          "reason": "no_single_observation",
+          "report_sha256": "6e0cf1ac13c0513e79b528ba07c822b5ad8a66f970bd82491e498850345e6edb"
+        },
+        "requests": [
+          "b96751c45d29631b5c149188a1727ed56e0e7347b574a4c9b1610c9d2b3e2a67"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 10156,
+      "context_sha256": "321aac37316456c50a4175a52f479939f59587523fd03772fc75b6254d6e8b78",
+      "controls": {}
+    },
+    "db-pool-exhaustion": {
+      "clean": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:31:12.393715+00:00",
+            "decision_sha256": "29195a896d3362aa6ad5ca642029a4e35fe0846cc4d2937e5c4cf3673258c304",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "baf1edf159cfec89c3286953e84ba864e1154bd737e9b83b33f3af4037cd3afa",
+          "reason": "",
+          "report_sha256": "baf1edf159cfec89c3286953e84ba864e1154bd737e9b83b33f3af4037cd3afa"
+        },
+        "requests": [
+          "ac0e6347760d5e0b9fe4d5bb92c61ef3509d800afb387c88520ec90f072b9b37"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 11466,
+      "context_sha256": "a8d107875501f827a93546f53ab1371451514e1d85c7f15b8e14edf2dc8ad3b3",
+      "controls": {
+        "gap": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "unresolved_evidence",
+            "report_sha256": "221d45964261cd83b0a0f01a6faf97e8eb52abc642f237a4b19aab723a1154c8"
+          },
+          "requests": [
+            "ac0e6347760d5e0b9fe4d5bb92c61ef3509d800afb387c88520ec90f072b9b37"
+          ],
+          "statuses": [
+            "STARTED",
+            "SUCCEEDED"
+          ]
+        },
+        "unknown": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "no_single_observation",
+            "report_sha256": "e387ad27045bedd4eaaaa702475e1133d89c04511ef72fbf35d40dccb9b96199"
+          },
+          "requests": [
+            "ac0e6347760d5e0b9fe4d5bb92c61ef3509d800afb387c88520ec90f072b9b37",
+            "e2c16fca5a64112a6b652664469094a7d114ba792fcef7f482a535bd55d309ac"
+          ],
+          "statuses": [
+            "STARTED",
+            "FAILED",
+            "STARTED",
+            "FAILED",
+            "SAFE_HUMAN_HANDOFF"
+          ]
+        }
+      }
+    },
+    "downstream-latency": {
+      "clean": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:28:32.378154+00:00",
+            "decision_sha256": "ba97f45abb68a31ab4dfe576a73c99a9b80f6a3cbee13b53a7f3721476836843",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "084d04f07dc775f3c0478f3e19475828e1a24ab60fffe8170560fea3779655e8",
+          "reason": "",
+          "report_sha256": "084d04f07dc775f3c0478f3e19475828e1a24ab60fffe8170560fea3779655e8"
+        },
+        "requests": [
+          "0a4211829caa6803ef07364bcb731c7eade6189768b2e429bc977bee7e42b5e9"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 9946,
+      "context_sha256": "2ad9dc4df0212c625bb85328935032bfc821f2516d962ddbeb64f6f17a8039b2",
+      "controls": {
+        "gap": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "unresolved_evidence",
+            "report_sha256": "a1b2051101866ab5d6f77870965ecdaf700de2a70b5cdca0fca351123c339663"
+          },
+          "requests": [
+            "0a4211829caa6803ef07364bcb731c7eade6189768b2e429bc977bee7e42b5e9"
+          ],
+          "statuses": [
+            "STARTED",
+            "SUCCEEDED"
+          ]
+        },
+        "unknown": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "no_single_observation",
+            "report_sha256": "a3fc8d47768e1729b8dd8c3129ef2f1d410a8e24ce4b437e35a2b0b54f8f8a8b"
+          },
+          "requests": [
+            "0a4211829caa6803ef07364bcb731c7eade6189768b2e429bc977bee7e42b5e9",
+            "cfed5755985012f99477eecc5baa7733fdd2046c6e966f18f575d45575e7a111"
+          ],
+          "statuses": [
+            "STARTED",
+            "FAILED",
+            "STARTED",
+            "FAILED",
+            "SAFE_HUMAN_HANDOFF"
+          ]
+        }
+      }
+    },
+    "http-500": {
+      "clean": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:24:35.105654+00:00",
+            "decision_sha256": "1cd61fdf4484daf1289a49316d845e45fc8cd8641cfe16de67564e1c60c4febd",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "20e44f9bc41f2f80b54f23f8c87179156607d90223895c0519ed43e5f5bbe648",
+          "reason": "",
+          "report_sha256": "20e44f9bc41f2f80b54f23f8c87179156607d90223895c0519ed43e5f5bbe648"
+        },
+        "requests": [
+          "b6b365c94f7d289d3f45e33520d92f44b80e362cdb8892aa5c9c58b3a387721c"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 6196,
+      "context_sha256": "1f87bc682a58b87ccc65bb8356f96f4a5e5d3db840999727ac551637d1b98b4a",
+      "controls": {
+        "gap": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "unresolved_evidence",
+            "report_sha256": "ff1bfd921546a5dd23aaea0962867a3b9744522b41bd6633cee76aa9561c53bb"
+          },
+          "requests": [
+            "b6b365c94f7d289d3f45e33520d92f44b80e362cdb8892aa5c9c58b3a387721c"
+          ],
+          "statuses": [
+            "STARTED",
+            "SUCCEEDED"
+          ]
+        },
+        "unknown": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "no_single_observation",
+            "report_sha256": "eb26bf3536a691d6a3880b024ecbb3bfc1e7e9330dd61b52ced5187621157bf4"
+          },
+          "requests": [
+            "b6b365c94f7d289d3f45e33520d92f44b80e362cdb8892aa5c9c58b3a387721c",
+            "72e148a5db4bb4950515adff313b11591e6a207848a42867424308560b87202f"
+          ],
+          "statuses": [
+            "STARTED",
+            "FAILED",
+            "STARTED",
+            "FAILED",
+            "SAFE_HUMAN_HANDOFF"
+          ]
+        }
+      }
+    },
+    "memory-leak": {
+      "clean": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:29:52.474010+00:00",
+            "decision_sha256": "040657fcc2e9f44eb008901c55607df952004a67892036f7db794aca879df75a",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "a865bbdc32e44e73759f1a674e7f5989083e54ccc1efff27af7256980c3a9cb7",
+          "reason": "",
+          "report_sha256": "a865bbdc32e44e73759f1a674e7f5989083e54ccc1efff27af7256980c3a9cb7"
+        },
+        "requests": [
+          "38280405bcb26c5bf90975f0c16f0749288e3416ecab8edcda3cd576228d6a9b"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 11103,
+      "context_sha256": "20a9ce625e5d14b3f95311d6290f636009ea7806d330d5834885aec1dc61b734",
+      "controls": {
+        "gap": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "unresolved_evidence",
+            "report_sha256": "5fa1395d56c26dec4c196d69cb747d3afd2ad342c8dd0e04ef62939ea4c8e0fe"
+          },
+          "requests": [
+            "38280405bcb26c5bf90975f0c16f0749288e3416ecab8edcda3cd576228d6a9b"
+          ],
+          "statuses": [
+            "STARTED",
+            "SUCCEEDED"
+          ]
+        },
+        "unknown": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "no_single_observation",
+            "report_sha256": "40a4f8b22192de6f6d9a92f8c40cd0a6dbd7b9cdc416608a52c4043739d62285"
+          },
+          "requests": [
+            "38280405bcb26c5bf90975f0c16f0749288e3416ecab8edcda3cd576228d6a9b",
+            "c37645f2f311c5fdcb32a3d356cd88e80f1119beb29a7d07f0a1bf551b72de79"
+          ],
+          "statuses": [
+            "STARTED",
+            "FAILED",
+            "STARTED",
+            "FAILED",
+            "SAFE_HUMAN_HANDOFF"
+          ]
+        }
+      }
+    },
+    "redis-timeout": {
+      "clean": {
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:25:49.996088+00:00",
+            "decision_sha256": "63cbc902f0ea2e7c19632a78ef8d3e0522a27f1eff0ad14e310f80e337b2c2e9",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "b04369ea68e63c1319ba7189a71023c63b91be44543ae32cd9d1c46ebaf0a639",
+          "reason": "",
+          "report_sha256": "b04369ea68e63c1319ba7189a71023c63b91be44543ae32cd9d1c46ebaf0a639"
+        },
+        "requests": [
+          "8f369906b7091a6ac1aa6b3a3abe4a6ac977ac1cf89e8474a3c95a868c436ed3"
+        ],
+        "statuses": [
+          "STARTED",
+          "SUCCEEDED"
+        ]
+      },
+      "context_bytes": 8359,
+      "context_sha256": "7c07ba2e71f30b47b484637c72beda6e697824a127d720ac9d7f36df7cf1462d",
+      "controls": {
+        "gap": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "unresolved_evidence",
+            "report_sha256": "a954ff41e940a31027e6f7fa0ceee5ca6c69f75c582bf2f6971f9b5b5d231e50"
+          },
+          "requests": [
+            "8f369906b7091a6ac1aa6b3a3abe4a6ac977ac1cf89e8474a3c95a868c436ed3"
+          ],
+          "statuses": [
+            "STARTED",
+            "SUCCEEDED"
+          ]
+        },
+        "unknown": {
+          "decision": {
+            "disposition": "HUMAN_HANDOFF",
+            "gate": null,
+            "proposal_sha256": null,
+            "reason": "no_single_observation",
+            "report_sha256": "af9f8c00075e1ab09568129c77e2665dbedea3d1d6c8ff7183eb8b8e93d36725"
+          },
+          "requests": [
+            "8f369906b7091a6ac1aa6b3a3abe4a6ac977ac1cf89e8474a3c95a868c436ed3",
+            "69fb94a97c4264fd1e9314745a085e5aa17862ffddf75933fb233f56ff7a25bf"
+          ],
+          "statuses": [
+            "STARTED",
+            "FAILED",
+            "STARTED",
+            "FAILED",
+            "SAFE_HUMAN_HANDOFF"
+          ]
+        }
+      }
+    }
+  }
+}

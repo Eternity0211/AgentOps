@@ -77,10 +77,12 @@ The [refusal matrix](FC4H_READ_GROUPS.md#six-checkout-refusal-controls)
 withheld all 154 synthetic challenges and preserved the original decisions.
 The [report replay](FC4H_READ_GROUPS.md#checkout-report-scope) accepted
 six of 42 scripted reports and withheld all 60 adversarial edits.
-Next, verify a label-free, bounded model context for these observations
-through the mock structured adapter. Check the available evidence IDs,
-chronology, report gaps and separation from fault-family scoring before
-any paid work.
+The [mock adapter replay](FC4H_READ_GROUPS.md#checkout-context-on-the-wire)
+preserved eleven evidence IDs per window and withheld gaps and invented
+references. It used scripted outputs only. Next, check the four-group
+evaluation contract against this observation vocabulary and identify
+which fault labels still lack decisive evidence. Keep symptom reports
+separate from fault-family scores before freezing any independent cohort.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

@@ -101,7 +101,7 @@ def order_consistent(
 
 
 def restore(root: Path, *, count: int = 5) -> ExperimentEvidence:
-    if count not in (5, 7, 9, 11, 15):
+    if count not in (2, 5, 7, 9, 11, 15):
         raise ValueError("unknown plan length")
     audit = [json.loads(line) for line in (root / "audit.jsonl").read_bytes().splitlines()]
     adapter = TypeAdapter(Evidence)

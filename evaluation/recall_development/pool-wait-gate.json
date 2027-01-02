@@ -1,0 +1,149 @@
+{
+  "results": {
+    "normal": {
+      "controls": {},
+      "decision": {
+        "at": "2027-01-02T07:30:48.616313+00:00",
+        "decision_sha256": "9053aae5f49cc287f741cd72cfc8c8003b8180f5c66410132b1cb297d516da8d",
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "resolved": 2
+      },
+      "handoff_required": true,
+      "hashes": {
+        "audit.jsonl": "5bf5f3d65a9ae78f1d81f82840edd8a09cfad8a2b998b728e91232ac422a6aab",
+        "evidence-records-1.json": "21b865c0c08d5f1b2b0122712a2d3b2a7d377b11d50fe88af30b6f11a81e0415",
+        "evidence-records.json": "f85c6e0e770d60f0165f50a483fac01c059290a94644598a38c8bd1cd5daa071"
+      },
+      "idle": [
+        0
+      ],
+      "phase": "completed",
+      "samples": 1
+    },
+    "occupied": {
+      "controls": {
+        "expired": {
+          "at": "2027-01-02T08:30:48.678393+00:00",
+          "decision_sha256": "528ec05cda42ac9e5fb330aa758422bc55b54e9c6852a4a3fabd1c1dbff64bdb",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_EXPIRED",
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 2
+        },
+        "metrics_only": {
+          "at": "2027-01-02T07:30:48.678393+00:00",
+          "decision_sha256": "c9100f27bf51f4fae98d6058982d56363864ccab344368eb37937d57671cb37f",
+          "outcome": "FAIL",
+          "reasons": [
+            "INSUFFICIENT_INDEPENDENT_SOURCES"
+          ],
+          "resolved": 1
+        },
+        "stale": {
+          "at": "2027-01-02T08:30:44.000001+00:00",
+          "decision_sha256": "adff4ccb7d0a40803d18234b200490e9da1dd715c597763e5d4ad6303eb37d65",
+          "outcome": "FAIL",
+          "reasons": [
+            "EVIDENCE_STALE"
+          ],
+          "resolved": 2
+        },
+        "trace_only": {
+          "at": "2027-01-02T07:30:48.678393+00:00",
+          "decision_sha256": "9e1e8cf094b5e44440c6324831b0b79924147eec5cfb9ac1bc48733d9c0efe95",
+          "outcome": "FAIL",
+          "reasons": [
+            "INSUFFICIENT_INDEPENDENT_SOURCES"
+          ],
+          "resolved": 1
+        },
+        "unresolved_counter": {
+          "at": "2027-01-02T07:30:48.678393+00:00",
+          "decision_sha256": "1ebacb0cc8feac32845fbbe3a2b90595fd8129e54df866fb304338ce202980ff",
+          "outcome": "FAIL",
+          "reasons": [
+            "INSUFFICIENT_INDEPENDENT_SOURCES",
+            "UNRESOLVED_COUNTER_EVIDENCE"
+          ],
+          "resolved": 2
+        }
+      },
+      "decision": {
+        "at": "2027-01-02T07:30:48.678393+00:00",
+        "decision_sha256": "822032ec52f4e113d762350c170dd9acce104351898cf995c5b3a091cfa45c43",
+        "outcome": "PASS",
+        "reasons": [],
+        "resolved": 2
+      },
+      "handoff_required": false,
+      "hashes": {
+        "audit.jsonl": "dcaf94cc8e744409d149b771fa3a1cc9c39912db9939e04a5c1f9ddc4c851e52",
+        "evidence-records-1.json": "e82574a08e7cb95a130c6a8324e42badbf86d4cadf6d56b091e6e4e99f1bb0f7",
+        "evidence-records.json": "beaed64d34b148535c2d7b6319efbf8bdd1bbea32dc17bc499d581e75fa587ad"
+      },
+      "idle": [
+        0,
+        0,
+        0
+      ],
+      "phase": "pool_wait_timeout",
+      "samples": 3
+    },
+    "slow-query": {
+      "controls": {},
+      "decision": {
+        "at": "2027-01-02T07:30:48.742031+00:00",
+        "decision_sha256": "d237f98dc09ab549b35a855db18b3101932f694a9d79589dcd4733b4301a8bea",
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "resolved": 2
+      },
+      "handoff_required": true,
+      "hashes": {
+        "audit.jsonl": "453901baca5ea2110ec7de6d8906c095ed1ea5ee000a684c459f175d694da9c1",
+        "evidence-records-1.json": "322b0ae9a97e8aa2d20c42a76da596a65508a525eb56e89e217291307b2be8d0",
+        "evidence-records.json": "164632fc456cc6fb5f6132e3afcf34aa3c0b9242d2c41373f244047b32a6a132"
+      },
+      "idle": [
+        0,
+        0,
+        0
+      ],
+      "phase": "execute_timeout",
+      "samples": 3
+    },
+    "slow-release": {
+      "controls": {},
+      "decision": {
+        "at": "2027-01-02T07:30:48.814959+00:00",
+        "decision_sha256": "ee7019196f2437b18718afa1809500a962ca083ed3218fd7945bb0488055968b",
+        "outcome": "FAIL",
+        "reasons": [
+          "MISSING_EVIDENCE_DECLARED"
+        ],
+        "resolved": 2
+      },
+      "handoff_required": true,
+      "hashes": {
+        "audit.jsonl": "e345c16c5d96f8683f7fbb98aa6cf8678e492bf5ba6d0b96559551619ac2a33d",
+        "evidence-records-1.json": "9696ab85c032f9c11730dcd3ae246a4def784f77e0c017f6f20156f9a33c86e0",
+        "evidence-records.json": "3e0a47b64b0e1c7dabd73c376f76ffadfdb6e9cc19a719787cb9d7a44f28c87d"
+      },
+      "idle": [
+        0,
+        0,
+        0
+      ],
+      "phase": "release_timeout",
+      "samples": 3
+    }
+  },
+  "schema_version": "pool-wait-gate/1.0.0"
+}

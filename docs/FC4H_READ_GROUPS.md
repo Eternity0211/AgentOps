@@ -1375,3 +1375,28 @@ Run `python -m scripts.replay_pg_checkout` with both private archives.
 The v2 capture command `python -m scripts.capture_pg_checkout` requires
 a fresh local capture directory and runs simulator transactions. It
 cannot reproduce v1 or replace the archived trace hashes.
+
+## Pool wait evidence gate
+
+The [four local checkouts](../evaluation/recall_development/pool-wait-gate.json)
+pair a Tempo save span with a separate task reading asyncpg gauges in the
+same process. This gives two gateway evidence types sharing one failure
+domain. All three timeout cases had zero idle connections at all three
+samples. Only acquisition timeout passed the pool wait claim. Execution
+timeout, release timeout and normal completion required human handoff.
+This is a replay decision and performs no recovery.
+
+Require a full pool with no idle slots at entry and timeout, no acquisition
+or insert, and three ordered full, zero-idle readings inside the same save
+span spanning at least 250 ms. Readings cannot establish continuous
+occupancy between samples. The gate refused either source alone, unresolved
+counter-evidence, stale evidence before expiry and expired evidence.
+The counter-evidence control also lacks a second supporting source.
+
+Run `python -m scripts.pool_wait_gate` with the private sampled-v1 archive
+to verify the saved result at collection time. For a fresh local Compose
+experiment use `--capture-local` in a separate checkout without prior
+capture or output. Timestamps and hashes vary. Order writes roll back
+and absence is checked. Simulator inventory reservations on unique SKUs
+remain outside that transaction. These development cases provide no
+independent confirmation or estimate of model recall.

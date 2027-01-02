@@ -12,7 +12,13 @@ ROOT = Path("artifacts/pg-checkout/v2")
 TRIAL = Path("scripts/pg_checkout_probe.py")
 
 
-def capture() -> None:
+SAMPLER = Path("scripts/pg_pool_sampler.py")
+SAMPLED = Path("artifacts/pg-checkout/sampled-v1")
+
+
+def capture(*, sampled: bool = False) -> None:
+    root = SAMPLED if sampled else ROOT
+    sources = (PROBE, TRIAL, SAMPLER) if sampled else (PROBE, TRIAL)
     check_local()
     cid = docker("compose", "ps", "-q", "order")
     image = docker("inspect", "--format", "{{.Image}}", cid)
@@ -20,7 +26,7 @@ def capture() -> None:
         raise ValueError("order image drift")
     mounts = [
         arg
-        for p in (PROBE, TRIAL)
+        for p in sources
         for arg in ("-v", f"{p.resolve().as_posix()}:/probe/scripts/{p.name}:ro")
     ]
     command = [
@@ -37,12 +43,12 @@ def capture() -> None:
         *mounts,
         "order",
         "-m",
-        "scripts.pg_checkout_probe",
+        "scripts.pg_pool_sampler" if sampled else "scripts.pg_checkout_probe",
     ]
-    ROOT.mkdir(parents=True)
+    root.mkdir(parents=True)
     status = subprocess.run(command, capture_output=True, timeout=150)
     if status.returncode:
-        (ROOT / "failure.log").write_bytes(status.stderr)
+        (root / "failure.log").write_bytes(status.stderr)
         raise ValueError("checkout failed, see private capture directory")
     rows = json.loads(status.stdout)
     ids = {name: row["trace"] for name, row in rows.items()}
@@ -57,10 +63,15 @@ def capture() -> None:
         absent={k: v["absent"] for k, v in rows.items()},
         status={k: v["status"] for k, v in rows.items()},
         image=image,
-        hashes={p.name: digest(p) for p in (PROBE, TRIAL, SOURCE)},
+        hashes={p.name: digest(p) for p in (*sources, SOURCE)},
     )
-    (ROOT / "index.json").write_text(json.dumps(index), encoding="utf8")
-    fetch(ROOT)
+    (root / "index.json").write_text(json.dumps(index), encoding="utf8")
+    if sampled:
+        for name in CASES:
+            (root / (name + ".samples.json")).write_text(
+                json.dumps(rows[name]["samples"]), encoding="utf8"
+            )
+    fetch(root)
 
 
 if __name__ == "__main__":

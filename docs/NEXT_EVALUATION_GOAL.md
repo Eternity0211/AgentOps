@@ -68,9 +68,11 @@ supports failed saves with no idle connections at entry. The isolated
 [phase probe](FC4H_READ_GROUPS.md#postgresql-phase-controls) separates
 acquisition, execution and release timeouts through Tempo. The
 [checkout controls](FC4H_READ_GROUPS.md#postgresql-checkout-phase-controls)
-now bind those phases to rollback-only order saves. Next, verify that
-the selector requires independent corroboration for pool attribution
-and hands off missing or contradictory phase evidence before any
+now bind those phases to rollback-only order saves.
+The [pool wait gate](FC4H_READ_GROUPS.md#pool-wait-evidence-gate)
+admitted only acquisition timeout across four local checkouts.
+Next, verify a common read plan across the six development families
+without scenario labels and document unresolved cases before any
 new model comparison.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.

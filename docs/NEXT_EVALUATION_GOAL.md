@@ -79,10 +79,13 @@ The [report replay](FC4H_READ_GROUPS.md#checkout-report-scope) accepted
 six of 42 scripted reports and withheld all 60 adversarial edits.
 The [mock adapter replay](FC4H_READ_GROUPS.md#checkout-context-on-the-wire)
 preserved eleven evidence IDs per window and withheld gaps and invented
-references. It used scripted outputs only. Next, check the four-group
-evaluation contract against this observation vocabulary and identify
-which fault labels still lack decisive evidence. Keep symptom reports
-separate from fault-family scores before freezing any independent cohort.
+references. It used scripted outputs only. The [input and scoring audit](FC4H_READ_GROUPS.md#four-group-input-and-scoring-audit)
+found seven legacy keys for eleven reads. The development snapshot
+preserves all reads. Only reservation timeout and late payment directly
+show the relevant mechanism. No observation ID earns cause credit.
+Next, verify a separate cause-level contract with matched negative controls
+for those two mechanisms. Keep unsupported attribution at handoff and
+retain the confirmed-history prerequisite for the fourth arm.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

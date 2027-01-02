@@ -1535,3 +1535,44 @@ private eleven-read archive. Tests use `AGENTOPS_SIX_ARCHIVE`. The adapter
 does not contact a provider. This development exercise checks serialization
 and refusal routes. It provides no evidence of model selection quality,
 independent confirmation, fault-family scores or recovery eligibility.
+
+## Four-group input and scoring audit
+
+The [compatibility audit](../evaluation/recall_development/checkout-compatibility.json)
+replays the seven development windows through the mock adapter before
+opening the six simulator v1 manifests. These are reused inputs with
+zero independent cases and zero scored attempts. Run
+`python -m scripts.audit_checkout_comparison <archive>` with the private
+eleven-read capture. The public summary retains hashes and aggregate
+measurements without raw records.
+
+The frozen snapshot adapter looks up tool and service. Eleven reads
+produce seven such keys. Order metrics occur four times and order logs
+twice. The development snapshot binds service, source, policy and probe
+position to immutable bytes. It checks every read against the original
+context and requires matching input digests for rules, single model,
+controlled graph and graph with confirmed memory. The audit assigns one
+snapshot to four input slots. This tests input preparation only. Actual
+arm execution, budget parity and interleaving remain unverified.
+
+The closed 200-case protocol used three arms. Its history status remains
+BLOCKED_EXTERNAL_DATA. FC5 requires authorized, redacted and confirmed
+prior closures. Simulated history cannot fill that slot. The previous
+run and its scoring implementation remain unchanged.
+
+| Simulator family | Evidence across six requests | Attribution limit |
+| --- | --- | --- |
+| Redis timeout | Redis timeout on all six failed reservations | Timeout mechanism observed. Its upstream cause remains unknown. |
+| Downstream latency | Payment ran 3002–3003 ms. Client spans ended 2001–2003 ms after payment started. | Late completion observed. The timing difference does not establish transaction safety. |
+| Order HTTP 500 | Six order 500 responses | No deployment read establishes version or onset. |
+| Bad configuration | Six payment 503 responses | No configuration rejection or payment readiness event in the projection. |
+| Database pool exhaustion | Five connections with zero idle at each save entry | No linked acquisition timeout or sustained occupancy record. |
+| Memory leak | Retained bytes grew from 1 to 6 MiB in 1 MiB steps | The reported 32 MiB cap was never reached. Deployment attribution is absent. |
+
+The registered comparison asks for exact public cause IDs. Its scorer
+compares each ID literally, including for Gate true positives. None of
+the six observation IDs qualifies. The isolated scorer tests exercise
+this mismatch without writing outcomes. Keep observation support and
+cause-level scoring separate. A new protocol must define the permitted
+claims, evidence requirements, matched controls and refusal rules before
+collecting independent data. Never relabel the earlier reports for credit.

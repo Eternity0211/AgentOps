@@ -1,0 +1,152 @@
+{
+  "closed_protocol_arms": [
+    "rules-only",
+    "single-agent",
+    "controlled-graph"
+  ],
+  "collisions": {
+    "query_logs:order": 2,
+    "query_metrics:order": 4
+  },
+  "history": "BLOCKED_EXTERNAL_DATA",
+  "independent_cases": 0,
+  "legacy_keys": 7,
+  "missing_arms": [
+    "controlled-graph-memory"
+  ],
+  "protocol_sha256": "8b8a9320ddef50caf1e75a4a67d6340aadcb9e2878c1238e13c96c8988c1126b",
+  "reads": 11,
+  "required_arms": [
+    "rules-only",
+    "single-agent",
+    "controlled-graph",
+    "controlled-graph-memory"
+  ],
+  "schema_version": "checkout-compatibility/1.0.0",
+  "scored_attempts": 0,
+  "status": "DEVELOPMENT_ONLY",
+  "windows": {
+    "bad-configuration": {
+      "check": "configuration_rejection_and_readiness",
+      "exact_cause_id": false,
+      "observation": "payment-http-503",
+      "payment_readiness_logs": 0,
+      "payment_status": [
+        503,
+        503,
+        503,
+        503,
+        503,
+        503
+      ],
+      "snapshot_sha256": "171563bc6db14dd5a479ff86e2c5d0d2b6313b5ece5bcb2bf50c39f8f574d1f8",
+      "status": "causal_evidence_incomplete",
+      "target": "payment",
+      "truth_sha256": "cc116753219fe40a5af614b5964447caab72147c00bd8407f70f67b8e35d98d9"
+    },
+    "baseline": {
+      "snapshot_sha256": "a27dd7c69f6b759cc8cc167bd5f7d8420a76e187eaa4dd9827d46b7399ab6b56",
+      "status": "baseline_handoff"
+    },
+    "db-pool-exhaustion": {
+      "check": "sustained_occupancy_and_acquire_phase",
+      "entry_idle": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "entry_size": [
+        5,
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "exact_cause_id": false,
+      "linked_timeout_logs": 0,
+      "observation": "save-error",
+      "snapshot_sha256": "e6409b2aad7b1a66b96bc0fc983a1751abbe215e5cd23788598ef58e50f8662e",
+      "status": "causal_evidence_incomplete",
+      "target": "order",
+      "truth_sha256": "a9def2d302826295ee54fa295f436593da647ed8e8e83eeedb01e3cd2997f335"
+    },
+    "downstream-latency": {
+      "check": "authorization_outlasts_client",
+      "client_end_after_server_start_ms": [
+        2001,
+        2001,
+        2002,
+        2002,
+        2002,
+        2003
+      ],
+      "exact_cause_id": false,
+      "observation": "late-payment",
+      "server_ms": [
+        3002,
+        3002,
+        3003,
+        3003,
+        3003,
+        3003
+      ],
+      "snapshot_sha256": "958ec3b3f72598e68dd2a7733571d44e04734b83ef6df6b6f78b30ce7c698d2f",
+      "status": "mechanism_observed",
+      "target": "payment",
+      "truth_sha256": "010645777711cfa9fedadfa80a2f12f510f1e20e78438e8f912d6ec8137a02d4"
+    },
+    "http-500": {
+      "check": "deployment_onset_and_version",
+      "deployment_reads": 0,
+      "exact_cause_id": false,
+      "observation": "order-http-500",
+      "order_status": [
+        500,
+        500,
+        500,
+        500,
+        500,
+        500
+      ],
+      "snapshot_sha256": "3a2237a9f9b7d53747498c20b475ddad9601904aeaa86f1044020dd8312890e9",
+      "status": "causal_evidence_incomplete",
+      "target": "order",
+      "truth_sha256": "e4e9fad6ad4d20643c0ed21173390e832426e255d45c3b50c6dfd5db0034b389"
+    },
+    "memory-leak": {
+      "check": "deployment_version_and_retention_limit_behavior",
+      "deployment_reads": 0,
+      "exact_cause_id": false,
+      "limits_bytes": [
+        33554432
+      ],
+      "observation": "order-retention",
+      "retained_bytes": [
+        1048576,
+        2097152,
+        3145728,
+        4194304,
+        5242880,
+        6291456
+      ],
+      "snapshot_sha256": "27b59fbdb032a0c833b6458b46df0f53bb81fa47aa020a16b5a83d059b96e11d",
+      "status": "causal_evidence_incomplete",
+      "target": "order",
+      "truth_sha256": "4fbf8c2a0b041cc301129ef9070fb767a6c025cad8b192fdda73f668c40722fa"
+    },
+    "redis-timeout": {
+      "check": "timeout_mechanism",
+      "exact_cause_id": false,
+      "observation": "reservation-timeout",
+      "snapshot_sha256": "fe58a02f39564de7ed832a3d5eb3734a9f8fc8206b822cfcfd34a348eeefd4e1",
+      "status": "mechanism_observed",
+      "target": "inventory",
+      "truth_sha256": "5ae76dd13f0cb4933d1e62b2766ff3992b7d07dc4060407ddb52608d82953cd8"
+    }
+  },
+  "wire_sha256": "39330d12ed5d36774c7e9a455fa7af98d3287cb23f8ad38ea6fd1dc1b14008cd"
+}

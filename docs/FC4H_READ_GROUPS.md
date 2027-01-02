@@ -1464,3 +1464,40 @@ verification and checks the originals again. Missing records are removed
 from a copy of the restored record map. Broken archives still fail replay.
 These are synthetic challenges to content checks on reused development
 data. They do not measure provider performance or artifact tamper detection.
+
+## Checkout report scope
+
+The [report matrix](../evaluation/recall_development/checkout-reports.json)
+uses the registered DIAGNOSE response schema directly. The earlier
+structured-hypothesis/1.0.0 vocabulary covers only reservation timeouts
+and retention. This offline reviewer limits DiagnosisReport 1.0.0 to
+one of six observation templates, three exact supporting IDs, the
+matching incident, no gaps and no counter-evidence. Duplicate JSON keys
+are refused. A valid format alone cannot establish an observation.
+The reviewer independently checks the eleven reads and resolves the
+submitted claim at collection time through the existing Gate.
+
+| Permitted observation | Required sources | Remains unknown |
+| --- | --- | --- |
+| Order 500 and gateway 502 | Order HTTP metrics, logs and trace | Internal cause and deployment |
+| Reservation timeout | Inventory dependency metrics, logs and trace | Underlying Redis cause |
+| Payment 503 | Payment HTTP metrics, logs and trace | Configuration and deployment |
+| Late payment completion | Payment HTTP metrics, logs and trace | Transaction outcome and retry safety |
+| Retained and process memory growth | Two order resident probes and trace | Allocation source and future behavior |
+| Save failure with zero idle at entry | Database operation metrics, events and trace | Failed phase and sustained occupancy |
+
+The same six scripted reports were tried on every window. Six matched,
+36 were withheld including all six on the baseline. Seven explicit
+handoffs stayed handoffs. Ten edits to each matching report tested missing,
+extra, substituted and fabricated citations, foreign incidents, gaps,
+counter-evidence, inflated causal claims, unjustified certainty and
+action instructions. All 60 stopped before the submitted claim reached
+the Gate. Each matching report resolved three references.
+
+Run `python -m scripts.checkout_reports <archive>` with the original
+private eleven-read capture to reproduce the summary. These templates
+require exact statement, uncertainty and explanation text. A paraphrase
+can be refused. This checks schema capacity and offline content rules
+only. No provider generated these answers, no recovery was attempted and
+the registered runtime adapter has not changed. Observations do not
+establish fault-family Top-1, remediation eligibility or model recall.

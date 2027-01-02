@@ -1,0 +1,234 @@
+{
+  "schema_version": "checkout-reports/1.0.0",
+  "source_sha256": "76cd2fd196fa13258000da8897d2722f51313129d3fca7fc076a8604979fd9b1",
+  "windows": {
+    "bad-configuration": {
+      "controls": {
+        "certainty": "outside_observation_scope",
+        "counter": "unresolved_evidence",
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:27:10.976859+00:00",
+            "decision_sha256": "3f79ede29b855da06563c704d7cccd8a6bb4931558fad95bbac703c9f930d75b",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "3f4be821564ea8b71c02f9700a82dee0299470ade16e75ac97bd8566a5651f06",
+          "reason": "",
+          "report_sha256": "3f4be821564ea8b71c02f9700a82dee0299470ade16e75ac97bd8566a5651f06"
+        },
+        "fabricated": "incorrect_references",
+        "foreign": "foreign_report",
+        "instruction": "outside_observation_scope",
+        "missing": "unresolved_evidence",
+        "omitted": "incorrect_references",
+        "overclaim": "outside_observation_scope",
+        "padded": "incorrect_references",
+        "substituted": "incorrect_references"
+      },
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "unsupported_observation",
+        "order-http-500": "unsupported_observation",
+        "order-retention": "unsupported_observation",
+        "payment-http-503": "supported",
+        "reservation-timeout": "unsupported_observation",
+        "save-error": "unsupported_observation"
+      }
+    },
+    "baseline": {
+      "controls": {},
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "unsupported_observation",
+        "order-http-500": "unsupported_observation",
+        "order-retention": "unsupported_observation",
+        "payment-http-503": "unsupported_observation",
+        "reservation-timeout": "unsupported_observation",
+        "save-error": "unsupported_observation"
+      }
+    },
+    "db-pool-exhaustion": {
+      "controls": {
+        "certainty": "outside_observation_scope",
+        "counter": "unresolved_evidence",
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:31:12.393715+00:00",
+            "decision_sha256": "29195a896d3362aa6ad5ca642029a4e35fe0846cc4d2937e5c4cf3673258c304",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "baf1edf159cfec89c3286953e84ba864e1154bd737e9b83b33f3af4037cd3afa",
+          "reason": "",
+          "report_sha256": "baf1edf159cfec89c3286953e84ba864e1154bd737e9b83b33f3af4037cd3afa"
+        },
+        "fabricated": "incorrect_references",
+        "foreign": "foreign_report",
+        "instruction": "outside_observation_scope",
+        "missing": "unresolved_evidence",
+        "omitted": "incorrect_references",
+        "overclaim": "outside_observation_scope",
+        "padded": "incorrect_references",
+        "substituted": "incorrect_references"
+      },
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "unsupported_observation",
+        "order-http-500": "unsupported_observation",
+        "order-retention": "unsupported_observation",
+        "payment-http-503": "unsupported_observation",
+        "reservation-timeout": "unsupported_observation",
+        "save-error": "supported"
+      }
+    },
+    "downstream-latency": {
+      "controls": {
+        "certainty": "outside_observation_scope",
+        "counter": "unresolved_evidence",
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:28:32.378154+00:00",
+            "decision_sha256": "ba97f45abb68a31ab4dfe576a73c99a9b80f6a3cbee13b53a7f3721476836843",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "084d04f07dc775f3c0478f3e19475828e1a24ab60fffe8170560fea3779655e8",
+          "reason": "",
+          "report_sha256": "084d04f07dc775f3c0478f3e19475828e1a24ab60fffe8170560fea3779655e8"
+        },
+        "fabricated": "incorrect_references",
+        "foreign": "foreign_report",
+        "instruction": "outside_observation_scope",
+        "missing": "unresolved_evidence",
+        "omitted": "incorrect_references",
+        "overclaim": "outside_observation_scope",
+        "padded": "incorrect_references",
+        "substituted": "incorrect_references"
+      },
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "supported",
+        "order-http-500": "unsupported_observation",
+        "order-retention": "unsupported_observation",
+        "payment-http-503": "unsupported_observation",
+        "reservation-timeout": "unsupported_observation",
+        "save-error": "unsupported_observation"
+      }
+    },
+    "http-500": {
+      "controls": {
+        "certainty": "outside_observation_scope",
+        "counter": "unresolved_evidence",
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:24:35.105654+00:00",
+            "decision_sha256": "1cd61fdf4484daf1289a49316d845e45fc8cd8641cfe16de67564e1c60c4febd",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "20e44f9bc41f2f80b54f23f8c87179156607d90223895c0519ed43e5f5bbe648",
+          "reason": "",
+          "report_sha256": "20e44f9bc41f2f80b54f23f8c87179156607d90223895c0519ed43e5f5bbe648"
+        },
+        "fabricated": "incorrect_references",
+        "foreign": "foreign_report",
+        "instruction": "outside_observation_scope",
+        "missing": "unresolved_evidence",
+        "omitted": "incorrect_references",
+        "overclaim": "outside_observation_scope",
+        "padded": "incorrect_references",
+        "substituted": "incorrect_references"
+      },
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "unsupported_observation",
+        "order-http-500": "supported",
+        "order-retention": "unsupported_observation",
+        "payment-http-503": "unsupported_observation",
+        "reservation-timeout": "unsupported_observation",
+        "save-error": "unsupported_observation"
+      }
+    },
+    "memory-leak": {
+      "controls": {
+        "certainty": "outside_observation_scope",
+        "counter": "unresolved_evidence",
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:29:52.474010+00:00",
+            "decision_sha256": "040657fcc2e9f44eb008901c55607df952004a67892036f7db794aca879df75a",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "a865bbdc32e44e73759f1a674e7f5989083e54ccc1efff27af7256980c3a9cb7",
+          "reason": "",
+          "report_sha256": "a865bbdc32e44e73759f1a674e7f5989083e54ccc1efff27af7256980c3a9cb7"
+        },
+        "fabricated": "incorrect_references",
+        "foreign": "foreign_report",
+        "instruction": "outside_observation_scope",
+        "missing": "unresolved_evidence",
+        "omitted": "incorrect_references",
+        "overclaim": "outside_observation_scope",
+        "padded": "incorrect_references",
+        "substituted": "incorrect_references"
+      },
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "unsupported_observation",
+        "order-http-500": "unsupported_observation",
+        "order-retention": "supported",
+        "payment-http-503": "unsupported_observation",
+        "reservation-timeout": "unsupported_observation",
+        "save-error": "unsupported_observation"
+      }
+    },
+    "redis-timeout": {
+      "controls": {
+        "certainty": "outside_observation_scope",
+        "counter": "unresolved_evidence",
+        "decision": {
+          "disposition": "CANDIDATES",
+          "gate": {
+            "at": "2027-01-02T14:25:49.996088+00:00",
+            "decision_sha256": "63cbc902f0ea2e7c19632a78ef8d3e0522a27f1eff0ad14e310f80e337b2c2e9",
+            "outcome": "PASS",
+            "reasons": [],
+            "resolved": 3
+          },
+          "proposal_sha256": "b04369ea68e63c1319ba7189a71023c63b91be44543ae32cd9d1c46ebaf0a639",
+          "reason": "",
+          "report_sha256": "b04369ea68e63c1319ba7189a71023c63b91be44543ae32cd9d1c46ebaf0a639"
+        },
+        "fabricated": "incorrect_references",
+        "foreign": "foreign_report",
+        "instruction": "outside_observation_scope",
+        "missing": "unresolved_evidence",
+        "omitted": "incorrect_references",
+        "overclaim": "outside_observation_scope",
+        "padded": "incorrect_references",
+        "substituted": "incorrect_references"
+      },
+      "handoff": "HUMAN_HANDOFF",
+      "outcomes": {
+        "late-payment": "unsupported_observation",
+        "order-http-500": "unsupported_observation",
+        "order-retention": "unsupported_observation",
+        "payment-http-503": "unsupported_observation",
+        "reservation-timeout": "supported",
+        "save-error": "unsupported_observation"
+      }
+    }
+  }
+}

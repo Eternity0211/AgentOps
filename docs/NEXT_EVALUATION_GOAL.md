@@ -75,9 +75,12 @@ The [eleven-read replay](FC4H_READ_GROUPS.md#six-checkout-families)
 supported six bounded observations and handed off the healthy baseline.
 The [refusal matrix](FC4H_READ_GROUPS.md#six-checkout-refusal-controls)
 withheld all 154 synthetic challenges and preserved the original decisions.
-Next, check whether the model-facing diagnosis contract can represent the
-six observations without upgrading symptoms to unsupported root causes.
-Verify exact evidence references and refusal behavior before paid work.
+The [report replay](FC4H_READ_GROUPS.md#checkout-report-scope) accepted
+six of 42 scripted reports and withheld all 60 adversarial edits.
+Next, verify a label-free, bounded model context for these observations
+through the mock structured adapter. Check the available evidence IDs,
+chronology, report gaps and separation from fault-family scoring before
+any paid work.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

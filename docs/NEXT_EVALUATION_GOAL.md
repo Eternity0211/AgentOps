@@ -71,9 +71,10 @@ acquisition, execution and release timeouts through Tempo. The
 now bind those phases to rollback-only order saves.
 The [pool wait gate](FC4H_READ_GROUPS.md#pool-wait-evidence-gate)
 admitted only acquisition timeout across four local checkouts.
-Next, verify a common read plan across the six development families
-without scenario labels and document unresolved cases before any
-new model comparison.
+The [eleven-read replay](FC4H_READ_GROUPS.md#six-checkout-families)
+supported six bounded observations and handed off the healthy baseline.
+Next, test missing and contradictory inputs on each branch of this
+shared plan before any new model comparison.
 Keep all development windows out of independent confirmation.
 Keep the default unchanged pending independent validation.
 

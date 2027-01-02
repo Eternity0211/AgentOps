@@ -1400,3 +1400,38 @@ capture or output. Timestamps and hashes vary. Order writes roll back
 and absence is checked. Simulator inventory reservations on unique SKUs
 remain outside that transaction. These development cases provide no
 independent confirmation or estimate of model recall.
+
+## Six checkout families
+
+[Development replay](../evaluation/recall_development/six-checkout.json)
+covers one baseline and one local injection per family, six checkouts each.
+All windows used the same eleven reads. Two order resident probes bracket
+the traffic. Four metric and log pairs cover inventory dependencies, order
+HTTP, payment HTTP and order database dependencies. Gateway traces bind
+the other observations to each checkout. The selector takes an evidence
+store and receives no expected scenario argument. Archive names are used
+for bookkeeping. Swapping the HTTP and Redis directory names leaves their
+decisions unchanged.
+
+Each of the six candidate reports resolved three references at collection
+time. The observations were early order HTTP 500, Redis timeout, payment
+HTTP 503, payment completion after client error, continuous retention and
+failed PostgreSQL saves with no idle slots at entry. The baseline required
+human handoff without a failure claim. Health probes cannot count as order
+saves. Inconsistent save events veto other branches before the remaining
+nine reads are evaluated.
+
+This development replay uses deterministic checks and reused thresholds.
+It cannot establish configuration or deployment causality, continuous
+pool occupation, the phase of a failed save or a model quality gain.
+Retain the two earlier retention misses. Test missing and contradictory
+evidence for every branch before independent confirmation.
+
+To collect locally set `AGENTOPS_INTERVAL_FAULT=local-six` for
+`python -m pytest --no-cov -qs tests/unit/test_http_intervals.py::test_local_common_checkout`.
+This changes local Compose services and leaves simulator transactions.
+Each fault is cleaned and a healthy checkout is required before continuing.
+Run `python -m scripts.six_checkout <archive>` on the original private
+directory to compare bytes. For fresh captures use a separate checkout
+without the previous summary. Timestamps and hashes change. Set
+`AGENTOPS_SIX_ARCHIVE` to the original directory for the private replay test.

@@ -31,8 +31,10 @@ LATE = "payment_completed_after_client_error"
 FAIL = "payment_http_503"
 
 
-async def review(store: ExperimentEvidence) -> Row:
-    data = verified_rows(store, READS)
+async def review(
+    store: ExperimentEvidence, *, plan: tuple[tuple[str, str, str], ...] = READS
+) -> Row:
+    data = verified_rows(store, plan)
     records = list(store.records.values())
     at = max(e.collected_at for e in records)
     label, rows = checkout_observations(store, data)

@@ -719,6 +719,7 @@ measurement shows no need; closing it does not mean implementing it.
       - [x] FC4h-bf Bind [PostgreSQL checkout phases](docs/FC4H_READ_GROUPS.md#postgresql-checkout-phase-controls)
         to the save span, verify rollback and retain unresolved fixture failures.
       - [x] FC4h-bg Verify [pool wait corroboration](docs/FC4H_READ_GROUPS.md#pool-wait-evidence-gate) and refusal controls on four local checkouts.
+      - [x] FC4h-bh Verify [six checkout families](docs/FC4H_READ_GROUPS.md#six-checkout-families) and baseline with eleven identical reads per window.
       - [ ] FC4h Improve Gate recall on a separate development cohort.
         Acceptance: add decisive evidence collection and complete chronological
         memory-leak examples with paired negative controls; preserve every

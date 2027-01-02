@@ -228,6 +228,14 @@ def verified_rows(
 def inspect_capture(store: ExperimentEvidence) -> tuple[Signals, dict[str, Any]]:
     extended = len(store.records) in (7, 9)
     data = verified_rows(store, NINE if len(store.records) == 9 else SEVEN if extended else PLAN)
+    return inspect_rows(store, data)
+
+
+def inspect_rows(
+    store: ExperimentEvidence, data: list[list[dict[str, Any]]]
+) -> tuple[Signals, dict[str, Any]]:
+    """Use verified checkout rows with their matching evidence references."""
+    extended = len(store.records) in (7, 9)
     first, last, metric, log, *extra, trace = store.records.values()
     if extended:
         order_metric, order_log, *payment = extra

@@ -1,0 +1,213 @@
+{
+  "reads_per_window": 11,
+  "schema_version": "six-checkout/1.0.0",
+  "windows": {
+    "bad-configuration": {
+      "decision": {
+        "branch": "payment",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-02T14:27:10.976859+00:00",
+          "decision_sha256": "878ec4aec3e8218ce8387c0631f9c830c77fbf0448d70f2b11f4520c1ba22421",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "observation": "payment_http_503",
+        "proposal_sha256": "43424a4b0b60aea9076d9631273df8491fc1a03eef42f198ba3f39ff6c2cd1f3",
+        "reason": "",
+        "report_sha256": "43424a4b0b60aea9076d9631273df8491fc1a03eef42f198ba3f39ff6c2cd1f3"
+      },
+      "hashes": {
+        "audit.jsonl": "284f3488ba4086303802fe42a01468d1af509f77fd9e7ab356d2ade2efce9a30",
+        "evidence-records-1.json": "b7792e20a7dd5129a120e53ea4574a1885e8d67d843cbf91e5f2d6ea4e0a884c",
+        "evidence-records-10.json": "abf06a3be2c8ef1a56fe9312da24ff9c9c08593b034025a1e0876c1c47757a52",
+        "evidence-records-2.json": "08762c060305c89f1b6bb6b5ba94ac8b634a35ecf767bdd0769bd2bc79dbf443",
+        "evidence-records-3.json": "600e19a6aea9eff12e72ea99d5f29c93f01d9812cf17aa7a7b60f52877d3a953",
+        "evidence-records-4.json": "142a33382ab028efc349ceab649b035f19a8790d62b416ffd8a5be10616a8950",
+        "evidence-records-5.json": "a4d99d937c5d0bbef366e15651b5d8a0199817036793b4a63e08b68f9e3138c4",
+        "evidence-records-6.json": "996c8d5f593e43595373046b38172de0c73a288a2d46f7df93dd66e1b21e0809",
+        "evidence-records-7.json": "a460497a5db897c8f815d2bae7a44f0d39d678529b109e47e7a5baf3348a9be3",
+        "evidence-records-8.json": "41ac07966efd08d3e1e1f674998a55bf4f679ed7397b3303df4ed461c40928ae",
+        "evidence-records-9.json": "21fea66644f6b7d188d651fb9cb609001f95b3eca533226890fe210040eeb28d",
+        "evidence-records.json": "221f4b5ba467806cbd365ac97d923de14b071464048f0b1e9f3edbda38e44240"
+      }
+    },
+    "baseline": {
+      "decision": {
+        "disposition": "HUMAN_HANDOFF",
+        "gate": null,
+        "proposal_sha256": null,
+        "reason": "no_observed_checkout_failure",
+        "report_sha256": "66ced8f421f6bdbf321bcc394095c5f1b6005c57d3d92b4c594a693bd6016729"
+      },
+      "hashes": {
+        "audit.jsonl": "656adfee5ee261959cc699cdc851cd6a66424653c2e7321a992e6b2278a900fc",
+        "evidence-records-1.json": "619dd8922b5c4821c5c222dafc2027ed954bcf81664696219d1534f51c27e4f0",
+        "evidence-records-10.json": "f7ea9b3d86c8637ffe1cedea1347512799e748db7c3d42073772014048fae746",
+        "evidence-records-2.json": "91d8b67a7987750b28553412f6d40205a9ce3f9a62691d09754cf1e1d4acb2a0",
+        "evidence-records-3.json": "80968c9c1278c9de5c670a41302bb04aee1851ebb202a405fbdfcf8d1b6146bd",
+        "evidence-records-4.json": "165e6946f2fba35dfac7b12c8975020852a55ca57ec6dd8e0daf4e2cb940b423",
+        "evidence-records-5.json": "dfb01a0511568295b5042ffdccfab5194bf0534ddb0da8532013faae07e009bf",
+        "evidence-records-6.json": "cd8d45347d6d93e0f57c9737dd972bd5ca75371bc5a63c4e04ce632919072e32",
+        "evidence-records-7.json": "2800e44a3b2b23ac1c0fba3aa436ff3d8fce8e5047ffbe52cca92a6256e95cfe",
+        "evidence-records-8.json": "d5accb510c4aba9edb305f582cf3890ee947e5c5611dd6514266a54a6c63a528",
+        "evidence-records-9.json": "09481fe4df829cf5aa844b16959c348ad3cda29b50c348f12c9e10c2775927a5",
+        "evidence-records.json": "5a8088297e5b6a2b0a7d649bb0f4e65a183c1c4f77d81104132566479b14823e"
+      }
+    },
+    "db-pool-exhaustion": {
+      "decision": {
+        "branch": "database",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-02T14:31:12.393715+00:00",
+          "decision_sha256": "c6918c8f0c739134a5a6296aa1bb2362f3e795bd05c68bc4d6338cb72244525f",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "362e999525f88653271caf9b982b78c5656a471f5b156f875b7b86c6cf874a5e",
+        "reason": "",
+        "report_sha256": "362e999525f88653271caf9b982b78c5656a471f5b156f875b7b86c6cf874a5e"
+      },
+      "hashes": {
+        "audit.jsonl": "f71c797d8649a6e29118fc36ac95ece73a0d8b69b5a327bb161841b0babca21d",
+        "evidence-records-1.json": "614c3689f04e415fdc407f0abe0ddb3829bcde2d8a9b881e4210fec13ef730ae",
+        "evidence-records-10.json": "0e3c33c732178990e417877ff8364ba2c65852a358af8104aca5180b31ee2b41",
+        "evidence-records-2.json": "021069e211066414cd7ad46b8d95f24b3fb764c729594127f97bf52380b85720",
+        "evidence-records-3.json": "e22707b75fb2e965cadac87b1f90ea585b0beec533c10655ff8365c24cbaed12",
+        "evidence-records-4.json": "d31b0830d46743ea3fb9fcbadce643e521b9e1081946525c7d08d66160d70da7",
+        "evidence-records-5.json": "8d76dbc7cd9a31a2f50255981af0dbff643fc0eabbf370514cf4e904180f60bf",
+        "evidence-records-6.json": "b467ab43362cdc1150bef3eef7011a9b5e6917c506b3a4fb84fcda9445350c5b",
+        "evidence-records-7.json": "d830e0859d482a02e7de32844e084f48c3304676fc1f66f8c700c1c44bfa1e63",
+        "evidence-records-8.json": "5b92046db1d6fef9a57be202707c5589b449c46b0313880100a104df8cea7b75",
+        "evidence-records-9.json": "24326871b64876bab26782d0d18311c3ac087d945be0088ed426e0f622730c5a",
+        "evidence-records.json": "7dd945e9968338679d71291c42ab461b38cc8e3b7e5659a0e6aa5dc3e2f68551"
+      }
+    },
+    "downstream-latency": {
+      "decision": {
+        "branch": "payment",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-02T14:28:32.378154+00:00",
+          "decision_sha256": "5c5d22092146045c959be9508c92a4ec69bc639d6617ff3fdbe883607439ed86",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "observation": "payment_completed_after_client_error",
+        "proposal_sha256": "b2dfc5a361fe85897bb8c1e36db484f4783110c592f0a32450ff280d14f5ee44",
+        "reason": "",
+        "report_sha256": "b2dfc5a361fe85897bb8c1e36db484f4783110c592f0a32450ff280d14f5ee44"
+      },
+      "hashes": {
+        "audit.jsonl": "76445fd828efa8685b17a093b142a8aca9400f578b39c7d8aa1d23eb9356aa8b",
+        "evidence-records-1.json": "be19cbec1dcb9e1dbaa4772b22804bfdc83b4c1a3bce5d14af3919366ca80ce8",
+        "evidence-records-10.json": "2ece5ace7b6550c13d06b2f922c9f30ad1f981c32b2dc62d82673c29d8311985",
+        "evidence-records-2.json": "eb2ae3c74369a3d1baf78ee9d6a5c0785d7d3cb41968a0ea6ef789fb6f03610d",
+        "evidence-records-3.json": "a66be02a82301338f3c3041e5c655fb4d17498ecb333292ec856b9b8588e4987",
+        "evidence-records-4.json": "b23d305ebf05bf335281e9b33c1e03d583f98b1f6fca60356e1ced51ddaf9dd4",
+        "evidence-records-5.json": "afd6b3521609c8e3853b842327ae2f0c409c0013012ed85fb7528c84ec1b5ec4",
+        "evidence-records-6.json": "029b798a7acd069e3f6325fc50d11c21d096094766a4e54297339f4429ab0d97",
+        "evidence-records-7.json": "fab28674ad2422f142023103235132739da9ef4819c05f7045c977c669afa234",
+        "evidence-records-8.json": "724e8f65eeae14e900134b89882839483e9fc012df68372ad0506cf2ae7305b2",
+        "evidence-records-9.json": "e3379b433103168c28948b7a9321559090bac26d18435be75c3dfd31675afc03",
+        "evidence-records.json": "b5342a120eecd4e84e1906c06e7036443e352787171d46a72941f5e13cce978c"
+      }
+    },
+    "http-500": {
+      "decision": {
+        "branch": "early",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-02T14:24:35.105654+00:00",
+          "decision_sha256": "30f2b73d06e28cf8fbff24f4b9638cfa89738786869ff3ccdfff81361ca621e0",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "proposal_sha256": "0e5f1b02ee0078bd77e1c70b1ef95ec5f49208e9bb20ac705c92702235aea49c",
+        "reason": "",
+        "report_sha256": "0e5f1b02ee0078bd77e1c70b1ef95ec5f49208e9bb20ac705c92702235aea49c"
+      },
+      "hashes": {
+        "audit.jsonl": "39b24068300611558dade322456dcc71353173a2792847156b1ec2731b955703",
+        "evidence-records-1.json": "49e8db380dd6a525ee6d36ac9daf55bd5f1e8bb5a46c4c7017ec8909951d9ad4",
+        "evidence-records-10.json": "7ec790976287f23a267162e748641f8c2cda2834fb9e1b611529c8cd19f87975",
+        "evidence-records-2.json": "7f346e3a05edd423907bd600dcc66a3e213fe49516a452f5d80d839f2575cb3e",
+        "evidence-records-3.json": "e680adfaa45824250618a52304397ffc2d2eda0df544e714476393c91b301d64",
+        "evidence-records-4.json": "cf0dc6305aeda7a0d72e8f447c236c6babb16b4b38950540fefdd4fe687a2094",
+        "evidence-records-5.json": "c9ce8056b6231df8cd9b268f33cfdf872d573a0556920ff52633807b3a0447b3",
+        "evidence-records-6.json": "967093fa1d62d8d0fc58866bfda217a18820b6dcc65a6955441706c5e384bae1",
+        "evidence-records-7.json": "1853238d5d8e1c80a517991ba1d0c21f6ed93a72c43fac57b4139763654e6db7",
+        "evidence-records-8.json": "d6852e7e0ec786a6c12c284bb6950cef25c563b7c94d496b7f6c83a1c9687caf",
+        "evidence-records-9.json": "c4ba8f9f3483331bab8eb460d9330a2c986dbe62e26634515faf70fe79a565f2",
+        "evidence-records.json": "dda22eec337f99e3216ad548f6e605af0b278417f5d10970d57566e3b00e25fe"
+      }
+    },
+    "memory-leak": {
+      "decision": {
+        "branch": "memory",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-02T14:29:52.474010+00:00",
+          "decision_sha256": "040657fcc2e9f44eb008901c55607df952004a67892036f7db794aca879df75a",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "observation": "continuous-retention",
+        "proposal_sha256": "f4cea8679503c84b45733db394e465eb117d0424e83180f033567740bec85852",
+        "reason": "",
+        "report_sha256": "f4cea8679503c84b45733db394e465eb117d0424e83180f033567740bec85852"
+      },
+      "hashes": {
+        "audit.jsonl": "4035b89e8399a2f57c100c2433caf78fcaa369c95295c9032a4cdb94f2600fd9",
+        "evidence-records-1.json": "6bc3f2144df3c849fc735badb9939c5dffa45afd50fa72e73db4fe5aec490f42",
+        "evidence-records-10.json": "535b90a945024b595c321e14ca8fb74c486713e98a2ce137da2d9f242e7e272d",
+        "evidence-records-2.json": "e6bb61edd3cb9098b562ab3313e9f6039c73a281659afa96afde8fd7d657507c",
+        "evidence-records-3.json": "a09c94148981e12365ec7611b9f6d387337d1f74054e16792e4cf97160f308b6",
+        "evidence-records-4.json": "efd4be4d417fc6f6a71fd18adbec35ab62d21a27724b5d1bc005506316bd1b4e",
+        "evidence-records-5.json": "5ac86267ea9fd066f72609f84fd13cf37c828d776e337efe9aecb6e7ae0544d2",
+        "evidence-records-6.json": "49c2269c76dfd83f34ce087d2cee326d86f24947eb99641b64f387dd612bf348",
+        "evidence-records-7.json": "3367b90f6d743c716a1bb4fb15e83393ec574f434ec1f328ccddc0262342c8c6",
+        "evidence-records-8.json": "9e84d0dc976f0d6cc3a57e0929d7e606ac0200af1b57e73f4c1b702eea6958de",
+        "evidence-records-9.json": "6417d7eb23f318fcddcbbf5fcc9a83d4fc23bd9ec93e40785b79a4e57864020a",
+        "evidence-records.json": "ea8b8999ff30f8650d679de41c35d69f84c1e0057c35d53e6029e9a0fbfebe93"
+      }
+    },
+    "redis-timeout": {
+      "decision": {
+        "branch": "inventory",
+        "disposition": "CANDIDATES",
+        "gate": {
+          "at": "2027-01-02T14:25:49.996088+00:00",
+          "decision_sha256": "fd1d39d9a89b1bbb7192e0ec30a9d704aab9fb7ade6d96a41828f405c7799a5f",
+          "outcome": "PASS",
+          "reasons": [],
+          "resolved": 3
+        },
+        "observation": "redis-timeout",
+        "proposal_sha256": "354a80d3367a3fc9a869dd530ca68626d1d794ef4a301cb1ee29d39b8fc4409c",
+        "reason": "",
+        "report_sha256": "354a80d3367a3fc9a869dd530ca68626d1d794ef4a301cb1ee29d39b8fc4409c"
+      },
+      "hashes": {
+        "audit.jsonl": "31a324fc223ad607d9cd6a945ab5ea62731044e58843d6498b449407759f0428",
+        "evidence-records-1.json": "7e53245e55a6e810706cccd026fd3aabbfaecd4580315a451447c6b26bd9278b",
+        "evidence-records-10.json": "afe636b019f2c594199235370821c11f477dfb0b2e4e571329c108bafdc1878b",
+        "evidence-records-2.json": "86ecccc9a70ff8c6dcbc5ee00bee8b81320ac455f970cb489f3993f972665cbf",
+        "evidence-records-3.json": "bef4a4f859b3fef4eab0b73b748ffed26506fe59575f9b3c31270686a557dc15",
+        "evidence-records-4.json": "a9c6d0c92b3ecc8dac26a8276d4cdf29df981ec8d50ce1982d774fa37c29459b",
+        "evidence-records-5.json": "eb2fdc761c1af57957e51227995a4d16f06229d34ee0c8c67808959347a68058",
+        "evidence-records-6.json": "d93171386203dbcc2beb84241390a61c9189f5539d613945035892a1059e4ab2",
+        "evidence-records-7.json": "0c5d12434fd8e753043966d80d8f09e8143232dc83c465219eac3516186a2f27",
+        "evidence-records-8.json": "79c8fc26bbd15994824e86aa512e1a9190496c6697a9001dc3a3b3b4d59186af",
+        "evidence-records-9.json": "ae65680d9f5e722d360817b88ff3ddfae548b40353bb27576139b518333a9d89",
+        "evidence-records.json": "89acce743c8cfe6bdd8381bbf92060f14560b8e37c64862d04cfca04b34bc1c0"
+      }
+    }
+  }
+}

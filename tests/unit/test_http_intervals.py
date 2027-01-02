@@ -464,6 +464,7 @@ async def test_local_reservation() -> None:
     os.environ.get("AGENTOPS_INTERVAL_FAULT")
     not in (
         "local-database",
+        "local-six",
         "local-aligned-memory",
         "local-order-controls",
         "local-payment-controls",
@@ -488,7 +489,7 @@ async def test_local_common_checkout() -> None:
     print(base, flush=True)
     mode = os.environ.get("AGENTOPS_INTERVAL_FAULT")
     aligned = mode == "local-aligned-memory"
-    database = mode == "local-database"
+    database = mode in ("local-database", "local-six")
     corroborate = (
         database
         or aligned
@@ -524,6 +525,15 @@ async def test_local_common_checkout() -> None:
         scenarios = (("memory-leak", "order", 200), ("http-500", "order", 502))
     if database:
         scenarios = (("db-pool-exhaustion", "order", 502),)
+    if mode == "local-six":
+        scenarios = (
+            ("http-500", "order", 502),
+            ("redis-timeout", "inventory", 502),
+            ("bad-configuration", "payment", 502),
+            ("downstream-latency", "payment", 502),
+            ("memory-leak", "order", 200),
+            ("db-pool-exhaustion", "order", 502),
+        )
     if aligned:
         scenarios = (("memory-leak", "order", 200),)
     if mode == "local-order-errors":
